@@ -7,7 +7,9 @@ harness. Do not treat a vendor write-up, an X post or a marketing figure as a
 lab result. Do not import those figures as targets.
 
 The lab's research focus is TBD. Do not add a first experiment lane until that
-purpose is written and reviewed.
+purpose is written and reviewed. Recorded default-off related-work notes live
+under [related-work/](related-work/README.md); they are reference pins only and
+do not define the lab's purpose or first lane.
 
 ## 2. Define the first research lane only after the charter is filled in
 

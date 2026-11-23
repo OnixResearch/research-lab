@@ -32,6 +32,7 @@ absorb work those repositories already own.
 
 - [Experiment and evidence protocol](docs/experiment-protocol.md)
 - [Roadmap](docs/roadmap.md)
+- [Related-work notes](docs/related-work/README.md) (default-off pins only; not experiment lanes or lab results)
 - [OpenSpec change structure](openspec/README.md)
 
 Generated runs belong in ignored `runs/`; compact reviewed records belong in
