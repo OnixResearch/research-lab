@@ -1,0 +1,1276 @@
+//! Pure-Rust Egglog-Style E-Graph Equality Saturation & Cost-Extraction Engine.
+//!
+//! Zero external crates, `#![forbid(unsafe_code)]`, deterministic `BTreeMap`/`BTreeSet`
+//! internals: union-find e-classes, hash-consed e-nodes, full congruence-closure `rebuild`,
+//! Datalog-guarded rewrite saturation, bottom-up fixed-point minimal-cost AST extraction,
+//! and standard `.egg` source export.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Id(pub usize);
+
+impl fmt::Display for Id {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "e{}", self.0)
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct UnionFind {
+    parents: Vec<usize>,
+}
+
+impl UnionFind {
+    pub fn make_set(&mut self) -> Id {
+        let id = self.parents.len();
+        self.parents.push(id);
+        Id(id)
+    }
+
+    pub fn find(&self, mut id: Id) -> Id {
+        while self.parents[id.0] != id.0 {
+            id = Id(self.parents[id.0]);
+        }
+        id
+    }
+
+    pub fn find_mut(&mut self, id: Id) -> Id {
+        let root = self.find(id);
+        let mut cur = id;
+        while self.parents[cur.0] != root.0 {
+            let next = Id(self.parents[cur.0]);
+            self.parents[cur.0] = root.0;
+            cur = next;
+        }
+        root
+    }
+
+    /// Deterministically union two e-classes (smaller root ID wins for canonical stability).
+    pub fn union(&mut self, a: Id, b: Id) -> Id {
+        let ra = self.find_mut(a);
+        let rb = self.find_mut(b);
+        if ra == rb {
+            return ra;
+        }
+        let (winner, loser) = if ra.0 < rb.0 { (ra, rb) } else { (rb, ra) };
+        self.parents[loser.0] = winner.0;
+        winner
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ENode {
+    pub op: String,
+    pub args: Vec<Id>,
+}
+
+impl ENode {
+    pub fn leaf(op: &str) -> Self {
+        Self {
+            op: op.to_string(),
+            args: Vec::new(),
+        }
+    }
+
+    pub fn app(op: &str, args: Vec<Id>) -> Self {
+        Self {
+            op: op.to_string(),
+            args,
+        }
+    }
+
+    fn canonicalize(&self, uf: &UnionFind) -> Self {
+        Self {
+            op: self.op.clone(),
+            args: self.args.iter().map(|&c| uf.find(c)).collect(),
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct EClass {
+    pub id: Id,
+    pub nodes: BTreeSet<ENode>,
+    pub parents: Vec<(ENode, Id)>,
+    pub tags: BTreeSet<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub enum RecExpr {
+    Atom(String),
+    App(String, Vec<RecExpr>),
+}
+
+impl RecExpr {
+    pub fn atom(s: &str) -> Self {
+        RecExpr::Atom(s.to_string())
+    }
+
+    pub fn app(op: &str, args: Vec<RecExpr>) -> Self {
+        RecExpr::App(op.to_string(), args)
+    }
+
+    pub fn to_sexpr(&self) -> String {
+        match self {
+            RecExpr::Atom(s) => s.clone(),
+            RecExpr::App(op, args) if args.is_empty() => op.clone(),
+            RecExpr::App(op, args) => {
+                let parts: Vec<String> = args.iter().map(RecExpr::to_sexpr).collect();
+                format!("({op} {})", parts.join(" "))
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Pat {
+    Var(String),
+    App(String, Vec<Pat>),
+}
+
+impl Pat {
+    pub fn var(name: &str) -> Self {
+        Pat::Var(name.to_string())
+    }
+
+    pub fn leaf(op: &str) -> Self {
+        Pat::App(op.to_string(), Vec::new())
+    }
+
+    pub fn app(op: &str, args: Vec<Pat>) -> Self {
+        Pat::App(op.to_string(), args)
+    }
+
+    pub fn to_egg_sexpr(&self) -> String {
+        match self {
+            Pat::Var(v) => format!("?{v}"),
+            Pat::App(op, args) if args.is_empty() => format!("({op})"),
+            Pat::App(op, args) => {
+                let parts: Vec<String> = args.iter().map(Pat::to_egg_sexpr).collect();
+                format!("({op} {})", parts.join(" "))
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct RewriteRule {
+    pub name: String,
+    pub lhs: Pat,
+    pub rhs: Pat,
+    /// Optional Datalog bridge fact tokens that MUST hold for this Egglog rewrite to fire.
+    pub required_facts: Vec<String>,
+    pub rationale: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SaturationStats {
+    pub iterations: usize,
+    pub saturated_cleanly: bool,
+    pub rules_fired: usize,
+    pub unions_performed: usize,
+    pub eclasses: usize,
+    pub enodes: usize,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct EGraph {
+    uf: UnionFind,
+    hashcons: BTreeMap<ENode, Id>,
+    classes: BTreeMap<Id, EClass>,
+    worklist: Vec<Id>,
+}
+
+impl EGraph {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn find(&self, id: Id) -> Id {
+        self.uf.find(id)
+    }
+
+    pub fn class_count(&self) -> usize {
+        self.classes.len()
+    }
+
+    pub fn node_count(&self) -> usize {
+        self.classes.values().map(|c| c.nodes.len()).sum()
+    }
+
+    pub fn add(&mut self, node: ENode) -> Id {
+        let canon = node.canonicalize(&self.uf);
+        if let Some(&existing) = self.hashcons.get(&canon) {
+            return self.uf.find(existing);
+        }
+        let id = self.uf.make_set();
+        for &child in &canon.args {
+            if let Some(child_class) = self.classes.get_mut(&child) {
+                child_class.parents.push((canon.clone(), id));
+            }
+        }
+        let mut nodes = BTreeSet::new();
+        nodes.insert(canon.clone());
+        self.classes.insert(
+            id,
+            EClass {
+                id,
+                nodes,
+                parents: Vec::new(),
+                tags: BTreeSet::new(),
+            },
+        );
+        self.hashcons.insert(canon, id);
+        id
+    }
+
+    pub fn add_expr(&mut self, expr: &RecExpr) -> Id {
+        match expr {
+            RecExpr::Atom(s) => self.add(ENode::leaf(s)),
+            RecExpr::App(op, args) => {
+                let ids: Vec<Id> = args.iter().map(|a| self.add_expr(a)).collect();
+                self.add(ENode::app(op, ids))
+            }
+        }
+    }
+
+    pub fn tag_class(&mut self, id: Id, tag: &str) {
+        let root = self.uf.find_mut(id);
+        if let Some(cls) = self.classes.get_mut(&root) {
+            cls.tags.insert(tag.to_string());
+        }
+    }
+
+    /// Merge two e-classes and record on worklist for congruence closure.
+    pub fn union(&mut self, a: Id, b: Id) -> bool {
+        let ra = self.uf.find_mut(a);
+        let rb = self.uf.find_mut(b);
+        if ra == rb {
+            return false;
+        }
+        let winner = self.uf.union(ra, rb);
+        let loser = if winner == ra { rb } else { ra };
+
+        if let Some(loser_class) = self.classes.remove(&loser) {
+            if let Some(win_class) = self.classes.get_mut(&winner) {
+                win_class.nodes.extend(loser_class.nodes);
+                win_class.parents.extend(loser_class.parents);
+                win_class.tags.extend(loser_class.tags);
+            }
+        }
+        self.worklist.push(winner);
+        true
+    }
+
+    /// Restore hash-cons and congruence invariants until worklist reaches fixpoint.
+    pub fn rebuild(&mut self) {
+        while !self.worklist.is_empty() {
+            let mut todo: BTreeSet<Id> = BTreeSet::new();
+            while let Some(id) = self.worklist.pop() {
+                todo.insert(self.uf.find_mut(id));
+            }
+            for id in todo {
+                self.repair(id);
+            }
+        }
+    }
+
+    fn repair(&mut self, id: Id) {
+        let root = self.uf.find_mut(id);
+        let parents = match self.classes.get_mut(&root) {
+            Some(cls) => std::mem::take(&mut cls.parents),
+            None => return,
+        };
+
+        let mut new_parents: BTreeMap<ENode, Id> = BTreeMap::new();
+        for (p_node, p_class) in parents {
+            self.hashcons.remove(&p_node);
+            let canon_p = p_node.canonicalize(&self.uf);
+            let canon_cls = self.uf.find_mut(p_class);
+
+            if let Some(&other_cls) = self.hashcons.get(&canon_p) {
+                let other_root = self.uf.find_mut(other_cls);
+                if other_root != canon_cls {
+                    self.union(other_root, canon_cls);
+                }
+            }
+            let merged_cls = self.uf.find_mut(canon_cls);
+            self.hashcons.insert(canon_p.clone(), merged_cls);
+
+            if let Some(&prev_cls) = new_parents.get(&canon_p) {
+                if self.uf.find(prev_cls) != merged_cls {
+                    self.union(prev_cls, merged_cls);
+                }
+            }
+            let final_cls = self.uf.find_mut(merged_cls);
+            new_parents.insert(canon_p, final_cls);
+        }
+
+        // Canonicalize nodes inside the repaired e-class as well.
+        let final_root = self.uf.find_mut(root);
+        if let Some(cls) = self.classes.get_mut(&final_root) {
+            let old_nodes = std::mem::take(&mut cls.nodes);
+            for n in old_nodes {
+                let cn = n.canonicalize(&self.uf);
+                self.hashcons.insert(cn.clone(), final_root);
+                cls.nodes.insert(cn);
+            }
+            cls.parents = new_parents.into_iter().collect();
+        }
+    }
+
+    fn ematch(&self, pat: &Pat) -> Vec<(Id, BTreeMap<String, Id>)> {
+        let mut results = Vec::new();
+        for &cid in self.classes.keys() {
+            let mut substs = vec![BTreeMap::new()];
+            self.match_in_class(pat, cid, &mut substs);
+            for s in substs {
+                results.push((cid, s));
+            }
+        }
+        results
+    }
+
+    fn match_in_class(&self, pat: &Pat, cid: Id, substs: &mut Vec<BTreeMap<String, Id>>) {
+        let root = self.uf.find(cid);
+        match pat {
+            Pat::Var(v) => {
+                let mut next = Vec::new();
+                for mut s in substs.drain(..) {
+                    if let Some(&existing) = s.get(v) {
+                        if self.uf.find(existing) == root {
+                            next.push(s);
+                        }
+                    } else {
+                        s.insert(v.clone(), root);
+                        next.push(s);
+                    }
+                }
+                *substs = next;
+            }
+            Pat::App(op, arg_pats) => {
+                let Some(cls) = self.classes.get(&root) else {
+                    substs.clear();
+                    return;
+                };
+                let mut out = Vec::new();
+                for node in &cls.nodes {
+                    if node.op != *op || node.args.len() != arg_pats.len() {
+                        continue;
+                    }
+                    let mut branch = substs.clone();
+                    for (sub_pat, &arg_id) in arg_pats.iter().zip(node.args.iter()) {
+                        self.match_in_class(sub_pat, arg_id, &mut branch);
+                        if branch.is_empty() {
+                            break;
+                        }
+                    }
+                    out.extend(branch);
+                }
+                *substs = out;
+            }
+        }
+    }
+
+    fn instantiate(&mut self, pat: &Pat, subst: &BTreeMap<String, Id>) -> Option<Id> {
+        match pat {
+            Pat::Var(v) => subst.get(v).map(|&id| self.uf.find(id)),
+            Pat::App(op, args) => {
+                let mut child_ids = Vec::with_capacity(args.len());
+                for a in args {
+                    child_ids.push(self.instantiate(a, subst)?);
+                }
+                Some(self.add(ENode::app(op, child_ids)))
+            }
+        }
+    }
+
+    /// Run bounded Egglog-style equality saturation with optional Datalog bridge fact guards.
+    pub fn saturate(
+        &mut self,
+        rules: &[RewriteRule],
+        active_facts: &BTreeSet<String>,
+        max_iters: usize,
+        max_nodes: usize,
+    ) -> SaturationStats {
+        let mut iterations = 0usize;
+        let mut rules_fired = 0usize;
+        let mut unions_performed = 0usize;
+        let mut saturated_cleanly = false;
+
+        for _ in 0..max_iters {
+            iterations += 1;
+            let mut planned: Vec<(Id, Pat, BTreeMap<String, Id>, String)> = Vec::new();
+
+            for rule in rules {
+                if !rule
+                    .required_facts
+                    .iter()
+                    .all(|req| active_facts.contains(req))
+                {
+                    continue;
+                }
+                for (matched_id, subst) in self.ematch(&rule.lhs) {
+                    planned.push((matched_id, rule.rhs.clone(), subst, rule.name.clone()));
+                }
+            }
+
+            let mut changed_this_iter = false;
+            let mut applied_rules_this_iter = BTreeSet::new();
+
+            for (lhs_id, rhs_pat, subst, rule_name) in planned {
+                if self.node_count() >= max_nodes {
+                    break;
+                }
+                let before_nodes = self.node_count();
+                if let Some(rhs_id) = self.instantiate(&rhs_pat, &subst) {
+                    if self.node_count() > before_nodes {
+                        changed_this_iter = true;
+                    }
+                    if self.union(lhs_id, rhs_id) {
+                        unions_performed += 1;
+                        changed_this_iter = true;
+                        applied_rules_this_iter.insert(rule_name);
+                    }
+                }
+            }
+
+            rules_fired += applied_rules_this_iter.len();
+            self.rebuild();
+
+            if !changed_this_iter {
+                saturated_cleanly = true;
+                break;
+            }
+            if self.node_count() >= max_nodes {
+                break;
+            }
+        }
+
+        SaturationStats {
+            iterations,
+            saturated_cleanly,
+            rules_fired,
+            unions_performed,
+            eclasses: self.class_count(),
+            enodes: self.node_count(),
+        }
+    }
+
+    /// Extract the minimal-cost canonical `RecExpr` for every e-class via bottom-up fixpoint DP.
+    pub fn extract_best(&self, cost_model: &CostModel, root: Id) -> Option<(u64, RecExpr)> {
+        let mut best: BTreeMap<Id, (u64, ENode)> = BTreeMap::new();
+
+        loop {
+            let mut changed = false;
+            for (&cid, cls) in &self.classes {
+                for node in &cls.nodes {
+                    let mut total = cost_model.op_cost(&node.op);
+                    let mut all_ready = true;
+                    for &child in &node.args {
+                        let croot = self.uf.find(child);
+                        if let Some(&(child_cost, _)) = best.get(&croot) {
+                            total = total.saturating_add(child_cost);
+                        } else {
+                            all_ready = false;
+                            break;
+                        }
+                    }
+                    if !all_ready {
+                        continue;
+                    }
+                    let replace = match best.get(&cid) {
+                        None => true,
+                        Some((cur_cost, cur_node)) => {
+                            total < *cur_cost || (total == *cur_cost && node < cur_node)
+                        }
+                    };
+                    if replace {
+                        best.insert(cid, (total, node.clone()));
+                        changed = true;
+                    }
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+
+        let target = self.uf.find(root);
+        let (cost, _) = best.get(&target)?;
+        let expr = self.reconstruct(target, &best, 0)?;
+        Some((*cost, expr))
+    }
+
+    fn reconstruct(
+        &self,
+        cid: Id,
+        best: &BTreeMap<Id, (u64, ENode)>,
+        depth: usize,
+    ) -> Option<RecExpr> {
+        if depth > 64 {
+            return None;
+        }
+        let root = self.uf.find(cid);
+        let (_, node) = best.get(&root)?;
+        if node.args.is_empty() {
+            Some(RecExpr::Atom(node.op.clone()))
+        } else {
+            let mut args = Vec::with_capacity(node.args.len());
+            for &child in &node.args {
+                args.push(self.reconstruct(child, best, depth + 1)?);
+            }
+            Some(RecExpr::App(node.op.clone(), args))
+        }
+    }
+}
+
+/// Transparent, deterministic integer cost model for Onix RSI architecture extraction.
+///
+/// Lower cost is better:
+/// - Unfused generic combinators (`compose`, `guard`, `verify`) carry orchestration overhead.
+/// - Fused, verified, retraction-safe hybrid operators carry lower cost because they eliminate
+///   duplicate runtime passes, unsafe in-place overwrites, or unverified self-modification paths.
+#[derive(Debug, Clone)]
+pub struct CostModel {
+    op_costs: BTreeMap<String, u64>,
+    default_cost: u64,
+}
+
+impl Default for CostModel {
+    fn default() -> Self {
+        let mut m = BTreeMap::new();
+        // Raw primitives & tokens
+        for (op, cost) in [
+            // Leaf parameters
+            ("rwkv7", 10),
+            ("inkling2", 12),
+            ("sexpr", 28), // higher stack-depth risk on fixed-state 1.5B RNN
+            ("rust_dsl", 8),
+            ("dev_traces", 8),
+            ("lora", 14),
+            ("delta_s", 10),
+            ("bt_guard", 8),
+            ("zero_init", 9),
+            ("noble", 9),
+            ("aeneas", 9),
+            ("falsifier_swarm", 10),
+            ("mneme_lineage", 7),
+            ("data_lab_sha256", 7),
+            ("campaign_core", 8),
+            ("systems_rlm", 9),
+            ("fabric_delta_s", 10),
+            ("bounded_exec", 8),
+            ("vein", 8),
+            ("valence", 7),
+            ("kamacite_basalt", 9),
+            // Base component constructors
+            ("loop_block", 18),
+            ("skill_vm", 18),
+            ("sleep_consolidate", 22),
+            ("latent_comm", 20),
+            ("spawn_expert", 22),
+            ("formal_verify", 15),
+            ("zero_chk_verify", 14),
+            ("retract_guard", 12),
+            ("crypto_split_audit", 12),
+            ("bounded_frontier", 14),
+            ("saga_offload", 15),
+            ("fabric_transfer", 16),
+            ("cap_sandbox", 14),
+            ("seam_refactor", 14),
+            ("evidence_ir", 12),
+            ("interchange_bridge", 15),
+            // Unfused generic combinators (higher orchestration/overhead cost)
+            ("compose", 25),
+            ("guard", 18),
+            ("verify", 18),
+            // Fused high-leverage hybrid compositions (lower net cost!)
+            ("fused_sssm_bt", 14),
+            ("consolidated_skill_loop", 16),
+            ("verified_growing_rwkv7", 15),
+            ("retractable_latent_bt", 13),
+            ("blind_certified", 12),
+            ("quarantined_sleep_lora", 14),
+            ("formally_verified_skill_vm", 13),
+            ("fabric_retractable_swarm", 15),
+            ("sandboxed_rsi_loop", 13),
+            ("valence_attested_frontier", 12),
+            ("seam_refactored_skill_vm", 14),
+            ("typed_steel_bridge", 16),
+        ] {
+            m.insert(op.to_string(), cost);
+        }
+        Self {
+            op_costs: m,
+            default_cost: 20,
+        }
+    }
+}
+
+impl CostModel {
+    pub fn op_cost(&self, op: &str) -> u64 {
+        self.op_costs.get(op).copied().unwrap_or(self.default_cost)
+    }
+
+    pub fn expr_cost(&self, expr: &RecExpr) -> u64 {
+        match expr {
+            RecExpr::Atom(s) => self.op_cost(s),
+            RecExpr::App(op, args) => args
+                .iter()
+                .map(|a| self.expr_cost(a))
+                .fold(self.op_cost(op), u64::saturating_add),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExtractedHybrid {
+    pub candidate_id: String,
+    pub label: String,
+    pub initial_sexpr: String,
+    pub extracted_sexpr: String,
+    pub initial_cost: u64,
+    pub extracted_cost: u64,
+    pub cost_saving: u64,
+    pub eclass_id: usize,
+    pub supporting_facts: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ArchitectureSaturationOutput {
+    pub stats: SaturationStats,
+    pub extracted_hybrids: Vec<ExtractedHybrid>,
+    pub egglog_source: String,
+}
+
+/// Build the canonical Onix RSI + companion-lab Egglog rewrite ruleset.
+pub fn build_onix_rewrite_rules() -> Vec<RewriteRule> {
+    let v = Pat::var;
+    let l = Pat::leaf;
+    let a = Pat::app;
+
+    vec![
+        // Algebraic laws (always enabled)
+        RewriteRule {
+            name: "compose-comm".to_string(),
+            lhs: a("compose", vec![v("x"), v("y")]),
+            rhs: a("compose", vec![v("y"), v("x")]),
+            required_facts: vec![],
+            rationale: "Commutative composition allows symmetric fusion across labs".to_string(),
+        },
+        RewriteRule {
+            name: "compose-idem".to_string(),
+            lhs: a("compose", vec![v("x"), v("x")]),
+            rhs: v("x"),
+            required_facts: vec![],
+            rationale: "Eliminate redundant self-composition".to_string(),
+        },
+        RewriteRule {
+            name: "guard-idem".to_string(),
+            lhs: a("guard", vec![a("guard", vec![v("x"), v("g")]), v("g")]),
+            rhs: a("guard", vec![v("x"), v("g")]),
+            required_facts: vec![],
+            rationale: "Collapse duplicate identical safety guards".to_string(),
+        },
+        // Architectural fusion rules (bridged from Datalog facts)
+        RewriteRule {
+            name: "fuse-rwkv7-sssm-bt".to_string(),
+            lhs: a(
+                "compose",
+                vec![
+                    a("loop_block", vec![l("rwkv7")]),
+                    a("latent_comm", vec![l("delta_s"), l("bt_guard")]),
+                ],
+            ),
+            rhs: a("fused_sssm_bt", vec![l("rwkv7"), l("delta_s")]),
+            required_facts: vec!["cap:loop_horizon".to_string()],
+            rationale: "Fuse O(R*T) looped RWKV-7 block with BT-guarded latent Delta-S communication".to_string(),
+        },
+        RewriteRule {
+            name: "fuse-retractable-latent-bt".to_string(),
+            lhs: a(
+                "guard",
+                vec![
+                    a("latent_comm", vec![l("delta_s"), l("bt_guard")]),
+                    a("retract_guard", vec![l("mneme_lineage")]),
+                ],
+            ),
+            rhs: a(
+                "retractable_latent_bt",
+                vec![l("delta_s"), l("mneme_lineage")],
+            ),
+            required_facts: vec!["cap:retractable_state".to_string()],
+            rationale: "Eliminate in-place fast-weight retraction leaks via Mneme lineage rollback guard".to_string(),
+        },
+        RewriteRule {
+            name: "fuse-skill-vm-sleep-consolidation".to_string(),
+            lhs: a(
+                "compose",
+                vec![
+                    a("skill_vm", vec![v("lang")]),
+                    a("sleep_consolidate", vec![l("dev_traces"), l("lora")]),
+                ],
+            ),
+            rhs: a("consolidated_skill_loop", vec![v("lang"), l("lora")]),
+            required_facts: vec!["cap:sleep_consolidation".to_string()],
+            rationale: "Consolidate verified DEV skill-VM traces into gated LoRA sleep weights".to_string(),
+        },
+        RewriteRule {
+            name: "quarantine-sleep-consolidation".to_string(),
+            lhs: a(
+                "guard",
+                vec![
+                    a("sleep_consolidate", vec![l("dev_traces"), l("lora")]),
+                    a("crypto_split_audit", vec![l("data_lab_sha256")]),
+                ],
+            ),
+            rhs: a(
+                "quarantined_sleep_lora",
+                vec![l("dev_traces"), l("data_lab_sha256")],
+            ),
+            required_facts: vec!["cap:split_quarantine".to_string()],
+            rationale: "Cryptographically quarantine DEV sleep traces against VAL/lockbox leakage via data-lab SHA-256".to_string(),
+        },
+        RewriteRule {
+            name: "fuse-verified-growing-rwkv7".to_string(),
+            lhs: a(
+                "verify",
+                vec![
+                    a(
+                        "compose",
+                        vec![
+                            a("spawn_expert", vec![l("rwkv7"), l("zero_init")]),
+                            a("loop_block", vec![l("rwkv7")]),
+                        ],
+                    ),
+                    a("formal_verify", vec![l("noble")]),
+                ],
+            ),
+            rhs: a("verified_growing_rwkv7", vec![l("noble"), l("zero_init")]),
+            required_facts: vec!["cap:formal_verification".to_string()],
+            rationale: "Pair zero-init RWKV-7 expert spawning with formal invariance verification".to_string(),
+        },
+        RewriteRule {
+            name: "fuse-formal-skill-vm".to_string(),
+            lhs: a(
+                "verify",
+                vec![
+                    a("skill_vm", vec![l("rust_dsl")]),
+                    a("formal_verify", vec![l("aeneas")]),
+                ],
+            ),
+            rhs: a(
+                "formally_verified_skill_vm",
+                vec![l("rust_dsl"), l("aeneas")],
+            ),
+            required_facts: vec!["cap:formal_verification".to_string()],
+            rationale: "Formally verify synthesized Rust-DSL bytecode skills via Aeneas/zero-check-point verification".to_string(),
+        },
+        RewriteRule {
+            name: "fuse-blind-certified".to_string(),
+            lhs: a(
+                "verify",
+                vec![v("x"), a("zero_chk_verify", vec![l("falsifier_swarm")])],
+            ),
+            rhs: a("blind_certified", vec![v("x"), l("falsifier_swarm")]),
+            required_facts: vec!["cap:blind_lockbox".to_string()],
+            rationale: "Certify synthesized architectures via blind single-use lockbox + adversarial falsifier swarm".to_string(),
+        },
+        RewriteRule {
+            name: "fuse-fabric-latent-swarm".to_string(),
+            lhs: a(
+                "compose",
+                vec![
+                    a(
+                        "retractable_latent_bt",
+                        vec![l("delta_s"), l("mneme_lineage")],
+                    ),
+                    a("fabric_transfer", vec![l("fabric_delta_s")]),
+                ],
+            ),
+            rhs: a(
+                "fabric_retractable_swarm",
+                vec![l("delta_s"), l("fabric_delta_s")],
+            ),
+            required_facts: vec!["cap:state_exchange".to_string()],
+            rationale: "Exchange retractable RWKV-7 Delta-S states across heterogeneous Spark workers via fabric-lab".to_string(),
+        },
+        RewriteRule {
+            name: "fuse-sandboxed-rsi-loop".to_string(),
+            lhs: a(
+                "guard",
+                vec![
+                    a("fused_sssm_bt", vec![l("rwkv7"), l("delta_s")]),
+                    a("cap_sandbox", vec![l("bounded_exec")]),
+                ],
+            ),
+            rhs: a("sandboxed_rsi_loop", vec![l("rwkv7"), l("bounded_exec")]),
+            required_facts: vec!["cap:capability_sandbox".to_string()],
+            rationale: "Enforce capability sandboxing over self-modifying RSI loops via bounded-exec/cap-root".to_string(),
+        },
+        RewriteRule {
+            name: "fuse-valence-frontier".to_string(),
+            lhs: a(
+                "verify",
+                vec![
+                    a("bounded_frontier", vec![l("campaign_core")]),
+                    a("evidence_ir", vec![l("valence")]),
+                ],
+            ),
+            rhs: a(
+                "valence_attested_frontier",
+                vec![l("campaign_core"), l("valence")],
+            ),
+            required_facts: vec!["cap:evidence_ir".to_string()],
+            rationale: "Bind Campaign frontier selections to Valence BLAKE3 Evidence IR receipts with explicit non-claims".to_string(),
+        },
+        RewriteRule {
+            name: "fuse-seam-refactored-vm".to_string(),
+            lhs: a(
+                "compose",
+                vec![
+                    a("skill_vm", vec![l("rust_dsl")]),
+                    a("seam_refactor", vec![l("vein")]),
+                ],
+            ),
+            rhs: a("seam_refactored_skill_vm", vec![l("rust_dsl"), l("vein")]),
+            required_facts: vec!["cap:structural_refactoring".to_string()],
+            rationale: "Use Vein structural similarity to discover earned subroutine seams inside crystallized Rust-DSL skills".to_string(),
+        },
+        RewriteRule {
+            name: "fuse-steel-interchange".to_string(),
+            lhs: a(
+                "guard",
+                vec![
+                    a("skill_vm", vec![l("sexpr")]),
+                    a("interchange_bridge", vec![l("kamacite_basalt")]),
+                ],
+            ),
+            rhs: a("typed_steel_bridge", vec![l("sexpr"), l("kamacite_basalt")]),
+            required_facts: vec!["cap:typed_interchange".to_string()],
+            rationale: "Enforce lossless Nickel/Rust/Steel DTO boundaries via Kamacite + Basalt UCAN contracts".to_string(),
+        },
+    ]
+}
+
+/// Seed canonical Onix hybrid candidate terms from active Datalog capability tags,
+/// run bounded Egglog equality saturation, extract minimal-cost hybrid architectures,
+/// and export standard `.egg` source.
+pub fn run_architecture_saturation(
+    active_facts: &BTreeSet<String>,
+) -> ArchitectureSaturationOutput {
+    let mut egraph = EGraph::new();
+    let cost_model = CostModel::default();
+    let rules = build_onix_rewrite_rules();
+
+    let a = RecExpr::app;
+    let leaf = RecExpr::atom;
+
+    let seeds: Vec<(&str, &str, RecExpr, Vec<&str>)> = vec![
+        (
+            "arch-01-retractable-sssm-bt-fabric",
+            "Retractable RWKV-7 SSSM + Behavior-Tree + Fabric-Lab Delta-S Swarm",
+            a(
+                "compose",
+                vec![
+                    a(
+                        "guard",
+                        vec![
+                            a("latent_comm", vec![leaf("delta_s"), leaf("bt_guard")]),
+                            a("retract_guard", vec![leaf("mneme_lineage")]),
+                        ],
+                    ),
+                    a("fabric_transfer", vec![leaf("fabric_delta_s")]),
+                ],
+            ),
+            vec!["cap:retractable_state", "cap:state_exchange"],
+        ),
+        (
+            "arch-02-quarantined-sleep-skill-loop",
+            "Cryptographically Quarantined Skill-VM -> Sleep LoRA Consolidation",
+            a(
+                "compose",
+                vec![
+                    a("skill_vm", vec![leaf("rust_dsl")]),
+                    a(
+                        "guard",
+                        vec![
+                            a("sleep_consolidate", vec![leaf("dev_traces"), leaf("lora")]),
+                            a("crypto_split_audit", vec![leaf("data_lab_sha256")]),
+                        ],
+                    ),
+                ],
+            ),
+            vec!["cap:sleep_consolidation", "cap:split_quarantine"],
+        ),
+        (
+            "arch-03-verified-growing-rwkv7-blind",
+            "Zero-Init Growing RWKV-7 + Noble Formal Verification + Blind Lockbox Falsifier",
+            a(
+                "verify",
+                vec![
+                    a(
+                        "verify",
+                        vec![
+                            a(
+                                "compose",
+                                vec![
+                                    a("spawn_expert", vec![leaf("rwkv7"), leaf("zero_init")]),
+                                    a("loop_block", vec![leaf("rwkv7")]),
+                                ],
+                            ),
+                            a("formal_verify", vec![leaf("noble")]),
+                        ],
+                    ),
+                    a("zero_chk_verify", vec![leaf("falsifier_swarm")]),
+                ],
+            ),
+            vec!["cap:formal_verification", "cap:blind_lockbox"],
+        ),
+        (
+            "arch-04-sandboxed-fused-sssm-bt",
+            "Capability-Sandboxed Looped RWKV-7 + Latent Delta-S Behavior Tree",
+            a(
+                "guard",
+                vec![
+                    a(
+                        "compose",
+                        vec![
+                            a("loop_block", vec![leaf("rwkv7")]),
+                            a("latent_comm", vec![leaf("delta_s"), leaf("bt_guard")]),
+                        ],
+                    ),
+                    a("cap_sandbox", vec![leaf("bounded_exec")]),
+                ],
+            ),
+            vec!["cap:loop_horizon", "cap:capability_sandbox"],
+        ),
+        (
+            "arch-05-formally-verified-rust-dsl-vm",
+            "Blind-Certified Aeneas-Verified Rust-DSL Skill VM",
+            a(
+                "verify",
+                vec![
+                    a(
+                        "verify",
+                        vec![
+                            a("skill_vm", vec![leaf("rust_dsl")]),
+                            a("formal_verify", vec![leaf("aeneas")]),
+                        ],
+                    ),
+                    a("zero_chk_verify", vec![leaf("falsifier_swarm")]),
+                ],
+            ),
+            vec!["cap:formal_verification", "cap:blind_lockbox"],
+        ),
+        (
+            "arch-06-seam-refactored-rust-dsl-sleep",
+            "Vein Seam-Refactored Rust-DSL Skill Cache + Sleep Consolidation",
+            a(
+                "compose",
+                vec![
+                    a(
+                        "compose",
+                        vec![
+                            a("skill_vm", vec![leaf("rust_dsl")]),
+                            a("seam_refactor", vec![leaf("vein")]),
+                        ],
+                    ),
+                    a("sleep_consolidate", vec![leaf("dev_traces"), leaf("lora")]),
+                ],
+            ),
+            vec!["cap:structural_refactoring", "cap:sleep_consolidation"],
+        ),
+        (
+            "arch-07-valence-attested-campaign-frontier",
+            "Valence-Attested Campaign Frontier + Blind Falsifier Gate",
+            a(
+                "verify",
+                vec![
+                    a(
+                        "verify",
+                        vec![
+                            a("bounded_frontier", vec![leaf("campaign_core")]),
+                            a("evidence_ir", vec![leaf("valence")]),
+                        ],
+                    ),
+                    a("zero_chk_verify", vec![leaf("falsifier_swarm")]),
+                ],
+            ),
+            vec!["cap:evidence_ir", "cap:blind_lockbox"],
+        ),
+        (
+            "arch-08-typed-steel-ucan-bridge",
+            "Kamacite + Basalt UCAN-Guarded Steel/S-Expr Skill Interchange",
+            a(
+                "verify",
+                vec![
+                    a(
+                        "guard",
+                        vec![
+                            a("skill_vm", vec![leaf("sexpr")]),
+                            a("interchange_bridge", vec![leaf("kamacite_basalt")]),
+                        ],
+                    ),
+                    a("zero_chk_verify", vec![leaf("falsifier_swarm")]),
+                ],
+            ),
+            vec!["cap:typed_interchange", "cap:blind_lockbox"],
+        ),
+    ];
+
+    let mut seeded_roots = Vec::new();
+    for (cid, label, expr, req_tags) in &seeds {
+        let root_id = egraph.add_expr(expr);
+        let init_cost = cost_model.expr_cost(expr);
+        seeded_roots.push((
+            *cid,
+            *label,
+            expr.clone(),
+            root_id,
+            init_cost,
+            req_tags.clone(),
+        ));
+    }
+
+    let stats = egraph.saturate(&rules, active_facts, 12, 2048);
+
+    let mut extracted_hybrids = Vec::new();
+    for (cid, label, init_expr, root_id, init_cost, req_tags) in seeded_roots {
+        if let Some((best_cost, best_expr)) = egraph.extract_best(&cost_model, root_id) {
+            let supporting: Vec<String> = req_tags
+                .into_iter()
+                .filter(|t| active_facts.contains(*t))
+                .map(ToString::to_string)
+                .collect();
+            extracted_hybrids.push(ExtractedHybrid {
+                candidate_id: cid.to_string(),
+                label: label.to_string(),
+                initial_sexpr: init_expr.to_sexpr(),
+                extracted_sexpr: best_expr.to_sexpr(),
+                initial_cost: init_cost,
+                extracted_cost: best_cost,
+                cost_saving: init_cost.saturating_sub(best_cost),
+                eclass_id: egraph.find(root_id).0,
+                supporting_facts: supporting,
+            });
+        }
+    }
+
+    // Rank deterministically by highest cost saving, then lowest extracted cost, then candidate_id.
+    extracted_hybrids.sort_by(|a, b| {
+        b.cost_saving
+            .cmp(&a.cost_saving)
+            .then_with(|| a.extracted_cost.cmp(&b.extracted_cost))
+            .then_with(|| a.candidate_id.cmp(&b.candidate_id))
+    });
+
+    let egglog_source = export_egglog_source(&rules, &seeds, active_facts, &extracted_hybrids);
+    ArchitectureSaturationOutput {
+        stats,
+        extracted_hybrids,
+        egglog_source,
+    }
+}
+
+fn export_egglog_source(
+    rules: &[RewriteRule],
+    seeds: &[(&str, &str, RecExpr, Vec<&str>)],
+    active_facts: &BTreeSet<String>,
+    extracted: &[ExtractedHybrid],
+) -> String {
+    let mut out = String::new();
+    out.push_str(
+        "; Generated deterministically by OnixResearch/research-lab (vault-reconciler-v1)\n",
+    );
+    out.push_str(
+        "; Egglog E-Graph Equality Saturation Rules & Seeded Onix RSI Architecture Terms\n\n",
+    );
+
+    out.push_str("(datatype Arch\n");
+    out.push_str("  (rwkv7) (inkling2) (sexpr) (rust_dsl) (dev_traces) (lora)\n");
+    out.push_str("  (delta_s) (bt_guard) (zero_init) (noble) (aeneas) (falsifier_swarm)\n");
+    out.push_str("  (mneme_lineage) (data_lab_sha256) (campaign_core) (systems_rlm)\n");
+    out.push_str("  (fabric_delta_s) (bounded_exec) (vein) (valence) (kamacite_basalt)\n");
+    out.push_str("  (loop_block Arch)\n");
+    out.push_str("  (skill_vm Arch)\n");
+    out.push_str("  (sleep_consolidate Arch Arch)\n");
+    out.push_str("  (latent_comm Arch Arch)\n");
+    out.push_str("  (spawn_expert Arch Arch)\n");
+    out.push_str("  (formal_verify Arch)\n");
+    out.push_str("  (zero_chk_verify Arch)\n");
+    out.push_str("  (retract_guard Arch)\n");
+    out.push_str("  (crypto_split_audit Arch)\n");
+    out.push_str("  (bounded_frontier Arch)\n");
+    out.push_str("  (saga_offload Arch)\n");
+    out.push_str("  (fabric_transfer Arch)\n");
+    out.push_str("  (cap_sandbox Arch)\n");
+    out.push_str("  (seam_refactor Arch)\n");
+    out.push_str("  (evidence_ir Arch)\n");
+    out.push_str("  (interchange_bridge Arch)\n");
+    out.push_str("  (compose Arch Arch)\n");
+    out.push_str("  (guard Arch Arch)\n");
+    out.push_str("  (verify Arch Arch)\n");
+    out.push_str("  (fused_sssm_bt Arch Arch)\n");
+    out.push_str("  (consolidated_skill_loop Arch Arch)\n");
+    out.push_str("  (verified_growing_rwkv7 Arch Arch)\n");
+    out.push_str("  (retractable_latent_bt Arch Arch)\n");
+    out.push_str("  (blind_certified Arch Arch)\n");
+    out.push_str("  (quarantined_sleep_lora Arch Arch)\n");
+    out.push_str("  (formally_verified_skill_vm Arch Arch)\n");
+    out.push_str("  (fabric_retractable_swarm Arch Arch)\n");
+    out.push_str("  (sandboxed_rsi_loop Arch Arch)\n");
+    out.push_str("  (valence_attested_frontier Arch Arch)\n");
+    out.push_str("  (seam_refactored_skill_vm Arch Arch)\n");
+    out.push_str("  (typed_steel_bridge Arch Arch))\n\n");
+
+    out.push_str("(relation active_capability (String))\n");
+    for fact in active_facts {
+        out.push_str(&format!("(active_capability \"{fact}\")\n"));
+    }
+    out.push('\n');
+
+    out.push_str("; === Rewrite Rules ===\n");
+    for rule in rules {
+        out.push_str(&format!("; [{}] {}\n", rule.name, rule.rationale));
+        if rule.required_facts.is_empty() {
+            out.push_str(&format!(
+                "(rewrite {} {})\n",
+                rule.lhs.to_egg_sexpr(),
+                rule.rhs.to_egg_sexpr()
+            ));
+        } else {
+            let conds: Vec<String> = rule
+                .required_facts
+                .iter()
+                .map(|f| format!("(active_capability \"{f}\")"))
+                .collect();
+            out.push_str(&format!(
+                "(rewrite {} {} :when ({}))\n",
+                rule.lhs.to_egg_sexpr(),
+                rule.rhs.to_egg_sexpr(),
+                conds.join(" ")
+            ));
+        }
+    }
+    out.push('\n');
+
+    out.push_str("; === Seeded Candidate Architectures ===\n");
+    for (cid, label, expr, _) in seeds {
+        out.push_str(&format!("; {cid}: {label}\n"));
+        out.push_str(&format!("(let {cid} {})\n", to_egg_term(expr)));
+    }
+    out.push_str("\n(run 12)\n\n");
+
+    out.push_str("; === Extracted Minimal-Cost Architectures ===\n");
+    for h in extracted {
+        out.push_str(&format!(
+            "; {} | cost {} -> {} (saving -{}) | {}\n",
+            h.candidate_id, h.initial_cost, h.extracted_cost, h.cost_saving, h.extracted_sexpr
+        ));
+    }
+
+    out
+}
+
+fn to_egg_term(expr: &RecExpr) -> String {
+    match expr {
+        RecExpr::Atom(s) => format!("({s})"),
+        RecExpr::App(op, args) if args.is_empty() => format!("({op})"),
+        RecExpr::App(op, args) => {
+            let parts: Vec<String> = args.iter().map(to_egg_term).collect();
+            format!("({op} {})", parts.join(" "))
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn congruence_closure_merges_parent_nodes() {
+        let mut eg = EGraph::new();
+        let a = eg.add(ENode::leaf("a"));
+        let b = eg.add(ENode::leaf("b"));
+        let fa = eg.add(ENode::app("f", vec![a]));
+        let fb = eg.add(ENode::app("f", vec![b]));
+        assert_ne!(eg.find(fa), eg.find(fb));
+
+        eg.union(a, b);
+        eg.rebuild();
+        assert_eq!(eg.find(a), eg.find(b));
+        assert_eq!(eg.find(fa), eg.find(fb));
+    }
+
+    #[test]
+    fn datalog_guarded_rewrite_only_fires_when_fact_present() {
+        let rules = build_onix_rewrite_rules();
+        let expr = RecExpr::app(
+            "guard",
+            vec![
+                RecExpr::app(
+                    "latent_comm",
+                    vec![RecExpr::atom("delta_s"), RecExpr::atom("bt_guard")],
+                ),
+                RecExpr::app("retract_guard", vec![RecExpr::atom("mneme_lineage")]),
+            ],
+        );
+        let cost = CostModel::default();
+
+        // Without cap:retractable_state, fusion must NOT fire.
+        let mut eg_no_fact = EGraph::new();
+        let r1 = eg_no_fact.add_expr(&expr);
+        let empty = BTreeSet::new();
+        eg_no_fact.saturate(&rules, &empty, 6, 512);
+        let (c1, e1) = eg_no_fact.extract_best(&cost, r1).unwrap();
+        assert!(!e1.to_sexpr().contains("retractable_latent_bt"));
+
+        // With cap:retractable_state, fusion fires and strictly reduces cost!
+        let mut eg_with_fact = EGraph::new();
+        let r2 = eg_with_fact.add_expr(&expr);
+        let mut facts = BTreeSet::new();
+        facts.insert("cap:retractable_state".to_string());
+        let stats = eg_with_fact.saturate(&rules, &facts, 6, 512);
+        assert!(stats.unions_performed >= 1);
+        let (c2, e2) = eg_with_fact.extract_best(&cost, r2).unwrap();
+        assert!(e2.to_sexpr().contains("retractable_latent_bt"));
+        assert!(c2 < c1, "expected fused cost {c2} < unfused cost {c1}");
+    }
+
+    #[test]
+    fn architecture_saturation_extracts_strictly_cheaper_hybrids() {
+        let mut facts = BTreeSet::new();
+        for cap in [
+            "cap:loop_horizon",
+            "cap:retractable_state",
+            "cap:sleep_consolidation",
+            "cap:split_quarantine",
+            "cap:formal_verification",
+            "cap:blind_lockbox",
+            "cap:state_exchange",
+            "cap:capability_sandbox",
+            "cap:evidence_ir",
+            "cap:structural_refactoring",
+            "cap:typed_interchange",
+        ] {
+            facts.insert(cap.to_string());
+        }
+        let out = run_architecture_saturation(&facts);
+        assert!(out.stats.eclasses > 10);
+        assert!(out.stats.enodes > out.stats.eclasses);
+        assert!(out.extracted_hybrids.iter().all(|h| h.cost_saving > 0));
+        assert!(out.egglog_source.contains("(datatype Arch"));
+    }
+
+    #[test]
+    fn rust_dsl_skill_vm_strictly_cheaper_than_sexpr_on_rwkv7() {
+        let cost = CostModel::default();
+        let rust_dsl = RecExpr::app("skill_vm", vec![RecExpr::atom("rust_dsl")]);
+        let sexpr = RecExpr::app("skill_vm", vec![RecExpr::atom("sexpr")]);
+        assert!(cost.expr_cost(&rust_dsl) < cost.expr_cost(&sexpr));
+    }
+}

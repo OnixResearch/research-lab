@@ -1,0 +1,367 @@
+// Generated deterministically by OnixResearch/research-lab (vault-reconciler-v1)
+// Semi-naive stratified Datalog program and extensional database (EDB)
+
+.decl active_claim(a0: symbol, a1: symbol, a2: symbol, a3: symbol, a4: symbol, a5: symbol)
+.decl already_proposed(a0: symbol, a1: symbol)
+.decl claim(a0: symbol, a1: symbol, a2: symbol, a3: symbol, a4: symbol, a5: symbol)
+.decl contradiction_pair(a0: symbol, a1: symbol, a2: symbol, a3: symbol, a4: symbol)
+.decl depends_on(a0: symbol, a1: symbol)
+.decl depends_on_transitive(a0: symbol, a1: symbol)
+.decl failure_bridge(a0: symbol, a1: symbol, a2: symbol, a3: symbol, a4: symbol)
+.decl failure_mode(a0: symbol, a1: symbol, a2: symbol, a3: symbol)
+.decl mechanism(a0: symbol, a1: symbol, a2: symbol, a3: symbol)
+.decl mneme_record(a0: symbol, a1: symbol, a2: symbol)
+.decl novel_hypothesis(a0: symbol, a1: symbol, a2: symbol, a3: symbol, a4: symbol, a5: symbol)
+.decl paper_citation(a0: symbol, a1: symbol, a2: symbol)
+.decl resolved_supersession(a0: symbol, a1: symbol, a2: symbol, a3: symbol, a4: symbol)
+.decl retracted(a0: symbol)
+.decl retracted_any(a0: symbol)
+.decl retracted_transitive(a0: symbol, a1: symbol)
+.decl stale_belief(a0: symbol, a1: symbol, a2: symbol, a3: symbol, a4: symbol)
+.decl superseded_any(a0: symbol)
+.decl superseded_by(a0: symbol, a1: symbol)
+.decl superseded_transitive(a0: symbol, a1: symbol)
+.decl tested_pair(a0: symbol, a1: symbol)
+.decl vault_document(a0: symbol, a1: symbol, a2: symbol, a3: symbol)
+
+.output active_claim
+.output contradiction_pair
+.output depends_on_transitive
+.output failure_bridge
+.output novel_hypothesis
+.output resolved_supersession
+.output retracted_any
+.output retracted_transitive
+.output stale_belief
+.output superseded_any
+.output superseded_transitive
+
+// === Rules (IDB) ===
+depends_on_transitive(X, Y) :-
+    depends_on(X, Y).
+
+depends_on_transitive(X, Z) :-
+    depends_on(X, Y),
+    depends_on_transitive(Y, Z).
+
+retracted_transitive(X, X) :-
+    retracted(X).
+
+retracted_transitive(X, Root) :-
+    depends_on(X, Y),
+    retracted_transitive(Y, Root).
+
+retracted_any(X) :-
+    retracted_transitive(X, _).
+
+superseded_transitive(Old, New) :-
+    superseded_by(Old, New).
+
+superseded_transitive(Old, Newest) :-
+    superseded_by(Old, Mid),
+    superseded_transitive(Mid, Newest).
+
+superseded_any(Old) :-
+    superseded_transitive(Old, _).
+
+active_claim(ClaimId, Lab, Topic, Verdict, Polarity, Ref) :-
+    claim(ClaimId, Lab, Topic, Verdict, Polarity, Ref),
+    !retracted_any(ClaimId),
+    !superseded_any(ClaimId).
+
+contradiction_pair(Topic, ClaimA, VerdictA, ClaimB, VerdictB) :-
+    active_claim(ClaimA, _, Topic, VerdictA, "positive", _),
+    active_claim(ClaimB, _, Topic, VerdictB, "negative", _),
+    ClaimA != ClaimB.
+
+resolved_supersession(Topic, OldClaim, OldVerdict, NewClaim, NewVerdict) :-
+    claim(OldClaim, _, Topic, OldVerdict, _, _),
+    superseded_transitive(OldClaim, NewClaim),
+    active_claim(NewClaim, _, Topic, NewVerdict, "positive", _).
+
+stale_belief(ClaimId, Lab, Topic, Root, Ref) :-
+    claim(ClaimId, Lab, Topic, _, _, Ref),
+    depends_on_transitive(ClaimId, Root),
+    retracted_any(Root),
+    !superseded_any(ClaimId).
+
+stale_belief(ClaimId, Lab, Topic, Root, Ref) :-
+    claim(ClaimId, Lab, Topic, _, _, Ref),
+    depends_on_transitive(ClaimId, Root),
+    superseded_any(Root),
+    !superseded_any(ClaimId).
+
+failure_bridge(FailLab, FailMode, MechLab, Mech, EvidenceRef) :-
+    failure_mode(FailLab, FailMode, CapTag, _),
+    mechanism(MechLab, Mech, CapTag, EvidenceRef),
+    FailLab != MechLab,
+    !retracted_any(FailMode),
+    !retracted_any(Mech),
+    !tested_pair(FailMode, Mech).
+
+novel_hypothesis(FailLab, FailMode, MechLab, Mech, CapTag, EvidenceRef) :-
+    failure_mode(FailLab, FailMode, CapTag, _),
+    mechanism(MechLab, Mech, CapTag, EvidenceRef),
+    failure_bridge(FailLab, FailMode, MechLab, Mech, EvidenceRef),
+    !already_proposed(FailMode, Mech).
+
+// === Facts (EDB) ===
+claim("campaign_beyond-rules-20261122", "rsi-lab", "beyond-rules-20261122", "ACTIVE", "positive", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("campaign_continual-multitask-20261125", "rsi-lab", "continual-multitask-20261125", "ACTIVE", "positive", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("campaign_epistemic-foraging-20261124", "rsi-lab", "epistemic-foraging-20261124", "ACTIVE", "positive", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("campaign_epistemic-v2-sssm-20261125", "rsi-lab", "epistemic-v2-sssm-20261125", "ACTIVE", "positive", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("campaign_self-repair-20261125", "rsi-lab", "self-repair-20261125", "ACTIVE", "positive", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("campaign_served-parent-20261121", "rsi-lab", "served-parent-20261121", "CLOSED", "negative", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("claim_00-rsi-lab-overview_blind_lockbox", "rsi-lab", "tts_gen5_blind_lockbox", "ADVANCE_BLIND_LOCKBOX", "positive", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("claim_19-wave-t-rwkv7-walls-blind-lockbox_blind_lockbox", "rsi-lab", "rwkv7_walls_blind_lockbox", "ADVANCE_BLIND_LOCKBOX", "positive", "rsi-lab/docs/vault/19-wave-t-rwkv7-walls-blind-lockbox.adoc").
+claim("claim_22-wave-w-blind-lockbox-and-inkling2-bringup_blind_lockbox", "rsi-lab", "tts_gen5_blind_lockbox", "ADVANCE_BLIND_LOCKBOX", "positive", "rsi-lab/docs/vault/22-wave-w-blind-lockbox-and-inkling2-bringup.adoc").
+claim("datalab_split_audit_non_crypto_blocker", "data-lab", "beyond_rules_r1_split_hygiene", "OPEN_NO_GO_BLOCKER_NON_CRYPTO_SPLIT_AUDIT", "negative", "data-lab/.cairn/changes/add-cryptographic-split-rehash-and-wave-km-reaudit/proposal.md").
+claim("envlab_epistemic-foraging-lockbox-v1-consumption", "environment-lab", "epistemic-foraging-lockbox-v1-consumption", "SEALED_LOCKBOX_CONSUMED", "positive", "environment-lab/evidence/epistemic-foraging-lockbox-v1-consumption/aggregate_verdict.json").
+claim("envlab_epistemic-foraging-lockbox-v2-consumption", "environment-lab", "epistemic-foraging-lockbox-v2-consumption", "SEALED_LOCKBOX_CONSUMED", "positive", "environment-lab/evidence/epistemic-foraging-lockbox-v2-consumption/aggregate_verdict.json").
+claim("envlab_epistemic-foraging-lockbox-v3-consumption", "environment-lab", "epistemic-foraging-lockbox-v3-consumption", "SEALED_LOCKBOX_CONSUMED", "positive", "environment-lab/evidence/epistemic-foraging-lockbox-v3-consumption/aggregate_verdict.json").
+claim("envlab_epistemic-foraging-lockbox-v4-consumption", "environment-lab", "epistemic-foraging-lockbox-v4-consumption", "SEALED_LOCKBOX_CONSUMED", "positive", "environment-lab/evidence/epistemic-foraging-lockbox-v4-consumption/aggregate_verdict.json").
+claim("envlab_epistemic-foraging-v2-lockbox-v4-consumption", "environment-lab", "epistemic-foraging-v2-lockbox-v4-consumption", "SEALED_LOCKBOX_CONSUMED", "positive", "environment-lab/evidence/epistemic-foraging-v2-lockbox-v4-consumption/aggregate_verdict.json").
+claim("envlab_rsi-lockbox-v1-consumption", "environment-lab", "rsi-lockbox-v1-consumption", "SEALED_LOCKBOX_CONSUMED", "positive", "environment-lab/evidence/rsi-lockbox-v1-consumption/aggregate_verdict.json").
+claim("envlab_rsi-lockbox-v2-consumption", "environment-lab", "rsi-lockbox-v2-consumption", "SEALED_LOCKBOX_CONSUMED", "positive", "environment-lab/evidence/rsi-lockbox-v2-consumption/aggregate_verdict.json").
+claim("envlab_rsi-lockbox-v3-consumption", "environment-lab", "rsi-lockbox-v3-consumption", "SEALED_LOCKBOX_CONSUMED", "positive", "environment-lab/evidence/rsi-lockbox-v3-consumption/aggregate_verdict.json").
+claim("envlab_rsi-lockbox-v4-consumption", "environment-lab", "rsi-lockbox-v4-consumption", "SEALED_LOCKBOX_CONSUMED", "positive", "environment-lab/evidence/rsi-lockbox-v4-consumption/aggregate_verdict.json").
+claim("envlab_rsi-lockbox-v5-consumption", "environment-lab", "rsi-lockbox-v5-consumption", "SEALED_LOCKBOX_CONSUMED", "positive", "environment-lab/evidence/rsi-lockbox-v5-consumption/aggregate_verdict.json").
+claim("envlab_rwkv-walls-lockbox-v1-consumption", "environment-lab", "rwkv-walls-lockbox-v1-consumption", "SEALED_LOCKBOX_CONSUMED", "positive", "environment-lab/evidence/rwkv-walls-lockbox-v1-consumption/aggregate_verdict.json").
+claim("envlab_tts-gen5-lockbox-v1-consumption", "environment-lab", "tts-gen5-lockbox-v1-consumption", "SEALED_LOCKBOX_CONSUMED", "positive", "environment-lab/evidence/tts-gen5-lockbox-v1-consumption/aggregate_verdict.json").
+claim("legacy_harbor_shape_r13_projection", "rsi-lab", "harbor_shape_policy_line", "SUPERSEDED_BY_PURE_BINARY", "negative", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("legacy_harbor_shape_r13_projection", "rsi-lab", "harbor_shape_policy_line", "SUPERSEDED_BY_PURE_BINARY", "negative", "rsi-lab/docs/vault/01-wave-e-f-g-stacked-pure-binary-rsi.adoc").
+claim("legacy_harbor_shape_r13_projection", "rsi-lab", "harbor_shape_policy_line", "SUPERSEDED_BY_PURE_BINARY", "negative", "rsi-lab/docs/vault/02-pure-rust-migration-and-cuda-engine.adoc").
+claim("memlab_fast_weight_retraction_collateral", "memory-lab", "fast_weight_in_place_retraction_safety", "IN_PLACE_FAST_WEIGHT_RETRACTION_COLLATERAL_DAMAGE", "negative", "memory-lab/evidence/fast-weight-vs-retractable/manifest.json").
+claim("rsi_beyond_rules_gen2_advance", "rsi-lab", "beyond_rules_r1_split_hygiene", "ADVANCE", "positive", "rsi-lab/docs/vault/01-wave-e-f-g-stacked-pure-binary-rsi.adoc").
+claim("rsi_fast_weight_plasticity_gain", "rsi-lab", "fast_weight_in_place_retraction_safety", "FAST_WEIGHT_PLASTICITY_OBSERVED", "positive", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("rsi_fast_weight_plasticity_gain", "rsi-lab", "fast_weight_in_place_retraction_safety", "FAST_WEIGHT_PLASTICITY_OBSERVED", "positive", "rsi-lab/docs/vault/04-wave-j-continual-multitask-and-plasticity-lessons.adoc").
+claim("rsi_pre_x2_release_readiness_note", "rsi-lab", "continual_multitask_r2_release_readiness", "PENDING_CLEAN_BUNDLE", "negative", "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc").
+claim("rsi_wave_r_growing_bt", "rsi-lab", "growing_behavior_tree_harness", "GO_GROWING_BT_ORACLE_GATED", "positive", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("rsi_wave_r_growing_bt", "rsi-lab", "growing_behavior_tree_harness", "GO_GROWING_BT_ORACLE_GATED", "positive", "rsi-lab/docs/vault/17-wave-r-growing-behavior-tree-harness.adoc").
+claim("rsi_wave_s_rwkv7_four_walls", "rsi-lab", "rwkv7_all_four_walls", "GO_ALL_FOUR_WALLS_VERIFIED_ON_RWKV7", "positive", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("rsi_wave_s_rwkv7_four_walls", "rsi-lab", "rwkv7_all_four_walls", "GO_ALL_FOUR_WALLS_VERIFIED_ON_RWKV7", "positive", "rsi-lab/docs/vault/18-wave-s-rwkv7-all-four-walls.adoc").
+claim("rsi_wave_v_bundle_hygiene_hold", "rsi-lab", "continual_multitask_r2_packaging_hygiene", "HOLD_FOR_BUNDLE_HYGIENE_AND_SEALED_RUNTIME_EVAL", "negative", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("rsi_wave_v_bundle_hygiene_hold", "rsi-lab", "continual_multitask_r2_packaging_hygiene", "HOLD_FOR_BUNDLE_HYGIENE_AND_SEALED_RUNTIME_EVAL", "negative", "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc").
+claim("rsi_wave_v_tts_gen5", "rsi-lab", "tts_program_synthesis_gen5", "GO_GEN5_TTS_PROGRAM_SYNTHESIS_VERIFIED", "positive", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("rsi_wave_v_tts_gen5", "rsi-lab", "tts_program_synthesis_gen5", "GO_GEN5_TTS_PROGRAM_SYNTHESIS_VERIFIED", "positive", "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc").
+claim("rsi_wave_x1_rust_dsl_over_lisp", "rsi-lab", "synthesis_grammar_syntax_prior", "RUST_DSL_OUTPERFORMED_LISP", "positive", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+claim("rsi_wave_x1_rust_dsl_over_lisp", "rsi-lab", "synthesis_grammar_syntax_prior", "RUST_DSL_OUTPERFORMED_LISP", "positive", "rsi-lab/docs/vault/23-wave-x1-lisp-vs-rust-dsl.adoc").
+claim("rsi_wave_x2_bundle_hygiene_pass", "rsi-lab", "continual_multitask_r2_packaging_hygiene", "PASS_P1_PACKAGING_HYGIENE_RESOLVED", "positive", "rsi-lab/docs/vault/22-wave-w-blind-lockbox-and-inkling2-bringup.adoc").
+claim("rsi_wave_x3a_inkling2_bringup", "rsi-lab", "inkling2_mini_gb10_parity", "GO_INKLING2_MINI_LIVE_GB10_VERIFIED", "positive", "rsi-lab/docs/vault/22-wave-w-blind-lockbox-and-inkling2-bringup.adoc").
+claim("rsi_wave_x3b_triad_tts_universal", "rsi-lab", "triad_gen5_tts_universal", "GO_TRIAD_INKLING2_RAW_LEAP_AND_GEN5_TTS_UNIVERSAL_100PCT", "positive", "rsi-lab/docs/vault/24-wave-x3b-triad-and-y3-cuda-batch.adoc").
+depends_on("legacy_harbor_shape_r13_projection", "harbor_shape_policy_line").
+depends_on("rsi_pre_x2_release_readiness_note", "rsi_wave_v_bundle_hygiene_hold").
+failure_mode("data-lab", "non_cryptographic_manifest_split_audit", "evidence_ir", "data-lab/.cairn/changes/add-cryptographic-split-rehash-and-wave-km-reaudit/proposal.md").
+failure_mode("rsi-lab", "bytecode_self_assign_register_clobber", "formal_verification", "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc").
+failure_mode("rsi-lab", "collateral_solo_flips_on_update", "retractable_state", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+failure_mode("rsi-lab", "collateral_solo_flips_on_update", "retractable_state", "rsi-lab/docs/vault/04-wave-j-continual-multitask-and-plasticity-lessons.adoc").
+failure_mode("rsi-lab", "collateral_solo_flips_on_update", "retractable_state", "rsi-lab/docs/vault/05-cross-vault-research-links.adoc").
+failure_mode("rsi-lab", "dark_room_infinite_foraging_loop", "bounded_frontier", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+failure_mode("rsi-lab", "dark_room_infinite_foraging_loop", "bounded_frontier", "rsi-lab/docs/vault/03-wave-i-cross-task-epistemic-foraging.adoc").
+failure_mode("rsi-lab", "dark_room_infinite_foraging_loop", "bounded_frontier", "rsi-lab/docs/vault/04-wave-j-continual-multitask-and-plasticity-lessons.adoc").
+failure_mode("rsi-lab", "dark_room_infinite_foraging_loop", "bounded_frontier", "rsi-lab/docs/vault/05-cross-vault-research-links.adoc").
+failure_mode("rsi-lab", "dark_room_infinite_foraging_loop", "bounded_frontier", "rsi-lab/docs/vault/06-wave-k-self-repair-and-sim.adoc").
+failure_mode("rsi-lab", "dark_room_infinite_foraging_loop", "bounded_frontier", "rsi-lab/docs/vault/07-wave-l-epistemic-v2-sssm-length-gen.adoc").
+failure_mode("rsi-lab", "dark_room_infinite_foraging_loop", "bounded_frontier", "rsi-lab/docs/vault/08-wave-l2-horizon-invariant-escalation-and-del.adoc").
+failure_mode("rsi-lab", "dark_room_infinite_foraging_loop", "bounded_frontier", "rsi-lab/docs/vault/09-weight-surgery-sft-delta-subtraction.adoc").
+failure_mode("rsi-lab", "dark_room_infinite_foraging_loop", "bounded_frontier", "rsi-lab/docs/vault/11-wave-l3-post-exhaustion-escalation-calibration.adoc").
+failure_mode("rsi-lab", "dark_room_infinite_foraging_loop", "bounded_frontier", "rsi-lab/docs/vault/12-wave-n-three-task-continual-unified-stacking.adoc").
+failure_mode("rsi-lab", "fast_weight_in_place_retraction_leak", "retractable_state", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+failure_mode("rsi-lab", "fast_weight_in_place_retraction_leak", "retractable_state", "rsi-lab/docs/vault/04-wave-j-continual-multitask-and-plasticity-lessons.adoc").
+failure_mode("rsi-lab", "fixed_depth_horizon_collapse", "loop_horizon", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+failure_mode("rsi-lab", "fixed_depth_horizon_collapse", "loop_horizon", "rsi-lab/docs/vault/13-wave-o-looped-weight-programs-length-gen.adoc").
+failure_mode("rsi-lab", "fixed_depth_horizon_collapse", "loop_horizon", "rsi-lab/docs/vault/16-wave-q-autonomous-oracle-gated-rsi-loop.adoc").
+failure_mode("rsi-lab", "linear_rnn_sexpr_paren_depth_collapse", "typed_interchange", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+failure_mode("rsi-lab", "linear_rnn_sexpr_paren_depth_collapse", "typed_interchange", "rsi-lab/docs/vault/23-wave-x1-lisp-vs-rust-dsl.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/01-wave-e-f-g-stacked-pure-binary-rsi.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/02-pure-rust-migration-and-cuda-engine.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/03-wave-i-cross-task-epistemic-foraging.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/04-wave-j-continual-multitask-and-plasticity-lessons.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/05-cross-vault-research-links.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/06-wave-k-self-repair-and-sim.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/07-wave-l-epistemic-v2-sssm-length-gen.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/08-wave-l2-horizon-invariant-escalation-and-del.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/09-weight-surgery-sft-delta-subtraction.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/10-wave-m-swarm-cuda-optimization-and-eat.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/11-wave-l3-post-exhaustion-escalation-calibration.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/12-wave-n-three-task-continual-unified-stacking.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/13-wave-o-looped-weight-programs-length-gen.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/14-wave-p-trace-to-cpu-skill-cache.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/15-session-handoff-2026-11-27.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/16-wave-q-autonomous-oracle-gated-rsi-loop.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/17-wave-r-growing-behavior-tree-harness.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/18-wave-s-rwkv7-all-four-walls.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/19-wave-t-rwkv7-walls-blind-lockbox.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/20-wave-u-open-ended-skill-induction.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/22-wave-w-blind-lockbox-and-inkling2-bringup.adoc").
+failure_mode("rsi-lab", "multi_spark_latent_state_sync_gap", "state_exchange", "rsi-lab/docs/vault/24-wave-x3b-triad-and-y3-cuda-batch.adoc").
+failure_mode("rsi-lab", "naive_sft_plasticity_damage", "sleep_consolidation", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+failure_mode("rsi-lab", "naive_sft_plasticity_damage", "sleep_consolidation", "rsi-lab/docs/vault/09-weight-surgery-sft-delta-subtraction.adoc").
+failure_mode("rsi-lab", "naive_sft_plasticity_damage", "split_quarantine", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+failure_mode("rsi-lab", "naive_sft_plasticity_damage", "split_quarantine", "rsi-lab/docs/vault/09-weight-surgery-sft-delta-subtraction.adoc").
+failure_mode("rsi-lab", "over_thinking_token_budget_truncation", "bounded_frontier", "rsi-lab/docs/vault/24-wave-x3b-triad-and-y3-cuda-batch.adoc").
+failure_mode("rsi-lab", "r2b_in_place_weight_overwrite", "retractable_state", "rsi-lab/docs/vault/05-cross-vault-research-links.adoc").
+failure_mode("rsi-lab", "self_modifying_loop_sandbox_boundary", "capability_sandbox", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+failure_mode("rsi-lab", "self_modifying_loop_sandbox_boundary", "capability_sandbox", "rsi-lab/docs/vault/16-wave-q-autonomous-oracle-gated-rsi-loop.adoc").
+failure_mode("rsi-lab", "self_modifying_loop_sandbox_boundary", "capability_sandbox", "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc").
+failure_mode("rsi-lab", "stale_bundle_packaging_hygiene", "evidence_ir", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+failure_mode("rsi-lab", "stale_bundle_packaging_hygiene", "evidence_ir", "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc").
+failure_mode("rsi-lab", "unguarded_skill_schema_collision", "formal_verification", "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc").
+failure_mode("rsi-lab", "unguarded_skill_schema_collision", "structural_refactoring", "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc").
+failure_mode("rsi-lab", "unguarded_skill_schema_collision", "typed_interchange", "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc").
+mechanism("aeneas", "aeneas_rust_formal_verification", "formal_verification", "org-catalog://OnixResearch/aeneas").
+mechanism("ambient", "ambient_content_addressed_effects_ir", "typed_interchange", "org-catalog://OnixResearch/ambient").
+mechanism("basalt", "basalt_ucan_steel_dto_boundary", "typed_interchange", "basalt/README.md").
+mechanism("bounded-exec", "bounded_exec_capability_sandbox", "capability_sandbox", "org-catalog://OnixResearch/bounded-exec").
+mechanism("campaign", "bounded_frontier_publication_fence", "bounded_frontier", "campaign/.cairn/specs/campaign/spec.md").
+mechanism("cap-root", "cap_root_capability_attenuation", "capability_sandbox", "org-catalog://OnixResearch/cap-root").
+mechanism("data-lab", "functorial_schema_migration_cohorts", "structural_refactoring", "data-lab/evidence/ontoaxiom-cohort-and-functorial-migration/manifest.json").
+mechanism("data-lab", "transitive_split_quarantine_audit", "split_quarantine", "data-lab/evidence/rsi-split-quarantine-and-target-cohorts/manifest.json").
+mechanism("data-lab", "verified_raw_payload_sha256_split_rehash", "split_quarantine", "data-lab/.cairn/changes/add-cryptographic-split-rehash-and-wave-km-reaudit/proposal.md").
+mechanism("environment-lab", "single_use_blind_lockbox_grader", "blind_lockbox", "environment-lab/evidence/epistemic-foraging-lockbox-v1-consumption/aggregate_verdict.json").
+mechanism("environment-lab", "single_use_blind_lockbox_grader", "blind_lockbox", "environment-lab/evidence/epistemic-foraging-lockbox-v2-consumption/aggregate_verdict.json").
+mechanism("environment-lab", "single_use_blind_lockbox_grader", "blind_lockbox", "environment-lab/evidence/epistemic-foraging-lockbox-v3-consumption/aggregate_verdict.json").
+mechanism("environment-lab", "single_use_blind_lockbox_grader", "blind_lockbox", "environment-lab/evidence/epistemic-foraging-lockbox-v4-consumption/aggregate_verdict.json").
+mechanism("environment-lab", "single_use_blind_lockbox_grader", "blind_lockbox", "environment-lab/evidence/epistemic-foraging-v2-lockbox-v4-consumption/aggregate_verdict.json").
+mechanism("environment-lab", "single_use_blind_lockbox_grader", "blind_lockbox", "environment-lab/evidence/rsi-lockbox-v1-consumption/aggregate_verdict.json").
+mechanism("environment-lab", "single_use_blind_lockbox_grader", "blind_lockbox", "environment-lab/evidence/rsi-lockbox-v2-consumption/aggregate_verdict.json").
+mechanism("environment-lab", "single_use_blind_lockbox_grader", "blind_lockbox", "environment-lab/evidence/rsi-lockbox-v3-consumption/aggregate_verdict.json").
+mechanism("environment-lab", "single_use_blind_lockbox_grader", "blind_lockbox", "environment-lab/evidence/rsi-lockbox-v4-consumption/aggregate_verdict.json").
+mechanism("environment-lab", "single_use_blind_lockbox_grader", "blind_lockbox", "environment-lab/evidence/rsi-lockbox-v5-consumption/aggregate_verdict.json").
+mechanism("environment-lab", "single_use_blind_lockbox_grader", "blind_lockbox", "environment-lab/evidence/rwkv-walls-lockbox-v1-consumption/aggregate_verdict.json").
+mechanism("environment-lab", "single_use_blind_lockbox_grader", "blind_lockbox", "environment-lab/evidence/tts-gen5-lockbox-v1-consumption/aggregate_verdict.json").
+mechanism("fabric-lab", "fabric_lab_heterogeneous_state_exchange", "state_exchange", "org-catalog://OnixResearch/fabric-lab").
+mechanism("hugginghub", "hugginghub_local_checkpoint_mirror", "state_exchange", "org-catalog://OnixResearch/hugginghub").
+mechanism("inets", "inets_parallel_interaction_nets", "loop_horizon", "org-catalog://OnixResearch/inets").
+mechanism("inference-lab", "bounded_sparse_quant_sys1_contract", "loop_horizon", "inference-lab/evidence/batch9/inputs.json").
+mechanism("kamacite", "kamacite_nickel_rust_steel_interchange", "typed_interchange", "kamacite/README.md").
+mechanism("memory-lab", "bfo_snap_span_non_gating_abduction", "retractable_state", "memory-lab/evidence/neurowl-bfo-abduction-comparison/manifest.json").
+mechanism("memory-lab", "bitemporal_valid_time_supersession", "retractable_state", "memory-lab/evidence/bitemporal-valid-time-revision/manifest.json").
+mechanism("memory-lab", "cls_hybrid_retractable_memory", "retractable_state", "memory-lab/evidence/fast-weight-vs-retractable/manifest.json").
+mechanism("memory-lab", "snapshot_rollback_lineage_retraction", "retractable_state", "memory-lab/evidence/memt-latent-state-comparison/manifest.json").
+mechanism("octet", "octet_evidence_backed_rust_checks", "evidence_ir", "org-catalog://OnixResearch/octet").
+mechanism("owi", "owi_rust_wasm_symbolic_analysis", "formal_verification", "org-catalog://OnixResearch/owi").
+mechanism("rsi-lab", "growing_behavior_tree", "capability_sandbox", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+mechanism("rsi-lab", "growing_behavior_tree", "capability_sandbox", "rsi-lab/docs/vault/17-wave-r-growing-behavior-tree-harness.adoc").
+mechanism("rsi-lab", "looped_rwkv7_delta_block", "loop_horizon", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+mechanism("rsi-lab", "looped_rwkv7_delta_block", "loop_horizon", "rsi-lab/docs/vault/18-wave-s-rwkv7-all-four-walls.adoc").
+mechanism("rsi-lab", "sandboxed_tts_skill_vm", "formal_verification", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+mechanism("rsi-lab", "sandboxed_tts_skill_vm", "formal_verification", "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc").
+mechanism("rsi-lab", "zero_anchor_weight_self_repair", "retractable_state", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+mechanism("rsi-lab", "zero_anchor_weight_self_repair", "retractable_state", "rsi-lab/docs/vault/05-cross-vault-research-links.adoc").
+mechanism("rsi-lab", "zero_anchor_weight_self_repair", "retractable_state", "rsi-lab/docs/vault/06-wave-k-self-repair-and-sim.adoc").
+mechanism("rsi-lab", "zero_anchor_weight_self_repair", "retractable_state", "rsi-lab/docs/vault/07-wave-l-epistemic-v2-sssm-length-gen.adoc").
+mechanism("rsi-lab", "zero_anchor_weight_self_repair", "retractable_state", "rsi-lab/docs/vault/15-session-handoff-2026-11-27.adoc").
+mechanism("rsi-lab", "zero_anchor_weight_self_repair", "retractable_state", "rsi-lab/docs/vault/20-wave-u-open-ended-skill-induction.adoc").
+mechanism("rsi-lab", "zero_anchor_weight_self_repair", "retractable_state", "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc").
+mechanism("rsi-lab", "zero_anchor_weight_self_repair", "retractable_state", "rsi-lab/docs/vault/22-wave-w-blind-lockbox-and-inkling2-bringup.adoc").
+mechanism("rsi-lab", "zero_anchor_weight_self_repair", "retractable_state", "rsi-lab/docs/vault/23-wave-x1-lisp-vs-rust-dsl.adoc").
+mechanism("rsi-lab", "zero_anchor_weight_self_repair", "retractable_state", "rsi-lab/docs/vault/24-wave-x3b-triad-and-y3-cuda-batch.adoc").
+mechanism("security-lab", "security_lab_adversarial_red_team", "capability_sandbox", "org-catalog://OnixResearch/security-lab").
+mechanism("systems-lab", "protected_eval_isolation_boundary", "capability_sandbox", "systems-lab/evidence/batch2/manifest.json").
+mechanism("systems-lab", "saga_recovery_and_rlm_offloading", "state_exchange", "systems-lab/evidence/batch4/manifest.json").
+mechanism("trace-lab", "trace_lab_dive_tla_checker", "formal_verification", "trace-lab/README.md").
+mechanism("valence", "valence_blake3_evidence_ir", "evidence_ir", "org-catalog://OnixResearch/valence").
+mechanism("vein", "vein_cross_repo_seam_finder", "structural_refactoring", "org-catalog://OnixResearch/vein").
+mneme_record("01c6503c7d24f336f5bc10d140e28e4c", "source-revision", "project:rsi-lab").
+mneme_record("094451ef4cba773cc658b1fbcf0c62ac", "source-revision", "project:rsi-lab").
+mneme_record("0b82a499b68378db4ca2cfc0d34892b2", "document", "project:rsi-lab").
+mneme_record("0b9bcdb6a5058436efa0c7ba5d2a5352", "source-revision", "project:rsi-lab").
+mneme_record("0dea07f3e3dc170abeb8a3473152d20f", "document", "project:rsi-lab").
+mneme_record("112746187e2722ca8eb012d309e91527", "document", "project:rsi-lab").
+mneme_record("1768b3b2b8f55623fec99d57cfacf192", "source-revision", "project:rsi-lab").
+mneme_record("17bff5b65079f7cc05eedc4f8b781261", "source-revision", "project:rsi-lab").
+mneme_record("1fa8c3d00ca202975df459a2f6554288", "source-revision", "project:rsi-lab").
+mneme_record("218ca3fbf24abaec9fd94ae99992c2d6", "document", "project:rsi-lab").
+mneme_record("27cce8c3d7b77a10b851798dfd2a614c", "source-revision", "project:rsi-lab").
+mneme_record("288ebdf798a9618c99d80fa4e48cf05e", "source-revision", "project:rsi-lab").
+mneme_record("2946058e2307c24282413606da274c42", "source-revision", "project:rsi-lab").
+mneme_record("2d6af5bdf45c22c6da4de263a7eb577d", "document", "project:rsi-lab").
+mneme_record("2daaf0df08605e9f8701a5a83c8fbc8d", "document", "project:rsi-lab").
+mneme_record("3529eac95fca2a9d1159ec9441538222", "document", "project:rsi-lab").
+mneme_record("393640cda91322841836fc2d70027881", "source-revision", "project:rsi-lab").
+mneme_record("394e74f4bcb960c3785ba1208285a843", "document", "project:rsi-lab").
+mneme_record("5303d386a6c02a757c8d2cd386cfbc79", "document", "project:rsi-lab").
+mneme_record("5e3635fe145ed249ba9a7d99d3bf2afc", "document", "project:rsi-lab").
+mneme_record("6c1a8316058a820beebb8c4f28ca2523", "source-revision", "project:rsi-lab").
+mneme_record("71ae56115951f2d9c38a6d71373d060e", "source-revision", "project:rsi-lab").
+mneme_record("745e913b2e143eeb1d0742c3da3497da", "source-revision", "project:rsi-lab").
+mneme_record("747eb0973d4981686ea5134ed097ff59", "document", "project:rsi-lab").
+mneme_record("75ad2da5496096d9737eaae3897bfff8", "document", "project:rsi-lab").
+mneme_record("7c0857c4832857bde28a9517578d03f7", "source-revision", "project:rsi-lab").
+mneme_record("810c326f47c069f9ef01ce1762e0ce41", "document", "project:rsi-lab").
+mneme_record("8b7048b6258ba2486696ae56d67f332d", "source-revision", "project:rsi-lab").
+mneme_record("8b70d1b2d53b80fa73f09b16c7ca1bf6", "source-revision", "project:rsi-lab").
+mneme_record("9ccb54f0c150bd64ede8844caf65a5ed", "document", "project:rsi-lab").
+mneme_record("a112c7bbf614c5bb03835d26db02acec", "document", "project:rsi-lab").
+mneme_record("a2870d84ad565d376a124bb8c3a77a72", "source-revision", "project:rsi-lab").
+mneme_record("a439c4d90e30af71992de2cbe3b647b1", "document", "project:rsi-lab").
+mneme_record("b17e04f6b9026d415be2a11d8099ed60", "source-revision", "project:rsi-lab").
+mneme_record("b90ce562deb139c9fc3e849f8aabfc92", "source-revision", "project:rsi-lab").
+mneme_record("bce3f2f388013328cdf29c55f2efd55b", "document", "project:rsi-lab").
+mneme_record("bec4563d2fbe14d5a1d97fe843b4c123", "source-revision", "project:rsi-lab").
+mneme_record("c0781cd011f074fc360d4961aed7df81", "document", "project:rsi-lab").
+mneme_record("c4d8c455a2fa1411a4bce7668ac2a093", "source-revision", "project:rsi-lab").
+mneme_record("c9712750a139ce278e91c4829f70a298", "source-revision", "project:rsi-lab").
+mneme_record("cb1a0e91da9d48c35862657c4b1f8556", "source-revision", "project:rsi-lab").
+mneme_record("d23305ad1cbdce1ee07a8ff3be395c59", "document", "project:rsi-lab").
+mneme_record("d453e70eacf265d0474a20b46d90ab42", "document", "project:rsi-lab").
+mneme_record("dc3ac783493c7c0d8a88b20149f320c5", "document", "project:rsi-lab").
+mneme_record("dd80080c77f7556b2e688826ce7db8f9", "source-revision", "project:rsi-lab").
+mneme_record("de8d0b6978a9d78331286fc0f8db02c8", "document", "project:rsi-lab").
+mneme_record("e75a499a1af6838d92b2d51102a4b80d", "document", "project:rsi-lab").
+mneme_record("ea9c328b69cb9d2bd1cec184d04b21dd", "document", "project:rsi-lab").
+mneme_record("ee6377f97e1d1aad9fbe9a459d73e823", "document", "project:rsi-lab").
+mneme_record("fa5ef4552449f69da9de31369caa2f8a", "source-revision", "project:rsi-lab").
+paper_citation("00-rsi-lab-overview", "arXiv:2610.36848", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+paper_citation("00-rsi-lab-overview", "arXiv:2611.18856", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+paper_citation("00-rsi-lab-overview", "arXiv:2611.21486", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc").
+paper_citation("04-wave-j-continual-multitask-and-plasticity-lessons", "arXiv:2510.24797", "rsi-lab/docs/vault/04-wave-j-continual-multitask-and-plasticity-lessons.adoc").
+paper_citation("05-cross-vault-research-links", "arXiv:2605.15156", "rsi-lab/docs/vault/05-cross-vault-research-links.adoc").
+paper_citation("05-cross-vault-research-links", "arXiv:2610.36848", "rsi-lab/docs/vault/05-cross-vault-research-links.adoc").
+paper_citation("05-cross-vault-research-links", "arXiv:2611.05306", "rsi-lab/docs/vault/05-cross-vault-research-links.adoc").
+paper_citation("05-cross-vault-research-links", "arXiv:2611.08977", "rsi-lab/docs/vault/05-cross-vault-research-links.adoc").
+paper_citation("05-cross-vault-research-links", "arXiv:2611.18856", "rsi-lab/docs/vault/05-cross-vault-research-links.adoc").
+paper_citation("05-cross-vault-research-links", "arXiv:2611.21486", "rsi-lab/docs/vault/05-cross-vault-research-links.adoc").
+paper_citation("05-cross-vault-research-links", "arXiv:2611.21885", "rsi-lab/docs/vault/05-cross-vault-research-links.adoc").
+paper_citation("06-wave-k-self-repair-and-sim", "arXiv:2611.18856", "rsi-lab/docs/vault/06-wave-k-self-repair-and-sim.adoc").
+paper_citation("06-wave-k-self-repair-and-sim", "arXiv:2611.21885", "rsi-lab/docs/vault/06-wave-k-self-repair-and-sim.adoc").
+paper_citation("07-wave-l-epistemic-v2-sssm-length-gen", "arXiv:2611.05306", "rsi-lab/docs/vault/07-wave-l-epistemic-v2-sssm-length-gen.adoc").
+paper_citation("07-wave-l-epistemic-v2-sssm-length-gen", "arXiv:2611.08977", "rsi-lab/docs/vault/07-wave-l-epistemic-v2-sssm-length-gen.adoc").
+paper_citation("07-wave-l-epistemic-v2-sssm-length-gen", "arXiv:2611.18856", "rsi-lab/docs/vault/07-wave-l-epistemic-v2-sssm-length-gen.adoc").
+paper_citation("07-wave-l-epistemic-v2-sssm-length-gen", "arXiv:2611.21486", "rsi-lab/docs/vault/07-wave-l-epistemic-v2-sssm-length-gen.adoc").
+paper_citation("08-wave-l2-horizon-invariant-escalation-and-del", "arXiv:2611.21486", "rsi-lab/docs/vault/08-wave-l2-horizon-invariant-escalation-and-del.adoc").
+paper_citation("10-wave-m-swarm-cuda-optimization-and-eat", "arXiv:2610.36848", "rsi-lab/docs/vault/10-wave-m-swarm-cuda-optimization-and-eat.adoc").
+retracted("campaign_served-parent-20261121").
+retracted("harbor_shape_policy_line").
+retracted("r2b_in_place_overwrite_recipe").
+retracted("unguarded_schema_reuse_policy").
+retracted("unguarded_sexpr_synthesis_on_1p5b_rwkv7").
+superseded_by("rsi_wave_v_bundle_hygiene_hold", "rsi_wave_x2_bundle_hygiene_pass").
+vault_document("00-rsi-lab-overview", "rsi-lab", "rsi-lab/docs/vault/00-rsi-lab-overview.adoc", "5ecaf3fb3fe0e223").
+vault_document("01-wave-e-f-g-stacked-pure-binary-rsi", "rsi-lab", "rsi-lab/docs/vault/01-wave-e-f-g-stacked-pure-binary-rsi.adoc", "9981d0aefd35c322").
+vault_document("02-pure-rust-migration-and-cuda-engine", "rsi-lab", "rsi-lab/docs/vault/02-pure-rust-migration-and-cuda-engine.adoc", "5eb8e872216ff8b2").
+vault_document("03-wave-i-cross-task-epistemic-foraging", "rsi-lab", "rsi-lab/docs/vault/03-wave-i-cross-task-epistemic-foraging.adoc", "b43c8d9a115c7d11").
+vault_document("04-wave-j-continual-multitask-and-plasticity-lessons", "rsi-lab", "rsi-lab/docs/vault/04-wave-j-continual-multitask-and-plasticity-lessons.adoc", "d87fcc5d0f4fcc68").
+vault_document("05-cross-vault-research-links", "rsi-lab", "rsi-lab/docs/vault/05-cross-vault-research-links.adoc", "9a47f0704332cfcf").
+vault_document("06-wave-k-self-repair-and-sim", "rsi-lab", "rsi-lab/docs/vault/06-wave-k-self-repair-and-sim.adoc", "9fd0809dc1aee4b7").
+vault_document("07-wave-l-epistemic-v2-sssm-length-gen", "rsi-lab", "rsi-lab/docs/vault/07-wave-l-epistemic-v2-sssm-length-gen.adoc", "982c1c1c5c001f99").
+vault_document("08-wave-l2-horizon-invariant-escalation-and-del", "rsi-lab", "rsi-lab/docs/vault/08-wave-l2-horizon-invariant-escalation-and-del.adoc", "e740b36e5a0c51fb").
+vault_document("09-weight-surgery-sft-delta-subtraction", "rsi-lab", "rsi-lab/docs/vault/09-weight-surgery-sft-delta-subtraction.adoc", "36121111843fee56").
+vault_document("10-wave-m-swarm-cuda-optimization-and-eat", "rsi-lab", "rsi-lab/docs/vault/10-wave-m-swarm-cuda-optimization-and-eat.adoc", "f5130cc4f57e8073").
+vault_document("11-wave-l3-post-exhaustion-escalation-calibration", "rsi-lab", "rsi-lab/docs/vault/11-wave-l3-post-exhaustion-escalation-calibration.adoc", "355b240b3d91cdbc").
+vault_document("12-wave-n-three-task-continual-unified-stacking", "rsi-lab", "rsi-lab/docs/vault/12-wave-n-three-task-continual-unified-stacking.adoc", "0f9a520fc22ed334").
+vault_document("13-wave-o-looped-weight-programs-length-gen", "rsi-lab", "rsi-lab/docs/vault/13-wave-o-looped-weight-programs-length-gen.adoc", "5d3a4c0524fbe1fe").
+vault_document("14-wave-p-trace-to-cpu-skill-cache", "rsi-lab", "rsi-lab/docs/vault/14-wave-p-trace-to-cpu-skill-cache.adoc", "7197eb6f6b9a3c3c").
+vault_document("15-session-handoff-2026-11-27", "rsi-lab", "rsi-lab/docs/vault/15-session-handoff-2026-11-27.adoc", "1b5abae19acf061a").
+vault_document("16-wave-q-autonomous-oracle-gated-rsi-loop", "rsi-lab", "rsi-lab/docs/vault/16-wave-q-autonomous-oracle-gated-rsi-loop.adoc", "3ffc8c248377e866").
+vault_document("17-wave-r-growing-behavior-tree-harness", "rsi-lab", "rsi-lab/docs/vault/17-wave-r-growing-behavior-tree-harness.adoc", "adf3ef35fc1ce188").
+vault_document("18-wave-s-rwkv7-all-four-walls", "rsi-lab", "rsi-lab/docs/vault/18-wave-s-rwkv7-all-four-walls.adoc", "03654e272fabb2e9").
+vault_document("19-wave-t-rwkv7-walls-blind-lockbox", "rsi-lab", "rsi-lab/docs/vault/19-wave-t-rwkv7-walls-blind-lockbox.adoc", "42d12b1226494504").
+vault_document("20-wave-u-open-ended-skill-induction", "rsi-lab", "rsi-lab/docs/vault/20-wave-u-open-ended-skill-induction.adoc", "e371c4d174e72ad7").
+vault_document("21-wave-v-test-time-program-synthesis-and-sealed-audit", "rsi-lab", "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc", "78e54e6cca43d678").
+vault_document("22-wave-w-blind-lockbox-and-inkling2-bringup", "rsi-lab", "rsi-lab/docs/vault/22-wave-w-blind-lockbox-and-inkling2-bringup.adoc", "3c9f73bc3115327e").
+vault_document("23-wave-x1-lisp-vs-rust-dsl", "rsi-lab", "rsi-lab/docs/vault/23-wave-x1-lisp-vs-rust-dsl.adoc", "76337c6d0ba22106").
+vault_document("24-wave-x3b-triad-and-y3-cuda-batch", "rsi-lab", "rsi-lab/docs/vault/24-wave-x3b-triad-and-y3-cuda-batch.adoc", "cd58ead325841aca").

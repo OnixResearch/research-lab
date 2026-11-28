@@ -1,0 +1,1818 @@
+//! Deterministic Multi-Vault & Cross-Lab Ingestion Engine.
+//!
+//! Strictly read-only over all inspected sibling repositories and optional live `mneme`
+//! workspaces. Preserves explicit evidence classes (`vault_note`, `measured_evidence`,
+//! `mneme_workspace`, `local_repo_inspection`, `org_repo_capability_catalog`) per
+//! `docs/experiment-protocol.md` and enforces zero host-local paths in all emitted facts.
+
+use crate::datalog::Database;
+use crate::json::{parse_json, JsonValue};
+use crate::sha256::sha256_hex;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EvidenceClass {
+    VaultNote,
+    MeasuredEvidence,
+    MnemeWorkspace,
+    LocalRepoInspection,
+    OrgRepoCapabilityCatalog,
+}
+
+impl EvidenceClass {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            EvidenceClass::VaultNote => "vault_note",
+            EvidenceClass::MeasuredEvidence => "measured_evidence",
+            EvidenceClass::MnemeWorkspace => "mneme_workspace",
+            EvidenceClass::LocalRepoInspection => "local_repo_inspection",
+            EvidenceClass::OrgRepoCapabilityCatalog => "org_repo_capability_catalog",
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct VaultNoteSummary {
+    pub rel_path: String,
+    pub sha256: String,
+    pub byte_len: usize,
+    pub title: String,
+    pub scope: Option<String>,
+    pub campaign: Option<String>,
+    pub updated: Option<String>,
+    pub tags: Vec<String>,
+    pub verdicts: Vec<String>,
+    pub papers: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct SiblingEvidenceSummary {
+    pub lab: String,
+    pub rel_path: String,
+    pub sha256: String,
+    pub evidence_class: EvidenceClass,
+    pub kind: String,
+    pub summary: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct MnemeWorkspaceInfo {
+    pub mode: String,
+    pub revision: Option<String>,
+    pub manifest_digest: Option<String>,
+    pub record_count: Option<i64>,
+    pub blob_count: Option<i64>,
+    pub sequence: Option<i64>,
+    pub working_doc_count: usize,
+}
+
+#[derive(Debug, Clone)]
+pub struct IngestResult {
+    pub vault_notes: Vec<VaultNoteSummary>,
+    pub sibling_evidence: Vec<SiblingEvidenceSummary>,
+    pub mneme: MnemeWorkspaceInfo,
+    pub edb: Database,
+    pub active_capabilities: BTreeSet<String>,
+    pub mechanism_evidence_class: BTreeMap<String, String>,
+    pub lab_artifact_counts: BTreeMap<String, usize>,
+}
+
+#[derive(Debug, Clone)]
+pub struct IngestConfig {
+    pub rsi_lab_dir: PathBuf,
+    pub onix_root_dir: PathBuf,
+    pub mneme_workspace_dir: Option<PathBuf>,
+    pub mneme_snapshot_file: Option<PathBuf>,
+    pub include_org_catalog: bool,
+}
+
+/// Fail-closed check ensuring zero host-local paths ever leak into serialized output.
+pub fn assert_no_host_paths(text: &str, context: &str) -> Result<(), String> {
+    for forbidden in ["/home/", "/Users/", "/root/", "/nix/store/"] {
+        if text.contains(forbidden) {
+            return Err(format!(
+                "host-local path prefix `{forbidden}` detected in `{context}`"
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Ingest all committed `rsi-lab/docs/vault/*.adoc` notes, sibling Onix lab retained evidence,
+/// optional read-only Mneme workspace metadata, and explicitly separated org capability links.
+pub fn ingest_all(cfg: &IngestConfig) -> Result<IngestResult, String> {
+    let mut db = Database::new();
+    let mut active_capabilities = BTreeSet::new();
+    let mut mechanism_evidence_class = BTreeMap::new();
+    let mut lab_artifact_counts = BTreeMap::new();
+
+    // 1. Ingest committed rsi-lab vault notes (`docs/vault/*.adoc`)
+    let vault_notes = ingest_rsi_vault(
+        &cfg.rsi_lab_dir,
+        &mut db,
+        &mut active_capabilities,
+        &mut mechanism_evidence_class,
+    )?;
+    lab_artifact_counts.insert("rsi-lab".to_string(), vault_notes.len());
+
+    // 2. Ingest optional live Mneme workspace or pre-captured snapshot (graceful offline degradation)
+    let mneme = ingest_mneme_workspace(
+        cfg.mneme_workspace_dir.as_deref(),
+        cfg.mneme_snapshot_file.as_deref(),
+        &mut db,
+    );
+
+    // 3. Ingest retained sibling-lab evidence & local repo headers under `--onix-root`
+    let mut sibling_evidence = Vec::new();
+    ingest_environment_lab(
+        &cfg.onix_root_dir,
+        &mut sibling_evidence,
+        &mut db,
+        &mut active_capabilities,
+        &mut mechanism_evidence_class,
+        &mut lab_artifact_counts,
+    );
+    ingest_memory_lab(
+        &cfg.onix_root_dir,
+        &mut sibling_evidence,
+        &mut db,
+        &mut active_capabilities,
+        &mut mechanism_evidence_class,
+        &mut lab_artifact_counts,
+    );
+    ingest_data_lab(
+        &cfg.onix_root_dir,
+        &mut sibling_evidence,
+        &mut db,
+        &mut active_capabilities,
+        &mut mechanism_evidence_class,
+        &mut lab_artifact_counts,
+    );
+    ingest_inference_lab(
+        &cfg.onix_root_dir,
+        &mut sibling_evidence,
+        &mut db,
+        &mut active_capabilities,
+        &mut mechanism_evidence_class,
+        &mut lab_artifact_counts,
+    );
+    ingest_systems_lab(
+        &cfg.onix_root_dir,
+        &mut sibling_evidence,
+        &mut db,
+        &mut active_capabilities,
+        &mut mechanism_evidence_class,
+        &mut lab_artifact_counts,
+    );
+    ingest_campaign_repo(
+        &cfg.onix_root_dir,
+        &mut sibling_evidence,
+        &mut db,
+        &mut active_capabilities,
+        &mut mechanism_evidence_class,
+        &mut lab_artifact_counts,
+    );
+    ingest_local_sibling_readmes(
+        &cfg.onix_root_dir,
+        &mut sibling_evidence,
+        &mut db,
+        &mut active_capabilities,
+        &mut mechanism_evidence_class,
+        &mut lab_artifact_counts,
+    );
+
+    // 4. Explicitly separated org repo capability catalog (never treated as measured evidence)
+    if cfg.include_org_catalog {
+        ingest_org_repo_catalog(
+            &mut sibling_evidence,
+            &mut db,
+            &mut active_capabilities,
+            &mut mechanism_evidence_class,
+        );
+    }
+
+    // Cross-vault supersession links grounded in observed facts
+    wire_cross_vault_links(&mut db);
+
+    sibling_evidence.sort_by(|a, b| a.lab.cmp(&b.lab).then_with(|| a.rel_path.cmp(&b.rel_path)));
+
+    Ok(IngestResult {
+        vault_notes,
+        sibling_evidence,
+        mneme,
+        edb: db,
+        active_capabilities,
+        mechanism_evidence_class,
+        lab_artifact_counts,
+    })
+}
+
+fn ingest_rsi_vault(
+    rsi_lab_dir: &Path,
+    db: &mut Database,
+    caps: &mut BTreeSet<String>,
+    mech_class: &mut BTreeMap<String, String>,
+) -> Result<Vec<VaultNoteSummary>, String> {
+    let vault_dir = rsi_lab_dir.join("docs").join("vault");
+    if !vault_dir.is_dir() {
+        return Err(
+            "rsi-lab vault directory not found (`docs/vault` missing under supplied --rsi-lab)"
+                .to_string(),
+        );
+    }
+
+    let mut files: Vec<PathBuf> = fs::read_dir(&vault_dir)
+        .map_err(|e| format!("failed reading rsi-lab vault dir: {e}"))?
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.extension().and_then(|e| e.to_str()) == Some("adoc"))
+        .collect();
+    files.sort();
+
+    let mut notes = Vec::new();
+    for path in files {
+        let fname = path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .ok_or_else(|| "non-utf8 vault filename".to_string())?;
+        let rel_path = format!("rsi-lab/docs/vault/{fname}");
+        let bytes = fs::read(&path).map_err(|e| format!("failed reading {rel_path}: {e}"))?;
+        let sha256 = sha256_hex(&bytes);
+        let text = String::from_utf8_lossy(&bytes);
+
+        let title = text
+            .lines()
+            .find(|l| l.starts_with("= "))
+            .map(|l| l.trim_start_matches("= ").trim().to_string())
+            .unwrap_or_else(|| fname.to_string());
+        let scope = extract_adoc_attr(&text, ":scope:");
+        let campaign = extract_adoc_attr(&text, ":campaign:");
+        let updated = extract_adoc_attr(&text, ":updated:");
+        let tags: Vec<String> = extract_adoc_attr(&text, ":tags:")
+            .map(|s| {
+                s.split(',')
+                    .map(|t| t.trim().to_string())
+                    .filter(|t| !t.is_empty())
+                    .collect()
+            })
+            .unwrap_or_default();
+        let verdicts = extract_verdict_tokens(&text);
+        let papers = extract_arxiv_ids(&text);
+
+        let doc_id = fname.trim_end_matches(".adoc").to_string();
+        db.insert_strs(
+            "vault_document",
+            &[&doc_id, "rsi-lab", &rel_path, &sha256[..16]],
+        );
+        for p in &papers {
+            db.insert_strs("paper_citation", &[&doc_id, p, &rel_path]);
+        }
+
+        // Grounded claim, failure mode, mechanism, and retraction extraction directly from text
+        extract_rsi_note_facts(&doc_id, &rel_path, &text, &verdicts, db, caps, mech_class);
+
+        notes.push(VaultNoteSummary {
+            rel_path,
+            sha256,
+            byte_len: bytes.len(),
+            title,
+            scope,
+            campaign,
+            updated,
+            tags,
+            verdicts,
+            papers,
+        });
+    }
+
+    Ok(notes)
+}
+
+fn extract_rsi_note_facts(
+    doc_id: &str,
+    rel_path: &str,
+    text: &str,
+    verdicts: &[String],
+    db: &mut Database,
+    caps: &mut BTreeSet<String>,
+    mech_class: &mut BTreeMap<String, String>,
+) {
+    let lower = text.to_lowercase();
+
+    // Parse campaign ledger table if present in overview note.
+    if doc_id.starts_with("00-") {
+        for line in text.lines() {
+            if line.starts_with("| `") && line.contains(" | ") {
+                let cols: Vec<&str> = line.split('|').map(str::trim).collect();
+                if cols.len() >= 4 {
+                    let camp = cols[1].trim_matches('`');
+                    let status = cols[2].trim_matches('`');
+                    if camp.contains("-2026") {
+                        let polarity = if status == "CLOSED" {
+                            "negative"
+                        } else {
+                            "positive"
+                        };
+                        let cid = format!("campaign_{camp}");
+                        db.insert_strs(
+                            "claim",
+                            &[&cid, "rsi-lab", camp, status, polarity, rel_path],
+                        );
+                        if status == "CLOSED" {
+                            db.insert_strs("retracted", &[&cid]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Specific verified claims & verdicts grounded in exact tokens present in each note.
+    if verdicts
+        .iter()
+        .any(|v| v == "HOLD_FOR_BUNDLE_HYGIENE_AND_SEALED_RUNTIME_EVAL")
+    {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_v_bundle_hygiene_hold",
+                "rsi-lab",
+                "continual_multitask_r2_packaging_hygiene",
+                "HOLD_FOR_BUNDLE_HYGIENE_AND_SEALED_RUNTIME_EVAL",
+                "negative",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "stale_bundle_packaging_hygiene",
+                "evidence_ir",
+                rel_path,
+            ],
+        );
+    }
+    if verdicts
+        .iter()
+        .any(|v| v == "PASS_P1_PACKAGING_HYGIENE_RESOLVED")
+    {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_x2_bundle_hygiene_pass",
+                "rsi-lab",
+                "continual_multitask_r2_packaging_hygiene",
+                "PASS_P1_PACKAGING_HYGIENE_RESOLVED",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "superseded_by",
+            &[
+                "rsi_wave_v_bundle_hygiene_hold",
+                "rsi_wave_x2_bundle_hygiene_pass",
+            ],
+        );
+    }
+    if verdicts.iter().any(|v| v == "ADVANCE_BLIND_LOCKBOX") {
+        let cid = format!("claim_{doc_id}_blind_lockbox");
+        let topic = if lower.contains("tts-gen5-lockbox") || lower.contains("wave w") {
+            "tts_gen5_blind_lockbox"
+        } else {
+            "rwkv7_walls_blind_lockbox"
+        };
+        db.insert_strs(
+            "claim",
+            &[
+                &cid,
+                "rsi-lab",
+                topic,
+                "ADVANCE_BLIND_LOCKBOX",
+                "positive",
+                rel_path,
+            ],
+        );
+        caps.insert("cap:blind_lockbox".to_string());
+    }
+    if verdicts
+        .iter()
+        .any(|v| v == "GO_ALL_FOUR_WALLS_VERIFIED_ON_RWKV7")
+    {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_s_rwkv7_four_walls",
+                "rsi-lab",
+                "rwkv7_all_four_walls",
+                "GO_ALL_FOUR_WALLS_VERIFIED_ON_RWKV7",
+                "positive",
+                rel_path,
+            ],
+        );
+        caps.insert("cap:loop_horizon".to_string());
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "looped_rwkv7_delta_block",
+                "loop_horizon",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "looped_rwkv7_delta_block".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+    }
+    if verdicts
+        .iter()
+        .any(|v| v == "GO_GEN5_TTS_PROGRAM_SYNTHESIS_VERIFIED")
+    {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_v_tts_gen5",
+                "rsi-lab",
+                "tts_program_synthesis_gen5",
+                "GO_GEN5_TTS_PROGRAM_SYNTHESIS_VERIFIED",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "sandboxed_tts_skill_vm",
+                "formal_verification",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "sandboxed_tts_skill_vm".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+        caps.insert("cap:sleep_consolidation".to_string());
+    }
+    if verdicts
+        .iter()
+        .any(|v| v == "GO_INKLING2_MINI_LIVE_GB10_VERIFIED")
+    {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_x3a_inkling2_bringup",
+                "rsi-lab",
+                "inkling2_mini_gb10_parity",
+                "GO_INKLING2_MINI_LIVE_GB10_VERIFIED",
+                "positive",
+                rel_path,
+            ],
+        );
+    }
+    if verdicts.iter().any(|v| v == "GO_GROWING_BT_ORACLE_GATED") {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_r_growing_bt",
+                "rsi-lab",
+                "growing_behavior_tree_harness",
+                "GO_GROWING_BT_ORACLE_GATED",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "growing_behavior_tree",
+                "capability_sandbox",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "growing_behavior_tree".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+    }
+    if verdicts.iter().any(|v| v == "RUST_DSL_OUTPERFORMED_LISP") {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_x1_rust_dsl_over_lisp",
+                "rsi-lab",
+                "synthesis_grammar_syntax_prior",
+                "RUST_DSL_OUTPERFORMED_LISP",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "linear_rnn_sexpr_paren_depth_collapse",
+                "typed_interchange",
+                rel_path,
+            ],
+        );
+        db.insert_strs("retracted", &["unguarded_sexpr_synthesis_on_1p5b_rwkv7"]);
+    }
+    if verdicts
+        .iter()
+        .any(|v| v == "GO_TRIAD_INKLING2_RAW_LEAP_AND_GEN5_TTS_UNIVERSAL_100PCT")
+    {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_x3b_triad_tts_universal",
+                "rsi-lab",
+                "triad_gen5_tts_universal",
+                "GO_TRIAD_INKLING2_RAW_LEAP_AND_GEN5_TTS_UNIVERSAL_100PCT",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "over_thinking_token_budget_truncation",
+                "bounded_frontier",
+                rel_path,
+            ],
+        );
+    }
+
+    // Beyond-rules campaign claim (links to data-lab split-audit cross-lab contradiction check)
+    if doc_id.starts_with("01-") && lower.contains("beyond-rules-20261122") {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_beyond_rules_gen2_advance",
+                "rsi-lab",
+                "beyond_rules_r1_split_hygiene",
+                "ADVANCE",
+                "positive",
+                rel_path,
+            ],
+        );
+    }
+
+    // Grounded negative results & failure modes directly documented in vault notes.
+    if lower.contains("harbor_shape") && (lower.contains("stop") || lower.contains("closed")) {
+        db.insert_strs("retracted", &["harbor_shape_policy_line"]);
+        db.insert_strs(
+            "claim",
+            &[
+                "legacy_harbor_shape_r13_projection",
+                "rsi-lab",
+                "harbor_shape_policy_line",
+                "SUPERSEDED_BY_PURE_BINARY",
+                "negative",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "depends_on",
+            &[
+                "legacy_harbor_shape_r13_projection",
+                "harbor_shape_policy_line",
+            ],
+        );
+    }
+    if lower.contains("r2b") && lower.contains("overwrite") {
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "r2b_in_place_weight_overwrite",
+                "retractable_state",
+                rel_path,
+            ],
+        );
+        db.insert_strs("retracted", &["r2b_in_place_overwrite_recipe"]);
+    }
+    if lower.contains("collateral") && lower.contains("flip") {
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "collateral_solo_flips_on_update",
+                "retractable_state",
+                rel_path,
+            ],
+        );
+    }
+    if lower.contains("sft") && (lower.contains("harmful") || lower.contains("plasticity")) {
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "naive_sft_plasticity_damage",
+                "split_quarantine",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "naive_sft_plasticity_damage",
+                "sleep_consolidation",
+                rel_path,
+            ],
+        );
+    }
+    if lower.contains("fixed-depth") && (lower.contains("collaps") || lower.contains("length")) {
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "fixed_depth_horizon_collapse",
+                "loop_horizon",
+                rel_path,
+            ],
+        );
+    }
+    if lower.contains("schema collision") || lower.contains("unguarded_schema_reuse") {
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "unguarded_skill_schema_collision",
+                "formal_verification",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "unguarded_skill_schema_collision",
+                "structural_refactoring",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "unguarded_skill_schema_collision",
+                "typed_interchange",
+                rel_path,
+            ],
+        );
+        db.insert_strs("retracted", &["unguarded_schema_reuse_policy"]);
+    }
+    if lower.contains("self-assign") || lower.contains("clobber") {
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "bytecode_self_assign_register_clobber",
+                "formal_verification",
+                rel_path,
+            ],
+        );
+    }
+    if lower.contains("dark-room") || lower.contains("dark_room") {
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "dark_room_infinite_foraging_loop",
+                "bounded_frontier",
+                rel_path,
+            ],
+        );
+    }
+    if lower.contains("fast-weight") && lower.contains("retract") {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_fast_weight_plasticity_gain",
+                "rsi-lab",
+                "fast_weight_in_place_retraction_safety",
+                "FAST_WEIGHT_PLASTICITY_OBSERVED",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "fast_weight_in_place_retraction_leak",
+                "retractable_state",
+                rel_path,
+            ],
+        );
+    }
+    if lower.contains("3-spark") || lower.contains("spark-a0a0") {
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "multi_spark_latent_state_sync_gap",
+                "state_exchange",
+                rel_path,
+            ],
+        );
+    }
+    if lower.contains("write-path firewall") || lower.contains("autonomous-loop") {
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "self_modifying_loop_sandbox_boundary",
+                "capability_sandbox",
+                rel_path,
+            ],
+        );
+    }
+    if lower.contains("zero_anchor") || lower.contains("self-repair") {
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "zero_anchor_weight_self_repair",
+                "retractable_state",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "zero_anchor_weight_self_repair".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+    }
+    if lower.contains("mneme") && lower.contains("retract") {
+        caps.insert("cap:retractable_state".to_string());
+    }
+}
+
+fn ingest_mneme_workspace(
+    ws_dir: Option<&Path>,
+    snapshot_file: Option<&Path>,
+    db: &mut Database,
+) -> MnemeWorkspaceInfo {
+    // Path 1: Pre-captured snapshot JSON file (works offline on any host)
+    if let Some(snap_path) = snapshot_file {
+        if let Ok(raw) = fs::read_to_string(snap_path) {
+            if let Ok(val) = parse_json(&raw) {
+                let manifest_digest = val
+                    .get("manifestDigest")
+                    .and_then(JsonValue::as_str)
+                    .map(ToString::to_string);
+                let revision = val
+                    .get("revision")
+                    .and_then(JsonValue::as_str)
+                    .or_else(|| val.get("parent").and_then(JsonValue::as_str))
+                    .map(ToString::to_string);
+                let record_count = val
+                    .get("records")
+                    .and_then(JsonValue::as_array)
+                    .map(|a| a.len() as i64)
+                    .or_else(|| val.get("recordCount").and_then(JsonValue::as_i64));
+                let blob_count = val.get("blobCount").and_then(JsonValue::as_i64);
+                let sequence = val.get("sequence").and_then(JsonValue::as_i64);
+
+                if let Some(records) = val.get("records").and_then(JsonValue::as_array) {
+                    for rec in records {
+                        if let (Some(rid), Some(kind), Some(scope)) = (
+                            rec.get("recordId").and_then(JsonValue::as_str),
+                            rec.get("kind").and_then(JsonValue::as_str),
+                            rec.get("scope").and_then(JsonValue::as_str),
+                        ) {
+                            db.insert_strs("mneme_record", &[rid, kind, scope]);
+                        }
+                    }
+                }
+                return MnemeWorkspaceInfo {
+                    mode: "precaptured_mneme_snapshot".to_string(),
+                    revision,
+                    manifest_digest,
+                    record_count,
+                    blob_count,
+                    sequence,
+                    working_doc_count: 0,
+                };
+            }
+        }
+    }
+
+    // Path 2: Live read-only `mneme workspace status` + `mneme workspace snapshot`
+    if let Some(dir) = ws_dir {
+        if dir.is_dir() {
+            let working_doc_count = count_files_with_ext(&dir.join("working"), "adoc");
+            let status_out = Command::new("mneme")
+                .args(["workspace", "status"])
+                .arg(dir)
+                .output();
+            if let Ok(out) = status_out {
+                if out.status.success() {
+                    let stdout = String::from_utf8_lossy(&out.stdout);
+                    if let Ok(st) = parse_json(&stdout) {
+                        let revision = st
+                            .get("revision")
+                            .and_then(JsonValue::as_str)
+                            .map(ToString::to_string);
+                        let record_count = st.get("recordCount").and_then(JsonValue::as_i64);
+                        let blob_count = st.get("blobCount").and_then(JsonValue::as_i64);
+                        let sequence = st.get("sequence").and_then(JsonValue::as_i64);
+
+                        let mut manifest_digest = None;
+                        if let Ok(snap_out) = Command::new("mneme")
+                            .args(["workspace", "snapshot"])
+                            .arg(dir)
+                            .output()
+                        {
+                            if snap_out.status.success() {
+                                let snap_str = String::from_utf8_lossy(&snap_out.stdout);
+                                if let Ok(sn) = parse_json(&snap_str) {
+                                    manifest_digest = sn
+                                        .get("manifestDigest")
+                                        .and_then(JsonValue::as_str)
+                                        .map(ToString::to_string);
+                                    if let Some(records) =
+                                        sn.get("records").and_then(JsonValue::as_array)
+                                    {
+                                        for rec in records {
+                                            if let (Some(rid), Some(kind), Some(scope)) = (
+                                                rec.get("recordId").and_then(JsonValue::as_str),
+                                                rec.get("kind").and_then(JsonValue::as_str),
+                                                rec.get("scope").and_then(JsonValue::as_str),
+                                            ) {
+                                                db.insert_strs("mneme_record", &[rid, kind, scope]);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        return MnemeWorkspaceInfo {
+                            mode: "live_mneme_workspace".to_string(),
+                            revision,
+                            manifest_digest,
+                            record_count,
+                            blob_count,
+                            sequence,
+                            working_doc_count,
+                        };
+                    }
+                }
+            }
+            // Workspace directory exists, but `mneme` binary offline: degrade cleanly.
+            return MnemeWorkspaceInfo {
+                mode: "offline_working_tree_fallback".to_string(),
+                revision: None,
+                manifest_digest: None,
+                record_count: None,
+                blob_count: None,
+                sequence: None,
+                working_doc_count,
+            };
+        }
+    }
+
+    MnemeWorkspaceInfo {
+        mode: "offline_committed_vault".to_string(),
+        revision: None,
+        manifest_digest: None,
+        record_count: None,
+        blob_count: None,
+        sequence: None,
+        working_doc_count: 0,
+    }
+}
+
+fn ingest_environment_lab(
+    onix_root: &Path,
+    out: &mut Vec<SiblingEvidenceSummary>,
+    db: &mut Database,
+    caps: &mut BTreeSet<String>,
+    mech_class: &mut BTreeMap<String, String>,
+    counts: &mut BTreeMap<String, usize>,
+) {
+    let ev_root = onix_root.join("environment-lab").join("evidence");
+    if !ev_root.is_dir() {
+        return;
+    }
+    let mut dirs = sorted_subdirs(&ev_root);
+    let mut ingested = 0usize;
+    for dir in dirs.drain(..) {
+        let suite = dir
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("unknown");
+        for fname in [
+            "aggregate_verdict.json",
+            "qualification.json",
+            "manifest.json",
+        ] {
+            let fpath = dir.join(fname);
+            if !fpath.is_file() {
+                continue;
+            }
+            if let Ok(bytes) = fs::read(&fpath) {
+                let rel_path = format!("environment-lab/evidence/{suite}/{fname}");
+                let digest = sha256_hex(&bytes);
+                let text = String::from_utf8_lossy(&bytes);
+                let summary = if let Ok(v) = parse_json(&text) {
+                    summarize_env_json(suite, &v)
+                } else {
+                    format!("environment-lab suite `{suite}` ({fname})")
+                };
+                out.push(SiblingEvidenceSummary {
+                    lab: "environment-lab".to_string(),
+                    rel_path: rel_path.clone(),
+                    sha256: digest,
+                    evidence_class: EvidenceClass::MeasuredEvidence,
+                    kind: fname.to_string(),
+                    summary,
+                });
+                ingested += 1;
+
+                if suite.contains("lockbox") && fname == "aggregate_verdict.json" {
+                    let cid = format!("envlab_{suite}");
+                    db.insert_strs(
+                        "claim",
+                        &[
+                            &cid,
+                            "environment-lab",
+                            suite,
+                            "SEALED_LOCKBOX_CONSUMED",
+                            "positive",
+                            &rel_path,
+                        ],
+                    );
+                    db.insert_strs(
+                        "mechanism",
+                        &[
+                            "environment-lab",
+                            "single_use_blind_lockbox_grader",
+                            "blind_lockbox",
+                            &rel_path,
+                        ],
+                    );
+                    mech_class.insert(
+                        "single_use_blind_lockbox_grader".to_string(),
+                        EvidenceClass::MeasuredEvidence.as_str().to_string(),
+                    );
+                    caps.insert("cap:blind_lockbox".to_string());
+                }
+                break; // One primary summary file per evidence subdir to keep facts concise
+            }
+        }
+    }
+    counts.insert("environment-lab".to_string(), ingested);
+}
+
+fn summarize_env_json(suite: &str, v: &JsonValue) -> String {
+    if let Some(arms) = v.get("arms").and_then(JsonValue::as_array) {
+        return format!("lockbox suite `{suite}` with {} graded arms", arms.len());
+    }
+    if let Some(attempt) = v.get("attempt_id").and_then(JsonValue::as_str) {
+        return format!("lockbox attempt `{attempt}`");
+    }
+    if let Some(schema) = v.get("schema").and_then(JsonValue::as_str) {
+        return format!("suite `{suite}` ({schema})");
+    }
+    format!("environment-lab evidence `{suite}`")
+}
+
+fn ingest_memory_lab(
+    onix_root: &Path,
+    out: &mut Vec<SiblingEvidenceSummary>,
+    db: &mut Database,
+    caps: &mut BTreeSet<String>,
+    mech_class: &mut BTreeMap<String, String>,
+    counts: &mut BTreeMap<String, usize>,
+) {
+    let ev_root = onix_root.join("memory-lab").join("evidence");
+    if !ev_root.is_dir() {
+        return;
+    }
+    let mut ingested = 0usize;
+    for dir in sorted_subdirs(&ev_root) {
+        let suite = dir
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("unknown");
+        let manifest = dir.join("manifest.json");
+        if !manifest.is_file() {
+            continue;
+        }
+        if let Ok(bytes) = fs::read(&manifest) {
+            let rel_path = format!("memory-lab/evidence/{suite}/manifest.json");
+            let digest = sha256_hex(&bytes);
+            let text = String::from_utf8_lossy(&bytes);
+            let scope_str = parse_json(&text)
+                .ok()
+                .and_then(|v| {
+                    v.get("scope")
+                        .and_then(JsonValue::as_str)
+                        .map(ToString::to_string)
+                })
+                .unwrap_or_else(|| format!("memory-lab suite `{suite}`"));
+            let short_summary: String = scope_str.chars().take(160).collect();
+
+            out.push(SiblingEvidenceSummary {
+                lab: "memory-lab".to_string(),
+                rel_path: rel_path.clone(),
+                sha256: digest,
+                evidence_class: EvidenceClass::MeasuredEvidence,
+                kind: "manifest.json".to_string(),
+                summary: short_summary,
+            });
+            ingested += 1;
+
+            if suite == "fast-weight-vs-retractable" {
+                db.insert_strs(
+                    "claim",
+                    &[
+                        "memlab_fast_weight_retraction_collateral",
+                        "memory-lab",
+                        "fast_weight_in_place_retraction_safety",
+                        "IN_PLACE_FAST_WEIGHT_RETRACTION_COLLATERAL_DAMAGE",
+                        "negative",
+                        &rel_path,
+                    ],
+                );
+                db.insert_strs(
+                    "mechanism",
+                    &[
+                        "memory-lab",
+                        "cls_hybrid_retractable_memory",
+                        "retractable_state",
+                        &rel_path,
+                    ],
+                );
+                mech_class.insert(
+                    "cls_hybrid_retractable_memory".to_string(),
+                    EvidenceClass::MeasuredEvidence.as_str().to_string(),
+                );
+                caps.insert("cap:retractable_state".to_string());
+            } else if suite == "memt-latent-state-comparison" {
+                db.insert_strs(
+                    "mechanism",
+                    &[
+                        "memory-lab",
+                        "snapshot_rollback_lineage_retraction",
+                        "retractable_state",
+                        &rel_path,
+                    ],
+                );
+                mech_class.insert(
+                    "snapshot_rollback_lineage_retraction".to_string(),
+                    EvidenceClass::MeasuredEvidence.as_str().to_string(),
+                );
+                caps.insert("cap:retractable_state".to_string());
+            } else if suite == "neurowl-bfo-abduction-comparison" {
+                db.insert_strs(
+                    "mechanism",
+                    &[
+                        "memory-lab",
+                        "bfo_snap_span_non_gating_abduction",
+                        "retractable_state",
+                        &rel_path,
+                    ],
+                );
+                mech_class.insert(
+                    "bfo_snap_span_non_gating_abduction".to_string(),
+                    EvidenceClass::MeasuredEvidence.as_str().to_string(),
+                );
+            } else if suite == "bitemporal-valid-time-revision" {
+                db.insert_strs(
+                    "mechanism",
+                    &[
+                        "memory-lab",
+                        "bitemporal_valid_time_supersession",
+                        "retractable_state",
+                        &rel_path,
+                    ],
+                );
+                mech_class.insert(
+                    "bitemporal_valid_time_supersession".to_string(),
+                    EvidenceClass::MeasuredEvidence.as_str().to_string(),
+                );
+            }
+        }
+    }
+    counts.insert("memory-lab".to_string(), ingested);
+}
+
+fn ingest_data_lab(
+    onix_root: &Path,
+    out: &mut Vec<SiblingEvidenceSummary>,
+    db: &mut Database,
+    caps: &mut BTreeSet<String>,
+    mech_class: &mut BTreeMap<String, String>,
+    counts: &mut BTreeMap<String, usize>,
+) {
+    let mut ingested = 0usize;
+    let ev_root = onix_root.join("data-lab").join("evidence");
+    if ev_root.is_dir() {
+        for dir in sorted_subdirs(&ev_root) {
+            let suite = dir
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or("unknown");
+            let manifest = dir.join("manifest.json");
+            if !manifest.is_file() {
+                continue;
+            }
+            if let Ok(bytes) = fs::read(&manifest) {
+                let rel_path = format!("data-lab/evidence/{suite}/manifest.json");
+                let digest = sha256_hex(&bytes);
+                let text = String::from_utf8_lossy(&bytes);
+                let summary = parse_json(&text)
+                    .ok()
+                    .and_then(|v| {
+                        v.get("scope")
+                            .or_else(|| v.get("schema"))
+                            .and_then(JsonValue::as_str)
+                            .map(|s| s.chars().take(160).collect())
+                    })
+                    .unwrap_or_else(|| format!("data-lab suite `{suite}`"));
+                out.push(SiblingEvidenceSummary {
+                    lab: "data-lab".to_string(),
+                    rel_path: rel_path.clone(),
+                    sha256: digest,
+                    evidence_class: EvidenceClass::MeasuredEvidence,
+                    kind: "manifest.json".to_string(),
+                    summary,
+                });
+                ingested += 1;
+
+                if suite == "rsi-split-quarantine-and-target-cohorts" {
+                    db.insert_strs(
+                        "mechanism",
+                        &[
+                            "data-lab",
+                            "transitive_split_quarantine_audit",
+                            "split_quarantine",
+                            &rel_path,
+                        ],
+                    );
+                    mech_class.insert(
+                        "transitive_split_quarantine_audit".to_string(),
+                        EvidenceClass::MeasuredEvidence.as_str().to_string(),
+                    );
+                    caps.insert("cap:split_quarantine".to_string());
+                } else if suite == "ontoaxiom-cohort-and-functorial-migration" {
+                    db.insert_strs(
+                        "mechanism",
+                        &[
+                            "data-lab",
+                            "functorial_schema_migration_cohorts",
+                            "structural_refactoring",
+                            &rel_path,
+                        ],
+                    );
+                    mech_class.insert(
+                        "functorial_schema_migration_cohorts".to_string(),
+                        EvidenceClass::MeasuredEvidence.as_str().to_string(),
+                    );
+                }
+            }
+        }
+    }
+
+    // Inspect Cairn change proposals in data-lab (e.g., cryptographic split rehash blocker!)
+    let cairn_changes = onix_root.join("data-lab").join(".cairn").join("changes");
+    if cairn_changes.is_dir() {
+        for dir in sorted_subdirs(&cairn_changes) {
+            let cname = dir
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or("unknown");
+            let prop = dir.join("proposal.md");
+            if !prop.is_file() {
+                continue;
+            }
+            if let Ok(bytes) = fs::read(&prop) {
+                let rel_path = format!("data-lab/.cairn/changes/{cname}/proposal.md");
+                let digest = sha256_hex(&bytes);
+                let text = String::from_utf8_lossy(&bytes);
+                let lower = text.to_lowercase();
+                out.push(SiblingEvidenceSummary {
+                    lab: "data-lab".to_string(),
+                    rel_path: rel_path.clone(),
+                    sha256: digest,
+                    evidence_class: EvidenceClass::LocalRepoInspection,
+                    kind: "cairn-proposal".to_string(),
+                    summary: format!("data-lab Cairn change `{cname}`"),
+                });
+                ingested += 1;
+
+                if lower.contains("non-cryptographic") && lower.contains("blocker") {
+                    db.insert_strs(
+                        "claim",
+                        &[
+                            "datalab_split_audit_non_crypto_blocker",
+                            "data-lab",
+                            "beyond_rules_r1_split_hygiene",
+                            "OPEN_NO_GO_BLOCKER_NON_CRYPTO_SPLIT_AUDIT",
+                            "negative",
+                            &rel_path,
+                        ],
+                    );
+                    db.insert_strs(
+                        "failure_mode",
+                        &[
+                            "data-lab",
+                            "non_cryptographic_manifest_split_audit",
+                            "evidence_ir",
+                            &rel_path,
+                        ],
+                    );
+                    db.insert_strs(
+                        "mechanism",
+                        &[
+                            "data-lab",
+                            "verified_raw_payload_sha256_split_rehash",
+                            "split_quarantine",
+                            &rel_path,
+                        ],
+                    );
+                    mech_class.insert(
+                        "verified_raw_payload_sha256_split_rehash".to_string(),
+                        EvidenceClass::LocalRepoInspection.as_str().to_string(),
+                    );
+                    caps.insert("cap:split_quarantine".to_string());
+                }
+            }
+        }
+    }
+
+    counts.insert("data-lab".to_string(), ingested);
+}
+
+fn ingest_inference_lab(
+    onix_root: &Path,
+    out: &mut Vec<SiblingEvidenceSummary>,
+    db: &mut Database,
+    _caps: &mut BTreeSet<String>,
+    mech_class: &mut BTreeMap<String, String>,
+    counts: &mut BTreeMap<String, usize>,
+) {
+    let ev_root = onix_root.join("inference-lab").join("evidence");
+    if !ev_root.is_dir() {
+        return;
+    }
+    let mut ingested = 0usize;
+    for dir in sorted_subdirs(&ev_root) {
+        let batch = dir
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("unknown");
+        // Check batch-level inputs.json or nested issue results
+        let batch_inputs = dir.join("inputs.json");
+        if batch_inputs.is_file() {
+            if let Ok(bytes) = fs::read(&batch_inputs) {
+                let rel_path = format!("inference-lab/evidence/{batch}/inputs.json");
+                let digest = sha256_hex(&bytes);
+                let text = String::from_utf8_lossy(&bytes);
+                let summary = parse_json(&text)
+                    .ok()
+                    .and_then(|v| {
+                        let suites = v
+                            .get("suites")
+                            .and_then(JsonValue::as_array)
+                            .map_or(0, |a| a.len());
+                        v.get("schema")
+                            .and_then(JsonValue::as_str)
+                            .map(|s| format!("{s} ({suites} suites)"))
+                    })
+                    .unwrap_or_else(|| format!("inference-lab `{batch}`"));
+                out.push(SiblingEvidenceSummary {
+                    lab: "inference-lab".to_string(),
+                    rel_path: rel_path.clone(),
+                    sha256: digest,
+                    evidence_class: EvidenceClass::MeasuredEvidence,
+                    kind: "inputs.json".to_string(),
+                    summary,
+                });
+                ingested += 1;
+                if batch == "batch9" {
+                    db.insert_strs(
+                        "mechanism",
+                        &[
+                            "inference-lab",
+                            "bounded_sparse_quant_sys1_contract",
+                            "loop_horizon",
+                            &rel_path,
+                        ],
+                    );
+                    mech_class.insert(
+                        "bounded_sparse_quant_sys1_contract".to_string(),
+                        EvidenceClass::MeasuredEvidence.as_str().to_string(),
+                    );
+                }
+            }
+        } else {
+            // Count sub-issue suites inside batch1..batch6
+            let subdirs = sorted_subdirs(&dir);
+            if !subdirs.is_empty() {
+                if let Some(first) = subdirs.first() {
+                    let res = first.join("results.json");
+                    if let Ok(bytes) = fs::read(&res) {
+                        let sub_name = first
+                            .file_name()
+                            .and_then(|s| s.to_str())
+                            .unwrap_or("suite");
+                        let rel_path =
+                            format!("inference-lab/evidence/{batch}/{sub_name}/results.json");
+                        out.push(SiblingEvidenceSummary {
+                            lab: "inference-lab".to_string(),
+                            rel_path,
+                            sha256: sha256_hex(&bytes),
+                            evidence_class: EvidenceClass::MeasuredEvidence,
+                            kind: "batch-sample".to_string(),
+                            summary: format!(
+                                "inference-lab `{batch}` ({} issue suites)",
+                                subdirs.len()
+                            ),
+                        });
+                        ingested += 1;
+                    }
+                }
+            }
+        }
+    }
+    counts.insert("inference-lab".to_string(), ingested);
+}
+
+fn ingest_systems_lab(
+    onix_root: &Path,
+    out: &mut Vec<SiblingEvidenceSummary>,
+    db: &mut Database,
+    caps: &mut BTreeSet<String>,
+    mech_class: &mut BTreeMap<String, String>,
+    counts: &mut BTreeMap<String, usize>,
+) {
+    let ev_root = onix_root.join("systems-lab").join("evidence");
+    if !ev_root.is_dir() {
+        return;
+    }
+    let mut ingested = 0usize;
+    for dir in sorted_subdirs(&ev_root) {
+        let batch = dir
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("unknown");
+        let manifest = dir.join("manifest.json");
+        if !manifest.is_file() {
+            continue;
+        }
+        if let Ok(bytes) = fs::read(&manifest) {
+            let rel_path = format!("systems-lab/evidence/{batch}/manifest.json");
+            let digest = sha256_hex(&bytes);
+            let text = String::from_utf8_lossy(&bytes);
+            let lower = text.to_lowercase();
+            let artifact_count = parse_json(&text)
+                .ok()
+                .and_then(|v| {
+                    v.get("artifact_sha256")
+                        .and_then(JsonValue::as_object)
+                        .map(BTreeMap::len)
+                })
+                .unwrap_or(0);
+            out.push(SiblingEvidenceSummary {
+                lab: "systems-lab".to_string(),
+                rel_path: rel_path.clone(),
+                sha256: digest,
+                evidence_class: EvidenceClass::MeasuredEvidence,
+                kind: "manifest.json".to_string(),
+                summary: format!("systems-lab `{batch}` ({artifact_count} hashed artifacts)"),
+            });
+            ingested += 1;
+
+            if lower.contains("saga-recovery") || lower.contains("rlm-offloading") {
+                db.insert_strs(
+                    "mechanism",
+                    &[
+                        "systems-lab",
+                        "saga_recovery_and_rlm_offloading",
+                        "state_exchange",
+                        &rel_path,
+                    ],
+                );
+                mech_class.insert(
+                    "saga_recovery_and_rlm_offloading".to_string(),
+                    EvidenceClass::MeasuredEvidence.as_str().to_string(),
+                );
+                caps.insert("cap:state_exchange".to_string());
+            }
+            if lower.contains("protected-eval") {
+                db.insert_strs(
+                    "mechanism",
+                    &[
+                        "systems-lab",
+                        "protected_eval_isolation_boundary",
+                        "capability_sandbox",
+                        &rel_path,
+                    ],
+                );
+                mech_class.insert(
+                    "protected_eval_isolation_boundary".to_string(),
+                    EvidenceClass::MeasuredEvidence.as_str().to_string(),
+                );
+            }
+        }
+    }
+    counts.insert("systems-lab".to_string(), ingested);
+}
+
+fn ingest_campaign_repo(
+    onix_root: &Path,
+    out: &mut Vec<SiblingEvidenceSummary>,
+    db: &mut Database,
+    caps: &mut BTreeSet<String>,
+    mech_class: &mut BTreeMap<String, String>,
+    counts: &mut BTreeMap<String, usize>,
+) {
+    let camp_root = onix_root.join("campaign");
+    if !camp_root.is_dir() {
+        return;
+    }
+    let mut ingested = 0usize;
+    let spec = camp_root
+        .join(".cairn")
+        .join("specs")
+        .join("campaign")
+        .join("spec.md");
+    if let Ok(bytes) = fs::read(&spec) {
+        let rel_path = "campaign/.cairn/specs/campaign/spec.md".to_string();
+        out.push(SiblingEvidenceSummary {
+            lab: "campaign".to_string(),
+            rel_path: rel_path.clone(),
+            sha256: sha256_hex(&bytes),
+            evidence_class: EvidenceClass::LocalRepoInspection,
+            kind: "cairn-spec".to_string(),
+            summary: "Bounded adaptive frontier exploration, publication fence & deterministic guidance spec".to_string(),
+        });
+        ingested += 1;
+        db.insert_strs(
+            "mechanism",
+            &[
+                "campaign",
+                "bounded_frontier_publication_fence",
+                "bounded_frontier",
+                &rel_path,
+            ],
+        );
+        mech_class.insert(
+            "bounded_frontier_publication_fence".to_string(),
+            EvidenceClass::LocalRepoInspection.as_str().to_string(),
+        );
+        caps.insert("cap:bounded_frontier".to_string());
+    }
+    let consumers = camp_root
+        .join("provenance")
+        .join("generated")
+        .join("consumers.json");
+    if let Ok(bytes) = fs::read(&consumers) {
+        let rel_path = "campaign/provenance/generated/consumers.json".to_string();
+        out.push(SiblingEvidenceSummary {
+            lab: "campaign".to_string(),
+            rel_path,
+            sha256: sha256_hex(&bytes),
+            evidence_class: EvidenceClass::MeasuredEvidence,
+            kind: "provenance".to_string(),
+            summary: "Campaign conformance consumer pilots and deterministic transcript digests"
+                .to_string(),
+        });
+        ingested += 1;
+    }
+    counts.insert("campaign".to_string(), ingested);
+}
+
+fn ingest_local_sibling_readmes(
+    onix_root: &Path,
+    out: &mut Vec<SiblingEvidenceSummary>,
+    db: &mut Database,
+    caps: &mut BTreeSet<String>,
+    mech_class: &mut BTreeMap<String, String>,
+    counts: &mut BTreeMap<String, usize>,
+) {
+    let local_repos = [
+        (
+            "basalt",
+            "basalt_ucan_steel_dto_boundary",
+            "typed_interchange",
+            "cap:typed_interchange",
+        ),
+        (
+            "kamacite",
+            "kamacite_nickel_rust_steel_interchange",
+            "typed_interchange",
+            "cap:typed_interchange",
+        ),
+        (
+            "trace-lab",
+            "trace_lab_dive_tla_checker",
+            "formal_verification",
+            "cap:formal_verification",
+        ),
+    ];
+
+    for (repo, mech, cap_tag, cap_flag) in local_repos {
+        let readme = onix_root.join(repo).join("README.md");
+        if let Ok(bytes) = fs::read(&readme) {
+            let rel_path = format!("{repo}/README.md");
+            let text = String::from_utf8_lossy(&bytes);
+            let first_para: String = text
+                .lines()
+                .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+                .take(2)
+                .collect::<Vec<_>>()
+                .join(" ")
+                .chars()
+                .take(160)
+                .collect();
+            out.push(SiblingEvidenceSummary {
+                lab: repo.to_string(),
+                rel_path: rel_path.clone(),
+                sha256: sha256_hex(&bytes),
+                evidence_class: EvidenceClass::LocalRepoInspection,
+                kind: "readme".to_string(),
+                summary: first_para,
+            });
+            *counts.entry(repo.to_string()).or_insert(0) += 1;
+            db.insert_strs("mechanism", &[repo, mech, cap_tag, &rel_path]);
+            mech_class.insert(
+                mech.to_string(),
+                EvidenceClass::LocalRepoInspection.as_str().to_string(),
+            );
+            caps.insert(cap_flag.to_string());
+        }
+    }
+}
+
+/// Explicitly separated org-level repo capability catalog entries (NEVER measured results).
+fn ingest_org_repo_catalog(
+    out: &mut Vec<SiblingEvidenceSummary>,
+    db: &mut Database,
+    caps: &mut BTreeSet<String>,
+    mech_class: &mut BTreeMap<String, String>,
+) {
+    let catalog: &[(&str, &str, &str, &str, &str)] = &[
+        (
+            "valence",
+            "valence_blake3_evidence_ir",
+            "evidence_ir",
+            "cap:evidence_ir",
+            "Evidence IR with stable BLAKE3 identities, linkage validation, and explicit non-claims (catalog pin, unmeasured)",
+        ),
+        (
+            "aeneas",
+            "aeneas_rust_formal_verification",
+            "formal_verification",
+            "cap:formal_verification",
+            "Rust formal verification bridge for zero-check-point self-verification (catalog pin, unmeasured)",
+        ),
+        (
+            "owi",
+            "owi_rust_wasm_symbolic_analysis",
+            "formal_verification",
+            "cap:formal_verification",
+            "Rust/Wasm symbolic analysis for sandboxed skill verification (catalog pin, unmeasured)",
+        ),
+        (
+            "octet",
+            "octet_evidence_backed_rust_checks",
+            "evidence_ir",
+            "cap:evidence_ir",
+            "Evidence-backed Rust compliance & contract checks (catalog pin, unmeasured)",
+        ),
+        (
+            "vein",
+            "vein_cross_repo_seam_finder",
+            "structural_refactoring",
+            "cap:structural_refactoring",
+            "Cross-repo structural similarity & earned-abstraction seam finder for skill refactoring (catalog pin, unmeasured)",
+        ),
+        (
+            "ambient",
+            "ambient_content_addressed_effects_ir",
+            "typed_interchange",
+            "cap:typed_interchange",
+            "Content-addressed language with algebraic effects for synthesis targets (catalog pin, unmeasured)",
+        ),
+        (
+            "inets",
+            "inets_parallel_interaction_nets",
+            "loop_horizon",
+            "cap:loop_horizon",
+            "Parallel interaction-net execution target for compositional skill graphs (catalog pin, unmeasured)",
+        ),
+        (
+            "fabric-lab",
+            "fabric_lab_heterogeneous_state_exchange",
+            "state_exchange",
+            "cap:state_exchange",
+            "Artifact & latent-state (Delta-S) exchange across heterogeneous workers under contention/failure (catalog pin, unmeasured)",
+        ),
+        (
+            "security-lab",
+            "security_lab_adversarial_red_team",
+            "capability_sandbox",
+            "cap:capability_sandbox",
+            "Adversarial red-teaming for self-modifying RSI loops (catalog pin, unmeasured)",
+        ),
+        (
+            "bounded-exec",
+            "bounded_exec_capability_sandbox",
+            "capability_sandbox",
+            "cap:capability_sandbox",
+            "Capability-bounded execution sandbox for self-modifying synthesis loops (catalog pin, unmeasured)",
+        ),
+        (
+            "cap-root",
+            "cap_root_capability_attenuation",
+            "capability_sandbox",
+            "cap:capability_sandbox",
+            "Root capability attenuation boundary for isolated tool execution (catalog pin, unmeasured)",
+        ),
+        (
+            "hugginghub",
+            "hugginghub_local_checkpoint_mirror",
+            "state_exchange",
+            "cap:state_exchange",
+            "Self-hosted local model/checkpoint mirror across 3-Spark fleet (catalog pin, unmeasured)",
+        ),
+    ];
+
+    for &(repo, mech, cap_tag, cap_flag, desc) in catalog {
+        let catalog_ref = format!("org-catalog://OnixResearch/{repo}");
+        out.push(SiblingEvidenceSummary {
+            lab: repo.to_string(),
+            rel_path: catalog_ref.clone(),
+            sha256: sha256_hex(catalog_ref.as_bytes()),
+            evidence_class: EvidenceClass::OrgRepoCapabilityCatalog,
+            kind: "org-capability-catalog".to_string(),
+            summary: desc.to_string(),
+        });
+        db.insert_strs("mechanism", &[repo, mech, cap_tag, &catalog_ref]);
+        mech_class.insert(
+            mech.to_string(),
+            EvidenceClass::OrgRepoCapabilityCatalog.as_str().to_string(),
+        );
+        caps.insert(cap_flag.to_string());
+    }
+}
+
+fn wire_cross_vault_links(db: &mut Database) {
+    // Record dependency of Wave V sealed-audit hold on stale packaging state if both exist.
+    if db
+        .relation("claim")
+        .is_some_and(|rel| rel.iter().any(|t| t[0] == "rsi_wave_v_bundle_hygiene_hold"))
+    {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_pre_x2_release_readiness_note",
+                "rsi-lab",
+                "continual_multitask_r2_release_readiness",
+                "PENDING_CLEAN_BUNDLE",
+                "negative",
+                "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc",
+            ],
+        );
+        db.insert_strs(
+            "depends_on",
+            &[
+                "rsi_pre_x2_release_readiness_note",
+                "rsi_wave_v_bundle_hygiene_hold",
+            ],
+        );
+    }
+}
+
+fn extract_adoc_attr(text: &str, key: &str) -> Option<String> {
+    for line in text.lines().take(25) {
+        if let Some(rest) = line.strip_prefix(key) {
+            return Some(rest.trim().to_string());
+        }
+    }
+    None
+}
+
+fn extract_verdict_tokens(text: &str) -> Vec<String> {
+    const KNOWN_VERDICTS: &[&str] = &[
+        "ADVANCE_BLIND_LOCKBOX",
+        "ADVANCE",
+        "STOP",
+        "CLOSED",
+        "HOLD_FOR_BUNDLE_HYGIENE_AND_SEALED_RUNTIME_EVAL",
+        "PASS_P1_PACKAGING_HYGIENE_RESOLVED",
+        "GO_ALL_FOUR_WALLS_VERIFIED_ON_RWKV7",
+        "GO_ALL_FOUR_WALLS_VERIFIED",
+        "GO_GROWING_BT_ORACLE_GATED",
+        "GO_GEN4_OPEN_ENDED_SKILL_INDUCTION_VERIFIED",
+        "GO_GEN5_TTS_PROGRAM_SYNTHESIS_VERIFIED",
+        "GO_INKLING2_MINI_LIVE_GB10_VERIFIED",
+        "RUST_DSL_OUTPERFORMED_LISP",
+        "GO_TRIAD_INKLING2_RAW_LEAP_AND_GEN5_TTS_UNIVERSAL_100PCT",
+    ];
+    let mut found = BTreeSet::new();
+    for tok in KNOWN_VERDICTS {
+        if text.contains(tok) {
+            found.insert((*tok).to_string());
+        }
+    }
+    found.into_iter().collect()
+}
+
+fn extract_arxiv_ids(text: &str) -> Vec<String> {
+    let mut found = BTreeSet::new();
+    let bytes = text.as_bytes();
+    let needle = b"arXiv:";
+    let mut i = 0;
+    while i + needle.len() < bytes.len() {
+        if &bytes[i..i + needle.len()] == needle {
+            let start = i;
+            let mut j = i + needle.len();
+            while j < bytes.len() && (bytes[j].is_ascii_digit() || bytes[j] == b'.') {
+                j += 1;
+            }
+            if j > i + needle.len() + 4 {
+                if let Ok(id) = std::str::from_utf8(&bytes[start..j]) {
+                    found.insert(id.trim_end_matches('.').to_string());
+                }
+            }
+            i = j;
+        } else {
+            i += 1;
+        }
+    }
+    found.into_iter().collect()
+}
+
+fn sorted_subdirs(dir: &Path) -> Vec<PathBuf> {
+    let mut out: Vec<PathBuf> = fs::read_dir(dir)
+        .ok()
+        .into_iter()
+        .flatten()
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.is_dir())
+        .collect();
+    out.sort();
+    out
+}
+
+fn count_files_with_ext(dir: &Path, ext: &str) -> usize {
+    if !dir.is_dir() {
+        return 0;
+    }
+    let mut count = 0usize;
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(cur) = stack.pop() {
+        if let Ok(entries) = fs::read_dir(cur) {
+            for entry in entries.filter_map(Result::ok) {
+                let p = entry.path();
+                if p.is_dir() {
+                    stack.push(p);
+                } else if p.extension().and_then(|e| e.to_str()) == Some(ext) {
+                    count += 1;
+                }
+            }
+        }
+    }
+    count
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn host_path_guard_rejects_local_prefixes() {
+        assert!(assert_no_host_paths("rsi-lab/docs/vault/00.adoc", "ok").is_ok());
+        assert!(assert_no_host_paths("/home/user/repo", "bad").is_err());
+        assert!(assert_no_host_paths("/nix/store/abc-bin", "bad").is_err());
+        assert!(assert_no_host_paths("/Users/dev/x", "bad").is_err());
+        assert!(assert_no_host_paths("/root/secret", "bad").is_err());
+    }
+
+    #[test]
+    fn arxiv_and_verdict_extraction_works() {
+        let sample = "See arXiv:2611.18856 and arXiv:2611.21885. Verdict: ADVANCE_BLIND_LOCKBOX.";
+        assert_eq!(
+            extract_arxiv_ids(sample),
+            vec!["arXiv:2611.18856", "arXiv:2611.21885"]
+        );
+        let verdicts = extract_verdict_tokens(sample);
+        assert!(verdicts.contains(&"ADVANCE_BLIND_LOCKBOX".to_string()));
+    }
+}

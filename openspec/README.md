@@ -1,14 +1,9 @@
-# Experiment changes
+# Legacy OpenSpec Note (Superseded by `.cairn/`)
 
-New experiments and semantic changes have a proposal, design, tasks and
-observable requirements under `changes/`. Keep implementation, source review
-and executed evidence distinguishable. Mark a task complete only after its
-result is observed.
+`research-lab` has migrated its active specification and change lifecycle from `openspec/` to **Cairn** under [`.cairn/`](../.cairn/).
 
-No OpenSpec change has been added yet. The first planned change will follow
-the [roadmap](../docs/roadmap.md) and the
-[experiment protocol](../docs/experiment-protocol.md) once the lab's purpose
-is written. Unchecked tasks must not describe a harness that does not exist.
+- Active specifications live in [`.cairn/specs/`](../.cairn/specs/).
+- Active hypothesis and engineering change proposals live in [`.cairn/changes/`](../.cairn/changes/).
+- Archived changes live in [`.cairn/archive/`](../.cairn/archive/).
 
-Consumer issues keep their own product scope and acceptance. A lab report is
-evidence for their decisions, not authority to change or certify a product.
+This directory is retained solely as a migration pointer; add all new specs and changes under `.cairn/`.

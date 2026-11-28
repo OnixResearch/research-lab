@@ -1,0 +1,15 @@
+[package]
+name = "research-lab"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+description = "Autonomous Cross-Vault Reconciliation, Contradiction Detection & Hypothesis Discovery Engine via Mneme, Datalog, and Egglog"
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "warn"

@@ -1,0 +1,2360 @@
+{
+  "cairn_spec_id": "vault-reconciler-v1",
+  "datalog": {
+    "active_claims": [
+      {
+        "claim_id": "campaign_beyond-rules-20261122",
+        "evidence_ref": "rsi-lab/docs/vault/00-rsi-lab-overview.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "beyond-rules-20261122",
+        "verdict": "ACTIVE"
+      },
+      {
+        "claim_id": "campaign_continual-multitask-20261125",
+        "evidence_ref": "rsi-lab/docs/vault/00-rsi-lab-overview.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "continual-multitask-20261125",
+        "verdict": "ACTIVE"
+      },
+      {
+        "claim_id": "campaign_epistemic-foraging-20261124",
+        "evidence_ref": "rsi-lab/docs/vault/00-rsi-lab-overview.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "epistemic-foraging-20261124",
+        "verdict": "ACTIVE"
+      },
+      {
+        "claim_id": "campaign_epistemic-v2-sssm-20261125",
+        "evidence_ref": "rsi-lab/docs/vault/00-rsi-lab-overview.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "epistemic-v2-sssm-20261125",
+        "verdict": "ACTIVE"
+      },
+      {
+        "claim_id": "campaign_self-repair-20261125",
+        "evidence_ref": "rsi-lab/docs/vault/00-rsi-lab-overview.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "self-repair-20261125",
+        "verdict": "ACTIVE"
+      },
+      {
+        "claim_id": "claim_00-rsi-lab-overview_blind_lockbox",
+        "evidence_ref": "rsi-lab/docs/vault/00-rsi-lab-overview.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "tts_gen5_blind_lockbox",
+        "verdict": "ADVANCE_BLIND_LOCKBOX"
+      },
+      {
+        "claim_id": "claim_19-wave-t-rwkv7-walls-blind-lockbox_blind_lockbox",
+        "evidence_ref": "rsi-lab/docs/vault/19-wave-t-rwkv7-walls-blind-lockbox.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "rwkv7_walls_blind_lockbox",
+        "verdict": "ADVANCE_BLIND_LOCKBOX"
+      },
+      {
+        "claim_id": "claim_22-wave-w-blind-lockbox-and-inkling2-bringup_blind_lockbox",
+        "evidence_ref": "rsi-lab/docs/vault/22-wave-w-blind-lockbox-and-inkling2-bringup.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "tts_gen5_blind_lockbox",
+        "verdict": "ADVANCE_BLIND_LOCKBOX"
+      },
+      {
+        "claim_id": "datalab_split_audit_non_crypto_blocker",
+        "evidence_ref": "data-lab/.cairn/changes/add-cryptographic-split-rehash-and-wave-km-reaudit/proposal.md",
+        "lab": "data-lab",
+        "polarity": "negative",
+        "topic": "beyond_rules_r1_split_hygiene",
+        "verdict": "OPEN_NO_GO_BLOCKER_NON_CRYPTO_SPLIT_AUDIT"
+      },
+      {
+        "claim_id": "envlab_epistemic-foraging-lockbox-v1-consumption",
+        "evidence_ref": "environment-lab/evidence/epistemic-foraging-lockbox-v1-consumption/aggregate_verdict.json",
+        "lab": "environment-lab",
+        "polarity": "positive",
+        "topic": "epistemic-foraging-lockbox-v1-consumption",
+        "verdict": "SEALED_LOCKBOX_CONSUMED"
+      },
+      {
+        "claim_id": "envlab_epistemic-foraging-lockbox-v2-consumption",
+        "evidence_ref": "environment-lab/evidence/epistemic-foraging-lockbox-v2-consumption/aggregate_verdict.json",
+        "lab": "environment-lab",
+        "polarity": "positive",
+        "topic": "epistemic-foraging-lockbox-v2-consumption",
+        "verdict": "SEALED_LOCKBOX_CONSUMED"
+      },
+      {
+        "claim_id": "envlab_epistemic-foraging-lockbox-v3-consumption",
+        "evidence_ref": "environment-lab/evidence/epistemic-foraging-lockbox-v3-consumption/aggregate_verdict.json",
+        "lab": "environment-lab",
+        "polarity": "positive",
+        "topic": "epistemic-foraging-lockbox-v3-consumption",
+        "verdict": "SEALED_LOCKBOX_CONSUMED"
+      },
+      {
+        "claim_id": "envlab_epistemic-foraging-lockbox-v4-consumption",
+        "evidence_ref": "environment-lab/evidence/epistemic-foraging-lockbox-v4-consumption/aggregate_verdict.json",
+        "lab": "environment-lab",
+        "polarity": "positive",
+        "topic": "epistemic-foraging-lockbox-v4-consumption",
+        "verdict": "SEALED_LOCKBOX_CONSUMED"
+      },
+      {
+        "claim_id": "envlab_epistemic-foraging-v2-lockbox-v4-consumption",
+        "evidence_ref": "environment-lab/evidence/epistemic-foraging-v2-lockbox-v4-consumption/aggregate_verdict.json",
+        "lab": "environment-lab",
+        "polarity": "positive",
+        "topic": "epistemic-foraging-v2-lockbox-v4-consumption",
+        "verdict": "SEALED_LOCKBOX_CONSUMED"
+      },
+      {
+        "claim_id": "envlab_rsi-lockbox-v1-consumption",
+        "evidence_ref": "environment-lab/evidence/rsi-lockbox-v1-consumption/aggregate_verdict.json",
+        "lab": "environment-lab",
+        "polarity": "positive",
+        "topic": "rsi-lockbox-v1-consumption",
+        "verdict": "SEALED_LOCKBOX_CONSUMED"
+      },
+      {
+        "claim_id": "envlab_rsi-lockbox-v2-consumption",
+        "evidence_ref": "environment-lab/evidence/rsi-lockbox-v2-consumption/aggregate_verdict.json",
+        "lab": "environment-lab",
+        "polarity": "positive",
+        "topic": "rsi-lockbox-v2-consumption",
+        "verdict": "SEALED_LOCKBOX_CONSUMED"
+      },
+      {
+        "claim_id": "envlab_rsi-lockbox-v3-consumption",
+        "evidence_ref": "environment-lab/evidence/rsi-lockbox-v3-consumption/aggregate_verdict.json",
+        "lab": "environment-lab",
+        "polarity": "positive",
+        "topic": "rsi-lockbox-v3-consumption",
+        "verdict": "SEALED_LOCKBOX_CONSUMED"
+      },
+      {
+        "claim_id": "envlab_rsi-lockbox-v4-consumption",
+        "evidence_ref": "environment-lab/evidence/rsi-lockbox-v4-consumption/aggregate_verdict.json",
+        "lab": "environment-lab",
+        "polarity": "positive",
+        "topic": "rsi-lockbox-v4-consumption",
+        "verdict": "SEALED_LOCKBOX_CONSUMED"
+      },
+      {
+        "claim_id": "envlab_rsi-lockbox-v5-consumption",
+        "evidence_ref": "environment-lab/evidence/rsi-lockbox-v5-consumption/aggregate_verdict.json",
+        "lab": "environment-lab",
+        "polarity": "positive",
+        "topic": "rsi-lockbox-v5-consumption",
+        "verdict": "SEALED_LOCKBOX_CONSUMED"
+      },
+      {
+        "claim_id": "envlab_rwkv-walls-lockbox-v1-consumption",
+        "evidence_ref": "environment-lab/evidence/rwkv-walls-lockbox-v1-consumption/aggregate_verdict.json",
+        "lab": "environment-lab",
+        "polarity": "positive",
+        "topic": "rwkv-walls-lockbox-v1-consumption",
+        "verdict": "SEALED_LOCKBOX_CONSUMED"
+      },
+      {
+        "claim_id": "envlab_tts-gen5-lockbox-v1-consumption",
+        "evidence_ref": "environment-lab/evidence/tts-gen5-lockbox-v1-consumption/aggregate_verdict.json",
+        "lab": "environment-lab",
+        "polarity": "positive",
+        "topic": "tts-gen5-lockbox-v1-consumption",
+        "verdict": "SEALED_LOCKBOX_CONSUMED"
+      },
+      {
+        "claim_id": "memlab_fast_weight_retraction_collateral",
+        "evidence_ref": "memory-lab/evidence/fast-weight-vs-retractable/manifest.json",
+        "lab": "memory-lab",
+        "polarity": "negative",
+        "topic": "fast_weight_in_place_retraction_safety",
+        "verdict": "IN_PLACE_FAST_WEIGHT_RETRACTION_COLLATERAL_DAMAGE"
+      },
+      {
+        "claim_id": "rsi_beyond_rules_gen2_advance",
+        "evidence_ref": "rsi-lab/docs/vault/01-wave-e-f-g-stacked-pure-binary-rsi.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "beyond_rules_r1_split_hygiene",
+        "verdict": "ADVANCE"
+      },
+      {
+        "claim_id": "rsi_fast_weight_plasticity_gain",
+        "evidence_ref": "rsi-lab/docs/vault/00-rsi-lab-overview.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "fast_weight_in_place_retraction_safety",
+        "verdict": "FAST_WEIGHT_PLASTICITY_OBSERVED"
+      },
+      {
+        "claim_id": "rsi_fast_weight_plasticity_gain",
+        "evidence_ref": "rsi-lab/docs/vault/04-wave-j-continual-multitask-and-plasticity-lessons.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "fast_weight_in_place_retraction_safety",
+        "verdict": "FAST_WEIGHT_PLASTICITY_OBSERVED"
+      },
+      {
+        "claim_id": "rsi_pre_x2_release_readiness_note",
+        "evidence_ref": "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc",
+        "lab": "rsi-lab",
+        "polarity": "negative",
+        "topic": "continual_multitask_r2_release_readiness",
+        "verdict": "PENDING_CLEAN_BUNDLE"
+      },
+      {
+        "claim_id": "rsi_wave_r_growing_bt",
+        "evidence_ref": "rsi-lab/docs/vault/00-rsi-lab-overview.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "growing_behavior_tree_harness",
+        "verdict": "GO_GROWING_BT_ORACLE_GATED"
+      },
+      {
+        "claim_id": "rsi_wave_r_growing_bt",
+        "evidence_ref": "rsi-lab/docs/vault/17-wave-r-growing-behavior-tree-harness.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "growing_behavior_tree_harness",
+        "verdict": "GO_GROWING_BT_ORACLE_GATED"
+      },
+      {
+        "claim_id": "rsi_wave_s_rwkv7_four_walls",
+        "evidence_ref": "rsi-lab/docs/vault/00-rsi-lab-overview.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "rwkv7_all_four_walls",
+        "verdict": "GO_ALL_FOUR_WALLS_VERIFIED_ON_RWKV7"
+      },
+      {
+        "claim_id": "rsi_wave_s_rwkv7_four_walls",
+        "evidence_ref": "rsi-lab/docs/vault/18-wave-s-rwkv7-all-four-walls.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "rwkv7_all_four_walls",
+        "verdict": "GO_ALL_FOUR_WALLS_VERIFIED_ON_RWKV7"
+      },
+      {
+        "claim_id": "rsi_wave_v_tts_gen5",
+        "evidence_ref": "rsi-lab/docs/vault/00-rsi-lab-overview.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "tts_program_synthesis_gen5",
+        "verdict": "GO_GEN5_TTS_PROGRAM_SYNTHESIS_VERIFIED"
+      },
+      {
+        "claim_id": "rsi_wave_v_tts_gen5",
+        "evidence_ref": "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "tts_program_synthesis_gen5",
+        "verdict": "GO_GEN5_TTS_PROGRAM_SYNTHESIS_VERIFIED"
+      },
+      {
+        "claim_id": "rsi_wave_x1_rust_dsl_over_lisp",
+        "evidence_ref": "rsi-lab/docs/vault/00-rsi-lab-overview.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "synthesis_grammar_syntax_prior",
+        "verdict": "RUST_DSL_OUTPERFORMED_LISP"
+      },
+      {
+        "claim_id": "rsi_wave_x1_rust_dsl_over_lisp",
+        "evidence_ref": "rsi-lab/docs/vault/23-wave-x1-lisp-vs-rust-dsl.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "synthesis_grammar_syntax_prior",
+        "verdict": "RUST_DSL_OUTPERFORMED_LISP"
+      },
+      {
+        "claim_id": "rsi_wave_x2_bundle_hygiene_pass",
+        "evidence_ref": "rsi-lab/docs/vault/22-wave-w-blind-lockbox-and-inkling2-bringup.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "continual_multitask_r2_packaging_hygiene",
+        "verdict": "PASS_P1_PACKAGING_HYGIENE_RESOLVED"
+      },
+      {
+        "claim_id": "rsi_wave_x3a_inkling2_bringup",
+        "evidence_ref": "rsi-lab/docs/vault/22-wave-w-blind-lockbox-and-inkling2-bringup.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "inkling2_mini_gb10_parity",
+        "verdict": "GO_INKLING2_MINI_LIVE_GB10_VERIFIED"
+      },
+      {
+        "claim_id": "rsi_wave_x3b_triad_tts_universal",
+        "evidence_ref": "rsi-lab/docs/vault/24-wave-x3b-triad-and-y3-cuda-batch.adoc",
+        "lab": "rsi-lab",
+        "polarity": "positive",
+        "topic": "triad_gen5_tts_universal",
+        "verdict": "GO_TRIAD_INKLING2_RAW_LEAP_AND_GEN5_TTS_UNIVERSAL_100PCT"
+      }
+    ],
+    "contradiction_pairs": [
+      {
+        "claim_a": "rsi_beyond_rules_gen2_advance",
+        "claim_b": "datalab_split_audit_non_crypto_blocker",
+        "topic": "beyond_rules_r1_split_hygiene",
+        "verdict_a": "ADVANCE",
+        "verdict_b": "OPEN_NO_GO_BLOCKER_NON_CRYPTO_SPLIT_AUDIT"
+      },
+      {
+        "claim_a": "rsi_fast_weight_plasticity_gain",
+        "claim_b": "memlab_fast_weight_retraction_collateral",
+        "topic": "fast_weight_in_place_retraction_safety",
+        "verdict_a": "FAST_WEIGHT_PLASTICITY_OBSERVED",
+        "verdict_b": "IN_PLACE_FAST_WEIGHT_RETRACTION_COLLATERAL_DAMAGE"
+      }
+    ],
+    "edb_facts": 259,
+    "failure_bridges": [
+      {
+        "evidence_ref": "org-catalog://OnixResearch/octet",
+        "fail_lab": "data-lab",
+        "fail_mode": "non_cryptographic_manifest_split_audit",
+        "mech_lab": "octet",
+        "mechanism": "octet_evidence_backed_rust_checks"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/valence",
+        "fail_lab": "data-lab",
+        "fail_mode": "non_cryptographic_manifest_split_audit",
+        "mech_lab": "valence",
+        "mechanism": "valence_blake3_evidence_ir"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/aeneas",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "bytecode_self_assign_register_clobber",
+        "mech_lab": "aeneas",
+        "mechanism": "aeneas_rust_formal_verification"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/owi",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "bytecode_self_assign_register_clobber",
+        "mech_lab": "owi",
+        "mechanism": "owi_rust_wasm_symbolic_analysis"
+      },
+      {
+        "evidence_ref": "trace-lab/README.md",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "bytecode_self_assign_register_clobber",
+        "mech_lab": "trace-lab",
+        "mechanism": "trace_lab_dive_tla_checker"
+      },
+      {
+        "evidence_ref": "memory-lab/evidence/neurowl-bfo-abduction-comparison/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "collateral_solo_flips_on_update",
+        "mech_lab": "memory-lab",
+        "mechanism": "bfo_snap_span_non_gating_abduction"
+      },
+      {
+        "evidence_ref": "memory-lab/evidence/bitemporal-valid-time-revision/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "collateral_solo_flips_on_update",
+        "mech_lab": "memory-lab",
+        "mechanism": "bitemporal_valid_time_supersession"
+      },
+      {
+        "evidence_ref": "memory-lab/evidence/fast-weight-vs-retractable/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "collateral_solo_flips_on_update",
+        "mech_lab": "memory-lab",
+        "mechanism": "cls_hybrid_retractable_memory"
+      },
+      {
+        "evidence_ref": "memory-lab/evidence/memt-latent-state-comparison/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "collateral_solo_flips_on_update",
+        "mech_lab": "memory-lab",
+        "mechanism": "snapshot_rollback_lineage_retraction"
+      },
+      {
+        "evidence_ref": "campaign/.cairn/specs/campaign/spec.md",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "dark_room_infinite_foraging_loop",
+        "mech_lab": "campaign",
+        "mechanism": "bounded_frontier_publication_fence"
+      },
+      {
+        "evidence_ref": "memory-lab/evidence/neurowl-bfo-abduction-comparison/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "fast_weight_in_place_retraction_leak",
+        "mech_lab": "memory-lab",
+        "mechanism": "bfo_snap_span_non_gating_abduction"
+      },
+      {
+        "evidence_ref": "memory-lab/evidence/bitemporal-valid-time-revision/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "fast_weight_in_place_retraction_leak",
+        "mech_lab": "memory-lab",
+        "mechanism": "bitemporal_valid_time_supersession"
+      },
+      {
+        "evidence_ref": "memory-lab/evidence/fast-weight-vs-retractable/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "fast_weight_in_place_retraction_leak",
+        "mech_lab": "memory-lab",
+        "mechanism": "cls_hybrid_retractable_memory"
+      },
+      {
+        "evidence_ref": "memory-lab/evidence/memt-latent-state-comparison/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "fast_weight_in_place_retraction_leak",
+        "mech_lab": "memory-lab",
+        "mechanism": "snapshot_rollback_lineage_retraction"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/inets",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "fixed_depth_horizon_collapse",
+        "mech_lab": "inets",
+        "mechanism": "inets_parallel_interaction_nets"
+      },
+      {
+        "evidence_ref": "inference-lab/evidence/batch9/inputs.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "fixed_depth_horizon_collapse",
+        "mech_lab": "inference-lab",
+        "mechanism": "bounded_sparse_quant_sys1_contract"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/ambient",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "linear_rnn_sexpr_paren_depth_collapse",
+        "mech_lab": "ambient",
+        "mechanism": "ambient_content_addressed_effects_ir"
+      },
+      {
+        "evidence_ref": "basalt/README.md",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "linear_rnn_sexpr_paren_depth_collapse",
+        "mech_lab": "basalt",
+        "mechanism": "basalt_ucan_steel_dto_boundary"
+      },
+      {
+        "evidence_ref": "kamacite/README.md",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "linear_rnn_sexpr_paren_depth_collapse",
+        "mech_lab": "kamacite",
+        "mechanism": "kamacite_nickel_rust_steel_interchange"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/fabric-lab",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "multi_spark_latent_state_sync_gap",
+        "mech_lab": "fabric-lab",
+        "mechanism": "fabric_lab_heterogeneous_state_exchange"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/hugginghub",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "multi_spark_latent_state_sync_gap",
+        "mech_lab": "hugginghub",
+        "mechanism": "hugginghub_local_checkpoint_mirror"
+      },
+      {
+        "evidence_ref": "systems-lab/evidence/batch4/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "multi_spark_latent_state_sync_gap",
+        "mech_lab": "systems-lab",
+        "mechanism": "saga_recovery_and_rlm_offloading"
+      },
+      {
+        "evidence_ref": "data-lab/evidence/rsi-split-quarantine-and-target-cohorts/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "naive_sft_plasticity_damage",
+        "mech_lab": "data-lab",
+        "mechanism": "transitive_split_quarantine_audit"
+      },
+      {
+        "evidence_ref": "data-lab/.cairn/changes/add-cryptographic-split-rehash-and-wave-km-reaudit/proposal.md",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "naive_sft_plasticity_damage",
+        "mech_lab": "data-lab",
+        "mechanism": "verified_raw_payload_sha256_split_rehash"
+      },
+      {
+        "evidence_ref": "campaign/.cairn/specs/campaign/spec.md",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "over_thinking_token_budget_truncation",
+        "mech_lab": "campaign",
+        "mechanism": "bounded_frontier_publication_fence"
+      },
+      {
+        "evidence_ref": "memory-lab/evidence/neurowl-bfo-abduction-comparison/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "r2b_in_place_weight_overwrite",
+        "mech_lab": "memory-lab",
+        "mechanism": "bfo_snap_span_non_gating_abduction"
+      },
+      {
+        "evidence_ref": "memory-lab/evidence/bitemporal-valid-time-revision/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "r2b_in_place_weight_overwrite",
+        "mech_lab": "memory-lab",
+        "mechanism": "bitemporal_valid_time_supersession"
+      },
+      {
+        "evidence_ref": "memory-lab/evidence/fast-weight-vs-retractable/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "r2b_in_place_weight_overwrite",
+        "mech_lab": "memory-lab",
+        "mechanism": "cls_hybrid_retractable_memory"
+      },
+      {
+        "evidence_ref": "memory-lab/evidence/memt-latent-state-comparison/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "r2b_in_place_weight_overwrite",
+        "mech_lab": "memory-lab",
+        "mechanism": "snapshot_rollback_lineage_retraction"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/bounded-exec",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "self_modifying_loop_sandbox_boundary",
+        "mech_lab": "bounded-exec",
+        "mechanism": "bounded_exec_capability_sandbox"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/cap-root",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "self_modifying_loop_sandbox_boundary",
+        "mech_lab": "cap-root",
+        "mechanism": "cap_root_capability_attenuation"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/security-lab",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "self_modifying_loop_sandbox_boundary",
+        "mech_lab": "security-lab",
+        "mechanism": "security_lab_adversarial_red_team"
+      },
+      {
+        "evidence_ref": "systems-lab/evidence/batch2/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "self_modifying_loop_sandbox_boundary",
+        "mech_lab": "systems-lab",
+        "mechanism": "protected_eval_isolation_boundary"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/octet",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "stale_bundle_packaging_hygiene",
+        "mech_lab": "octet",
+        "mechanism": "octet_evidence_backed_rust_checks"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/valence",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "stale_bundle_packaging_hygiene",
+        "mech_lab": "valence",
+        "mechanism": "valence_blake3_evidence_ir"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/aeneas",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "unguarded_skill_schema_collision",
+        "mech_lab": "aeneas",
+        "mechanism": "aeneas_rust_formal_verification"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/ambient",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "unguarded_skill_schema_collision",
+        "mech_lab": "ambient",
+        "mechanism": "ambient_content_addressed_effects_ir"
+      },
+      {
+        "evidence_ref": "basalt/README.md",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "unguarded_skill_schema_collision",
+        "mech_lab": "basalt",
+        "mechanism": "basalt_ucan_steel_dto_boundary"
+      },
+      {
+        "evidence_ref": "data-lab/evidence/ontoaxiom-cohort-and-functorial-migration/manifest.json",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "unguarded_skill_schema_collision",
+        "mech_lab": "data-lab",
+        "mechanism": "functorial_schema_migration_cohorts"
+      },
+      {
+        "evidence_ref": "kamacite/README.md",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "unguarded_skill_schema_collision",
+        "mech_lab": "kamacite",
+        "mechanism": "kamacite_nickel_rust_steel_interchange"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/owi",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "unguarded_skill_schema_collision",
+        "mech_lab": "owi",
+        "mechanism": "owi_rust_wasm_symbolic_analysis"
+      },
+      {
+        "evidence_ref": "trace-lab/README.md",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "unguarded_skill_schema_collision",
+        "mech_lab": "trace-lab",
+        "mechanism": "trace_lab_dive_tla_checker"
+      },
+      {
+        "evidence_ref": "org-catalog://OnixResearch/vein",
+        "fail_lab": "rsi-lab",
+        "fail_mode": "unguarded_skill_schema_collision",
+        "mech_lab": "vein",
+        "mechanism": "vein_cross_repo_seam_finder"
+      }
+    ],
+    "idb_facts_derived": 146,
+    "resolved_supersessions": [
+      {
+        "new_claim": "rsi_wave_x2_bundle_hygiene_pass",
+        "new_verdict": "PASS_P1_PACKAGING_HYGIENE_RESOLVED",
+        "old_claim": "rsi_wave_v_bundle_hygiene_hold",
+        "old_verdict": "HOLD_FOR_BUNDLE_HYGIENE_AND_SEALED_RUNTIME_EVAL",
+        "topic": "continual_multitask_r2_packaging_hygiene"
+      }
+    ],
+    "retracted_transitive": [
+      {
+        "entity_id": "campaign_served-parent-20261121",
+        "retraction_root": "campaign_served-parent-20261121"
+      },
+      {
+        "entity_id": "harbor_shape_policy_line",
+        "retraction_root": "harbor_shape_policy_line"
+      },
+      {
+        "entity_id": "legacy_harbor_shape_r13_projection",
+        "retraction_root": "harbor_shape_policy_line"
+      },
+      {
+        "entity_id": "r2b_in_place_overwrite_recipe",
+        "retraction_root": "r2b_in_place_overwrite_recipe"
+      },
+      {
+        "entity_id": "unguarded_schema_reuse_policy",
+        "retraction_root": "unguarded_schema_reuse_policy"
+      },
+      {
+        "entity_id": "unguarded_sexpr_synthesis_on_1p5b_rwkv7",
+        "retraction_root": "unguarded_sexpr_synthesis_on_1p5b_rwkv7"
+      }
+    ],
+    "rule_firings": 26,
+    "stale_beliefs": [
+      {
+        "claim_id": "legacy_harbor_shape_r13_projection",
+        "evidence_ref": "rsi-lab/docs/vault/00-rsi-lab-overview.adoc",
+        "lab": "rsi-lab",
+        "root_cause": "harbor_shape_policy_line",
+        "topic": "harbor_shape_policy_line"
+      },
+      {
+        "claim_id": "legacy_harbor_shape_r13_projection",
+        "evidence_ref": "rsi-lab/docs/vault/01-wave-e-f-g-stacked-pure-binary-rsi.adoc",
+        "lab": "rsi-lab",
+        "root_cause": "harbor_shape_policy_line",
+        "topic": "harbor_shape_policy_line"
+      },
+      {
+        "claim_id": "legacy_harbor_shape_r13_projection",
+        "evidence_ref": "rsi-lab/docs/vault/02-pure-rust-migration-and-cuda-engine.adoc",
+        "lab": "rsi-lab",
+        "root_cause": "harbor_shape_policy_line",
+        "topic": "harbor_shape_policy_line"
+      },
+      {
+        "claim_id": "rsi_pre_x2_release_readiness_note",
+        "evidence_ref": "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc",
+        "lab": "rsi-lab",
+        "root_cause": "rsi_wave_v_bundle_hygiene_hold",
+        "topic": "continual_multitask_r2_release_readiness"
+      }
+    ],
+    "strata_count": 2,
+    "total_facts": 405,
+    "total_iterations": 7
+  },
+  "egglog": {
+    "eclasses": 53,
+    "enodes": 73,
+    "extracted_hybrids": [
+      {
+        "candidate_id": "arch-03-verified-growing-rwkv7-blind",
+        "cost_saving": 123,
+        "eclass_id": 28,
+        "extracted_cost": 55,
+        "extracted_sexpr": "(blind_certified (verified_growing_rwkv7 noble zero_init) falsifier_swarm)",
+        "initial_cost": 178,
+        "initial_sexpr": "(verify (verify (compose (spawn_expert rwkv7 zero_init) (loop_block rwkv7)) (formal_verify noble)) (zero_chk_verify falsifier_swarm))",
+        "label": "Zero-Init Growing RWKV-7 + Noble Formal Verification + Blind Lockbox Falsifier",
+        "supporting_facts": [
+          "cap:formal_verification",
+          "cap:blind_lockbox"
+        ]
+      },
+      {
+        "candidate_id": "arch-04-sandboxed-fused-sssm-bt",
+        "cost_saving": 100,
+        "eclass_id": 32,
+        "extracted_cost": 31,
+        "extracted_sexpr": "(sandboxed_rsi_loop rwkv7 bounded_exec)",
+        "initial_cost": 131,
+        "initial_sexpr": "(guard (compose (loop_block rwkv7) (latent_comm delta_s bt_guard)) (cap_sandbox bounded_exec))",
+        "label": "Capability-Sandboxed Looped RWKV-7 + Latent Delta-S Behavior Tree",
+        "supporting_facts": [
+          "cap:loop_horizon",
+          "cap:capability_sandbox"
+        ]
+      },
+      {
+        "candidate_id": "arch-01-retractable-sssm-bt-fabric",
+        "cost_saving": 91,
+        "eclass_id": 8,
+        "extracted_cost": 35,
+        "extracted_sexpr": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+        "initial_cost": 126,
+        "initial_sexpr": "(compose (guard (latent_comm delta_s bt_guard) (retract_guard mneme_lineage)) (fabric_transfer fabric_delta_s))",
+        "label": "Retractable RWKV-7 SSSM + Behavior-Tree + Fabric-Lab Delta-S Swarm",
+        "supporting_facts": [
+          "cap:retractable_state",
+          "cap:state_exchange"
+        ]
+      },
+      {
+        "candidate_id": "arch-05-formally-verified-rust-dsl-vm",
+        "cost_saving": 58,
+        "eclass_id": 36,
+        "extracted_cost": 52,
+        "extracted_sexpr": "(blind_certified (formally_verified_skill_vm rust_dsl aeneas) falsifier_swarm)",
+        "initial_cost": 110,
+        "initial_sexpr": "(verify (verify (skill_vm rust_dsl) (formal_verify aeneas)) (zero_chk_verify falsifier_swarm))",
+        "label": "Blind-Certified Aeneas-Verified Rust-DSL Skill VM",
+        "supporting_facts": [
+          "cap:formal_verification",
+          "cap:blind_lockbox"
+        ]
+      },
+      {
+        "candidate_id": "arch-08-typed-steel-ucan-bridge",
+        "cost_saving": 55,
+        "eclass_id": 52,
+        "extracted_cost": 75,
+        "extracted_sexpr": "(blind_certified (typed_steel_bridge sexpr kamacite_basalt) falsifier_swarm)",
+        "initial_cost": 130,
+        "initial_sexpr": "(verify (guard (skill_vm sexpr) (interchange_bridge kamacite_basalt)) (zero_chk_verify falsifier_swarm))",
+        "label": "Kamacite + Basalt UCAN-Guarded Steel/S-Expr Skill Interchange",
+        "supporting_facts": [
+          "cap:typed_interchange",
+          "cap:blind_lockbox"
+        ]
+      },
+      {
+        "candidate_id": "arch-07-valence-attested-campaign-frontier",
+        "cost_saving": 52,
+        "eclass_id": 46,
+        "extracted_cost": 49,
+        "extracted_sexpr": "(blind_certified (valence_attested_frontier campaign_core valence) falsifier_swarm)",
+        "initial_cost": 101,
+        "initial_sexpr": "(verify (verify (bounded_frontier campaign_core) (evidence_ir valence)) (zero_chk_verify falsifier_swarm))",
+        "label": "Valence-Attested Campaign Frontier + Blind Falsifier Gate",
+        "supporting_facts": [
+          "cap:evidence_ir",
+          "cap:blind_lockbox"
+        ]
+      },
+      {
+        "candidate_id": "arch-02-quarantined-sleep-skill-loop",
+        "cost_saving": 52,
+        "eclass_id": 17,
+        "extracted_cost": 80,
+        "extracted_sexpr": "(compose (skill_vm rust_dsl) (quarantined_sleep_lora dev_traces data_lab_sha256))",
+        "initial_cost": 132,
+        "initial_sexpr": "(compose (skill_vm rust_dsl) (guard (sleep_consolidate dev_traces lora) (crypto_split_audit data_lab_sha256)))",
+        "label": "Cryptographically Quarantined Skill-VM -> Sleep LoRA Consolidation",
+        "supporting_facts": [
+          "cap:sleep_consolidation",
+          "cap:split_quarantine"
+        ]
+      },
+      {
+        "candidate_id": "arch-06-seam-refactored-rust-dsl-sleep",
+        "cost_saving": 43,
+        "eclass_id": 40,
+        "extracted_cost": 99,
+        "extracted_sexpr": "(compose (sleep_consolidate dev_traces lora) (seam_refactored_skill_vm rust_dsl vein))",
+        "initial_cost": 142,
+        "initial_sexpr": "(compose (compose (skill_vm rust_dsl) (seam_refactor vein)) (sleep_consolidate dev_traces lora))",
+        "label": "Vein Seam-Refactored Rust-DSL Skill Cache + Sleep Consolidation",
+        "supporting_facts": [
+          "cap:structural_refactoring",
+          "cap:sleep_consolidation"
+        ]
+      }
+    ],
+    "iterations": 3,
+    "rules_fired": 12,
+    "saturated_cleanly": true,
+    "unions_performed": 20
+  },
+  "ingestion": {
+    "per_lab_ingested_files": {
+      "basalt": 1,
+      "campaign": 2,
+      "data-lab": 9,
+      "environment-lab": 21,
+      "inference-lab": 11,
+      "kamacite": 1,
+      "memory-lab": 25,
+      "rsi-lab": 25,
+      "systems-lab": 5,
+      "trace-lab": 1
+    },
+    "sibling_evidence": [
+      {
+        "evidence_class": "org_repo_capability_catalog",
+        "kind": "org-capability-catalog",
+        "lab": "aeneas",
+        "rel_path": "org-catalog://OnixResearch/aeneas",
+        "sha256": "94ad41472076bd9e75dc621c068543deec84583ad87e429ccf88aa93b69a89be",
+        "summary": "Rust formal verification bridge for zero-check-point self-verification (catalog pin, unmeasured)"
+      },
+      {
+        "evidence_class": "org_repo_capability_catalog",
+        "kind": "org-capability-catalog",
+        "lab": "ambient",
+        "rel_path": "org-catalog://OnixResearch/ambient",
+        "sha256": "365cc3d83ee3fcc5e0ff429003d36125b4645e1c270211098cdac31757e22293",
+        "summary": "Content-addressed language with algebraic effects for synthesis targets (catalog pin, unmeasured)"
+      },
+      {
+        "evidence_class": "local_repo_inspection",
+        "kind": "readme",
+        "lab": "basalt",
+        "rel_path": "basalt/README.md",
+        "sha256": "09b4b5e4de614be12173abffb0c29c46df62922481f2af94440642bed269158d",
+        "summary": "Basalt enforces UCAN contract boundaries across Nickel policy artifacts and Steel DTO backends. It is a standalone Rust and Nix repository. 1. Author contract p"
+      },
+      {
+        "evidence_class": "org_repo_capability_catalog",
+        "kind": "org-capability-catalog",
+        "lab": "bounded-exec",
+        "rel_path": "org-catalog://OnixResearch/bounded-exec",
+        "sha256": "15b0ae632ec6e5292cf085ec17fa805e10719816b61acd11b894a4cab5a363c6",
+        "summary": "Capability-bounded execution sandbox for self-modifying synthesis loops (catalog pin, unmeasured)"
+      },
+      {
+        "evidence_class": "local_repo_inspection",
+        "kind": "cairn-spec",
+        "lab": "campaign",
+        "rel_path": "campaign/.cairn/specs/campaign/spec.md",
+        "sha256": "f9776f2789c30eb65f05ae59674863833e9cab6c2158e86d0c7a9b0af33fb3d3",
+        "summary": "Bounded adaptive frontier exploration, publication fence & deterministic guidance spec"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "provenance",
+        "lab": "campaign",
+        "rel_path": "campaign/provenance/generated/consumers.json",
+        "sha256": "1b81cf10a83ee4036277aa1868b98deb320ba97e28b957d736091106c185b9a2",
+        "summary": "Campaign conformance consumer pilots and deterministic transcript digests"
+      },
+      {
+        "evidence_class": "org_repo_capability_catalog",
+        "kind": "org-capability-catalog",
+        "lab": "cap-root",
+        "rel_path": "org-catalog://OnixResearch/cap-root",
+        "sha256": "42efdd0924fd206802c40215b8302f8222bf6d38de92d4267892153ccb85a8fa",
+        "summary": "Root capability attenuation boundary for isolated tool execution (catalog pin, unmeasured)"
+      },
+      {
+        "evidence_class": "local_repo_inspection",
+        "kind": "cairn-proposal",
+        "lab": "data-lab",
+        "rel_path": "data-lab/.cairn/changes/add-cryptographic-split-rehash-and-wave-km-reaudit/proposal.md",
+        "sha256": "07d50c621764b19f74d9db6b92c41644edb95ed8bb75bc2decf8f7801aea7ed3",
+        "summary": "data-lab Cairn change `add-cryptographic-split-rehash-and-wave-km-reaudit`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "data-lab",
+        "rel_path": "data-lab/evidence/bootstrap/manifest.json",
+        "sha256": "058f31d9834a1a0f73c2f1caa1fc8a89c53ea6fe89045ebdb6f0c33c81a29869",
+        "summary": "Authored corpus records and labeling-unit budgets; curation, lineage exclusion and coverage only. No learner, training, measured cost, generalization or transfe"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "data-lab",
+        "rel_path": "data-lab/evidence/final-imports-tagging-ssr/manifest.json",
+        "sha256": "f26e890e49045e95150aee5f18eb37457ef4fc3e9f6a5f84ad244fa06e24de83",
+        "summary": "Bounded deterministic contract harnesses for public Jev 720k decision dataset import (#9), default-off Marin Mochi intermediate-checkpoint import (#12), first-p"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "data-lab",
+        "rel_path": "data-lab/evidence/foundational-cohort-cost-equivalence/manifest.json",
+        "sha256": "e050fa16e7fdf4823bf5bdc25b56f33a418235796a843e31f3f25b603d03fc88",
+        "summary": "Bounded RSI experience cohort importer (#1), multi-cohort learner/domain curation comparison (#2), 6-dimension full-funnel experience cost accounting (#3), and "
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "data-lab",
+        "rel_path": "data-lab/evidence/ontoaxiom-cohort-and-functorial-migration/manifest.json",
+        "sha256": "fb5290ccd405987317baf10903b3209282c56e7ef19ea2f034ce98ff993689f9",
+        "summary": "Bounded deterministic default-off OntoAxiom (arXiv:2512.05594) 5-axiom cohort comparison (#16) and Spivak et al. (arXiv:1602.03501) functorial Kan-extension mig"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "data-lab",
+        "rel_path": "data-lab/evidence/research-cohorts-batch2/manifest.json",
+        "sha256": "cbbcd40f39c39957a48f39000ad14f8a0aca0260e5fe16e08d80eefff4b4359f",
+        "summary": "Bounded deterministic contract harnesses for HRIS Auto Ontology comparison (#6), source-grounded repository-history surveys (#7), drifting dataset distillation "
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "data-lab",
+        "rel_path": "data-lab/evidence/retained-replay-under-corrections/manifest.json",
+        "sha256": "ab52b3515fea3eb5557a22a41e9374321374a6f1568c0be44cdf4c31465ee790",
+        "summary": "Bounded comparison of naive-fifo-replay, uncorrected-priority-replay, and retraction-aware-balanced-replay under delayed corrections, transitive retraction line"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "data-lab",
+        "rel_path": "data-lab/evidence/rollout-calibrated-task-chaining/manifest.json",
+        "sha256": "9a1837014bc4f70d33e11749761e7a86188b0ddedfce163cabb43ca804aaaf2d",
+        "summary": "Bounded deterministic default-off contract harness for rollout-calibrated task filtering and mechanical task chaining compared against static task pools under s"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "data-lab",
+        "rel_path": "data-lab/evidence/rsi-split-quarantine-and-target-cohorts/manifest.json",
+        "sha256": "26d0081b2b86bc3d652b49433c96cb58cdbf93f698fed3ba2803d5174286afa3",
+        "summary": "Transitive split quarantine for rsi-lab scenario pool manifests (audit-rsi-splits) and matched-budget oracle_distilled vs outcome_only_binary target cohort comp"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/bootstrap/manifest.json",
+        "sha256": "34cec4d9287110beda7ab5ff528c252abea918f8cb70ae4275e9a9f0a5ba7386",
+        "summary": "suite `bootstrap` (environment-lab.bootstrap-evidence.v1)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/chronological-observation-contracts/manifest.json",
+        "sha256": "db047ed19f2ca6b41f1c7d0c9a756f1b6dc7d14a66759ba628d403349115411c",
+        "summary": "suite `chronological-observation-contracts` (environment-lab.chronological-evidence.v1)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "aggregate_verdict.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/epistemic-foraging-lockbox-v1-consumption/aggregate_verdict.json",
+        "sha256": "956cccaac6443f39f2ca3dcd906bcbc6ef48ca7ac568f74194645e591895ac34",
+        "summary": "lockbox attempt `wave-i-epistemic-foraging-r1-gen1-46c04db5-vs-gen0-2e3ca8ce`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "aggregate_verdict.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/epistemic-foraging-lockbox-v2-consumption/aggregate_verdict.json",
+        "sha256": "6f0f6c695cd352849e55b496bc6f4c62ea506b6706bcb658658bfeaeb3adb31d",
+        "summary": "lockbox attempt `wave-j-continual-r1-unified1-0ac3ab47-vs-child2-5584fa80`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "aggregate_verdict.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/epistemic-foraging-lockbox-v3-consumption/aggregate_verdict.json",
+        "sha256": "0c3e781002d69c29e10d9f000aa2979f1b4ab7a37007f61eed86b2cba02882e0",
+        "summary": "lockbox attempt `self-repair-r1c-ef-lockbox-v3`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "aggregate_verdict.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/epistemic-foraging-lockbox-v4-consumption/aggregate_verdict.json",
+        "sha256": "a28bd8c465b7141a0a8734a06bc82e775678b8ab5eaf0af23a56aff5e43a7117",
+        "summary": "lockbox attempt `continual-multitask-r2-task-b-lockbox-v4`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "aggregate_verdict.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/epistemic-foraging-v2-lockbox-v4-consumption/aggregate_verdict.json",
+        "sha256": "e5e427354535c43c0c22f00a527d7b99c0383fed995e2c61fba854b4e06d6b5f",
+        "summary": "lockbox attempt `continual-multitask-r2-task-c-lockbox-v4`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "qualification.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/epistemic-foraging/qualification.json",
+        "sha256": "33c6ecc4ba289d72b5a03a21c5e923c59a91f367c8940136499979e33980781c",
+        "summary": "environment-lab evidence `epistemic-foraging`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "qualification.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/formal-git-contract/qualification.json",
+        "sha256": "36df91041b76ed46583298d285eb3c5f817aa16166f9698aea0af10d92108227",
+        "summary": "environment-lab evidence `formal-git-contract`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "qualification.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/native-repair-qualification/qualification.json",
+        "sha256": "4b31f8d1315eac633a92f20f2bcb7abbd7d274ddc1a3169c718a3931966db879",
+        "summary": "environment-lab evidence `native-repair-qualification`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "aggregate_verdict.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/rsi-lockbox-v1-consumption/aggregate_verdict.json",
+        "sha256": "cdf841ae45e03e97d2b11a968561105f94897f9d21637b2e6b3c50d0953bb7d4",
+        "summary": "lockbox attempt `wave-f-champion-binary-child-1-0836057f`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "aggregate_verdict.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/rsi-lockbox-v2-consumption/aggregate_verdict.json",
+        "sha256": "dd9ea9ffd83c45056267fd531138a10864098ef5b1acc4049461880e8e304a56",
+        "summary": "lockbox attempt `wave-h-gen2-binary-child-2-5584fa80-vs-binary-child-1-0836057f`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "aggregate_verdict.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/rsi-lockbox-v3-consumption/aggregate_verdict.json",
+        "sha256": "391da7f3d5ede2c2dde274e7f363ea182f4f24e272adb21168b980466faaa5dd",
+        "summary": "lockbox attempt `wave-j-continual-r1-unified1-0ac3ab47-vs-child2-5584fa80`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "aggregate_verdict.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/rsi-lockbox-v4-consumption/aggregate_verdict.json",
+        "sha256": "42e3e50117f1ce81e45128245f653b994759b38f70a081a64e05c304daee96cf",
+        "summary": "lockbox attempt `self-repair-r1c-lockbox-v4`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "aggregate_verdict.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/rsi-lockbox-v5-consumption/aggregate_verdict.json",
+        "sha256": "c545ff118066e05955ed1391bf56efc4e21d8a4ac1bd813d694af39c218c604a",
+        "summary": "lockbox attempt `continual-multitask-r2-task-a-lockbox-v5`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "qualification.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/rsi-protected-evaluator/qualification.json",
+        "sha256": "73fe1a6496c885784b357c6faaabc857db60fdd71a80fec68922ada2f74bcd65",
+        "summary": "environment-lab evidence `rsi-protected-evaluator`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "aggregate_verdict.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/rwkv-walls-lockbox-v1-consumption/aggregate_verdict.json",
+        "sha256": "ec35fd91619170eab87599af75a26e161539a3b19e33ba2d0ce11001b932c229",
+        "summary": "lockbox suite `rwkv-walls-lockbox-v1-consumption` with 7 graded arms"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "qualification.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/swe-serve-cpu-contract/qualification.json",
+        "sha256": "97d13e72418e0c01575dedd8a5c4637b90e0b1c8a177c8813bee01d38ebbfed9",
+        "summary": "environment-lab evidence `swe-serve-cpu-contract`"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "aggregate_verdict.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/tts-gen5-lockbox-v1-consumption/aggregate_verdict.json",
+        "sha256": "10f6f2821a1787acdf12db3f795a0afe2eb1aad2f5dc15cf740f841b6d0ca358",
+        "summary": "lockbox suite `tts-gen5-lockbox-v1-consumption` with 5 graded arms"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/two-consumer-checked-family/manifest.json",
+        "sha256": "acde8a816468842a74bb4aae37a14081777ef7f3353447b852bb96d23db00db4",
+        "summary": "suite `two-consumer-checked-family` (environment-lab.two-consumer-evidence.v1)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "environment-lab",
+        "rel_path": "environment-lab/evidence/web-observation-formats/manifest.json",
+        "sha256": "4f9ccc2c4e949dcf69269dc9edd27a53d0dd31327038aa7790490f8e4ff56a4e",
+        "summary": "suite `web-observation-formats` (environment-lab.web-observation-evidence.v1)"
+      },
+      {
+        "evidence_class": "org_repo_capability_catalog",
+        "kind": "org-capability-catalog",
+        "lab": "fabric-lab",
+        "rel_path": "org-catalog://OnixResearch/fabric-lab",
+        "sha256": "87ed57a73fcade1e022e332c3abf210b7e437ff32f3554cde6a436e172b9cdca",
+        "summary": "Artifact & latent-state (Delta-S) exchange across heterogeneous workers under contention/failure (catalog pin, unmeasured)"
+      },
+      {
+        "evidence_class": "org_repo_capability_catalog",
+        "kind": "org-capability-catalog",
+        "lab": "hugginghub",
+        "rel_path": "org-catalog://OnixResearch/hugginghub",
+        "sha256": "e35c7824cefa094759dd702b6bce2ae1d3eefa8093d6c33920043ad86fe391a3",
+        "summary": "Self-hosted local model/checkpoint mirror across 3-Spark fleet (catalog pin, unmeasured)"
+      },
+      {
+        "evidence_class": "org_repo_capability_catalog",
+        "kind": "org-capability-catalog",
+        "lab": "inets",
+        "rel_path": "org-catalog://OnixResearch/inets",
+        "sha256": "62e8cd59226665c77a32f84f6c9593b3935fd7a0f77e81241a4ea19d55d39857",
+        "summary": "Parallel interaction-net execution target for compositional skill graphs (catalog pin, unmeasured)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "batch-sample",
+        "lab": "inference-lab",
+        "rel_path": "inference-lab/evidence/batch1/issue-01-diffusion/results.json",
+        "sha256": "01e2b9b2968537d65e27630a22d20f0688d03dafad6fdfaaa84013aedaa3273e",
+        "summary": "inference-lab `batch1` (6 issue suites)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "inputs.json",
+        "lab": "inference-lab",
+        "rel_path": "inference-lab/evidence/batch2/inputs.json",
+        "sha256": "a2080a3e62973626c062f8996b8183fff379186312fe07dc53347e73d78d0d11",
+        "summary": "inference-lab.batch2-suite.inputs.v1 (10 suites)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "inputs.json",
+        "lab": "inference-lab",
+        "rel_path": "inference-lab/evidence/batch3/inputs.json",
+        "sha256": "d8fec3545bc3d2f5830ab7f9208b16c01b264971e00cd5271612eeca0c635862",
+        "summary": "inference-lab.batch3-suite.inputs.v1 (10 suites)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "inputs.json",
+        "lab": "inference-lab",
+        "rel_path": "inference-lab/evidence/batch4/inputs.json",
+        "sha256": "ae960931ac5b463a82490d21be0dd8220548bcb28b16933dea5771f4625dc4e0",
+        "summary": "inference-lab.batch4-suite.inputs.v1 (10 suites)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "inputs.json",
+        "lab": "inference-lab",
+        "rel_path": "inference-lab/evidence/batch5/inputs.json",
+        "sha256": "69a625d75c715e2c526c6c7971c6996c25c4e9ed832f9c46b27893bd94f1978c",
+        "summary": "inference-lab.batch5-suite.inputs.v1 (12 suites)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "inputs.json",
+        "lab": "inference-lab",
+        "rel_path": "inference-lab/evidence/batch6/inputs.json",
+        "sha256": "50453023b8e3949c065e59e7faa8885c17e2f3388bc8484dc913173329a762bc",
+        "summary": "inference-lab.batch6-suite.inputs.v1 (11 suites)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "inputs.json",
+        "lab": "inference-lab",
+        "rel_path": "inference-lab/evidence/batch7/inputs.json",
+        "sha256": "0df3b17bfb25dd2ded1a51ac48fbf42e41a5949b15e040569010680807609e2b",
+        "summary": "inference-lab.batch7-suite.inputs.v1 (12 suites)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "inputs.json",
+        "lab": "inference-lab",
+        "rel_path": "inference-lab/evidence/batch8/inputs.json",
+        "sha256": "c022223f8f1cb4440d5f04350bafd32231bdb0320dad79366561929a67233022",
+        "summary": "inference-lab.batch8-suite.inputs.v1 (11 suites)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "inputs.json",
+        "lab": "inference-lab",
+        "rel_path": "inference-lab/evidence/batch9/inputs.json",
+        "sha256": "84a8a605551a66c896cee87ebbb8424ee41df287203072da0a99e8b644fffcaf",
+        "summary": "inference-lab.batch9-suite.inputs.v1 (11 suites)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "inputs.json",
+        "lab": "inference-lab",
+        "rel_path": "inference-lab/evidence/bootstrap/inputs.json",
+        "sha256": "09c8cc0cc0c6dae322ef5a089ff19b29c1141a39c1dc7428482fe52a58a94a5f",
+        "summary": "inference-lab.seed-inputs.v1 (0 suites)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "inputs.json",
+        "lab": "inference-lab",
+        "rel_path": "inference-lab/evidence/issue96/inputs.json",
+        "sha256": "cab2b3529940c1e27a8812e1fc8e1ee07621b5e664aa87a81814a4609406863d",
+        "summary": "inference-lab.activation-injection-controls.inputs.v1 (0 suites)"
+      },
+      {
+        "evidence_class": "local_repo_inspection",
+        "kind": "readme",
+        "lab": "kamacite",
+        "rel_path": "kamacite/README.md",
+        "sha256": "78de35a22d53a75f8f1aeea37ac244b59fe6dd5707e233906467d0e9302febdb",
+        "summary": "Kamacite defines lossless interchange boundaries for Nickel, Rust, and Steel Scheme. The name refers to a nickel and iron alloy. The project uses that name for "
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/action-outcome-verification/manifest.json",
+        "sha256": "7b61c535e57b4451ec097e65454a45a13c68b793b31d981e447de139ee7aefaf",
+        "summary": "deterministic model-free remembered-action vs persistent-world outcome verification controls (issue #6); no live RSI Lab model-agent execution claimed"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/bitemporal-valid-time-revision/manifest.json",
+        "sha256": "153079fb68e8e8c5ffeefc211f53f607338d08b3a81c1e2d81ee16a20c8e8618",
+        "summary": "deterministic model-free bitemporal valid-time and knowledge-revision benchmark and prefix-replay controls (issue #12); no live Mneme, Memory IR, or Graphiti ex"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/bootstrap/manifest.json",
+        "sha256": "39ad813c9cb72d589c0e525371b6d54fa78f10d3d43369b85d96a1eb45536c31",
+        "summary": "synthetic model-free seed; real backend adapters absent"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/cognee-adapter-comparison/manifest.json",
+        "sha256": "bb2faa712f7f05146a20476485aecb4e6a1af1721175105354cf7da682b90b69",
+        "summary": "pinned Cognee (1961133d0c68b450fe8e71941a756371e94f7c04) Postgres (postgres_demo/adapter.py) + pgvector (PGVectorAdapter.py) + local open-weight extraction boun"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/compaction-regimes-comparison/manifest.json",
+        "sha256": "e27e98cee2ae06cb7bf18468f64a84e35707178436d7c4c70ed43d874137c387",
+        "summary": "deterministic model-free single-action vs periodic-threshold and full-history compaction comparison (issue #15); external paper claims not restated as lab resul"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/corpus-only-preparation/manifest.json",
+        "sha256": "a7174ee5d21f8edc522d56218e6073dda7ae516a618aee3a3c505377791202be",
+        "summary": "two-phase corpus-only preparation comparison (#9) covering zero downstream question visibility, SHA-256 frozen study artifacts, preregistered expertise budget g"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/fast-weight-vs-retractable/manifest.json",
+        "sha256": "c3bbc19226d5d76aa96e33e830311f436ad11f22e1cfacd4ea17b63f79234f87",
+        "summary": "Fast-weight Titans/TTT residual sidecar vs Mneme retractable store vs CLS hybrid on Stage 1 plumbing (gate ablation, ||ΔW||_F, post-flush recall, <=1e-12 indepe"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/flag-and-curator-comparison/manifest.json",
+        "sha256": "3588112b6e33b3ef2fedff76be4095a659cb279a59c133758c77e7ffea3f0312",
+        "summary": "deterministic model-free opt-in flag-and-curator vs direct working-writer comparison (issue #18); no LangSmith/Notion/Slack or paid accounts required"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/graphiti-adapter-comparison/manifest.json",
+        "sha256": "698b5cb7bfcd9baec717f18ca07785f95482cae1fe8c3d948da6ce638cbb5c1e",
+        "summary": "pinned Graphiti (869c1b279e01a2767a464581e1cb657ce0e39271) and Relate (9de05355381878cfe01b64802342a64b942baf7b v1.1.1) bounded contract harnesses, unpatched Re"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/label-filtered-ann-comparison/manifest.json",
+        "sha256": "f8dc4b4576b12477b356723461e84b21c486b4c26b500251437a123b99dc33e8",
+        "summary": "feasibility-gated DYLAN label-filtered ANN comparison (#10) with Mneme 512-chunk NO-GO gate, separate synthetic scaling test, f64/f32 precision isolation, churn"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/memento-casebank-comparison/manifest.json",
+        "sha256": "df40d688f7015174198e70e2208751d5e57e2e03a3b2fa000be209f72dd32b65",
+        "summary": "opt-in default-off pinned Memento (42fbbcac63dd58ed6856c0761357345a58e4f032, memory/np_memory.py#L65) non-parametric case-bank bounded contract harness with wit"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/memorilla-adapter-comparison/manifest.json",
+        "sha256": "2d86b43aff852dc44586238a63a9dead4eda987a379f96b38e9ec80d5eedbb2e",
+        "summary": "Memorilla learned-memory-token (snap-stanford/memorilla, memorilla/Memorilla-Qwen3-8B, arXiv:2610.21375) bounded contract harnesses comparing static vs re-encod"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/memt-latent-state-comparison/manifest.json",
+        "sha256": "00c1153add7c8d3f1ae4630103becd231e2e24342636c823060d7dda20921ce6",
+        "summary": "Default-off pure-Rust bounded contract harness comparing pinned MemTensor/MemT-1.0-Pro@046a1626642f804033cd05330dced47955acdf58 FP32 Gated DeltaNet-2 associativ"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/meta-ram-comparison/manifest.json",
+        "sha256": "b8081ed0e6914722b801cd5dd0589388acbd08e23a20229fd676ba4b6826e80a",
+        "summary": "Meta RAM Self-Improving Memory (facebookresearch/RAM proposal, paired with OnixResearch/rsi-lab#104) disjoint split 2x2 factorized attribution separating optimi"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/mneme-memory-ir-comparison/manifest.json",
+        "sha256": "79c033aa5b8068a805a08f30f79c81f78e478975a8db296966d6f20f006ccdd2",
+        "summary": "pinned Mneme (f689b71623809f65f255727e4cf2557fda043a17) and Memory IR (5c1ee96c47aa574a4375af07ce91d59aa7d8b70c) bounded contract harness comparison and Mneme #"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/neurowl-bfo-abduction-comparison/manifest.json",
+        "sha256": "409689381c964f97cb2c982ba3ca9282b4ac643f14f0bb3e5be5f47181d11198",
+        "summary": "Default-off pure-Rust bounded contract harness evaluating NeurOWL-style ontology abduction (arXiv:2607.15776, strictly unverified_non_gating) and BFO SNAP/SPAN "
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/ontology-shacl-validation-comparison/manifest.json",
+        "sha256": "5d3b4c752eb34538d803cf7aee72590fa7934fe3c72032b080f7acf13c06ad6c",
+        "summary": "Default-off pure-Rust bounded contract harness evaluating closed-loop ontology construction + SHACL/OWL validation (arXiv:2604.20795, strictly unverified_non_ga"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/pageindex-tree-navigation-comparison/manifest.json",
+        "sha256": "dad3a227bd1fa63f1cc0ef0c2f08d64defdae617b4529bb77b0d09bdb64a7f86",
+        "summary": "Default-off pure-Rust bounded contract harness comparing pinned PageIndex (VectifyAI/PageIndex, X post 2026-11-21 2124061350079217710, claimed 98.7% FinanceBenc"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/proof-evidence-compaction/manifest.json",
+        "sha256": "49eb7946c35e65ecf17a86b8df0ee444f1e377989bd74a916eeb4c38fa73dac2",
+        "summary": "deterministic Stage-1 proof-evidence compaction comparison (#7) covering dependency-scoped lemma retraction, stale diagnostics, pairwise 512-byte prose merge pr"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/retrieval-reader-separation/manifest.json",
+        "sha256": "107b4609940e09c366df777702be466fc7c62f4c946408bc1aee99cc4cb77d8e",
+        "summary": "deterministic model-free retrieval vs reader/synthesizer separation and oracle-evidence controls (issue #4); no live Mneme or Inference Lab model execution clai"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/rsi-parity-erratum-retraction/manifest.json",
+        "sha256": "8a2926518f2f32c28c40dfe6c6cb6ed2008085a0e4b21d7ce0a42af074a161ce",
+        "summary": "deterministic model-free RSI parity-bug erratum fixture and bounded adapter transcript qualification controls; no live Mneme execution claimed"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/run-binding-and-cost-accounting/manifest.json",
+        "sha256": "a3d0b3ec2b8d33aabd22872e2af8a86fd8bc5b40048b6dd70235428c179c09e5",
+        "summary": "deterministic model-free run-binding SHA-256 verifier, offline metric recomputation, cost accounting, and compatibility gates (issue #5); no live hardware power"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/rwkv-retrievability-decay-comparison/manifest.json",
+        "sha256": "072eaf5fecf8399d1a613fc8682a6d62cff103611ab725cc11df2b1cc8219830",
+        "summary": "Default-off pure-Rust RWKV-style recurrent state retrievability/decay predictor calibrated on a disjoint training split vs deterministic FSRS-style power-law, r"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/semantic-id-retrieval/manifest.json",
+        "sha256": "60e5232f350975795d193050798e89c5d171879e5853535cba0cb6b1673f7ef5",
+        "summary": "Phoenix residual-quantization semantic-ID retrieval comparison (#8, ref xai-org/x-algorithm@30647a85a20cbdd114169beb9973680c4dc4f401) covering collision non-ali"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "memory-lab",
+        "rel_path": "memory-lab/evidence/shelley-auto-compaction-comparison/manifest.json",
+        "sha256": "54ca9455731df353ba8254c7a2facfc5f91df242d3e1148160d7e78357930902",
+        "summary": "Default-off Shelley-style automatic compaction comparison (blog.exe.dev/compaction) vs #15 single-action compaction, periodic threshold compaction, full-history"
+      },
+      {
+        "evidence_class": "org_repo_capability_catalog",
+        "kind": "org-capability-catalog",
+        "lab": "octet",
+        "rel_path": "org-catalog://OnixResearch/octet",
+        "sha256": "30cafd3e632db008e73ec7d348a3a536881fb54eb70b52406528bafbc70d28b2",
+        "summary": "Evidence-backed Rust compliance & contract checks (catalog pin, unmeasured)"
+      },
+      {
+        "evidence_class": "org_repo_capability_catalog",
+        "kind": "org-capability-catalog",
+        "lab": "owi",
+        "rel_path": "org-catalog://OnixResearch/owi",
+        "sha256": "16b35c752bc3741646f2b53ea03eb3fbde398acd6436a837b9bf77fa5ece0cd3",
+        "summary": "Rust/Wasm symbolic analysis for sandboxed skill verification (catalog pin, unmeasured)"
+      },
+      {
+        "evidence_class": "org_repo_capability_catalog",
+        "kind": "org-capability-catalog",
+        "lab": "security-lab",
+        "rel_path": "org-catalog://OnixResearch/security-lab",
+        "sha256": "6ac1d0ef622b30fad11d2afc392144516a588ce114d7e8b064020706a76c7c00",
+        "summary": "Adversarial red-teaming for self-modifying RSI loops (catalog pin, unmeasured)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "systems-lab",
+        "rel_path": "systems-lab/evidence/batch1/manifest.json",
+        "sha256": "4809db4070ab5dab058b543f8a3c5c1d7ba64617476cc3abe703e41ad5e806e6",
+        "summary": "systems-lab `batch1` (15 hashed artifacts)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "systems-lab",
+        "rel_path": "systems-lab/evidence/batch2/manifest.json",
+        "sha256": "9c7916f6ca86ec2edca4a1ded4fc445b5c08f1e4f9ba27e443375ee7d5bfe661",
+        "summary": "systems-lab `batch2` (15 hashed artifacts)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "systems-lab",
+        "rel_path": "systems-lab/evidence/batch3/manifest.json",
+        "sha256": "1dd3aa08b79c9b7034ab57b5ec4a7374d0fb4b90ad5b5cd5ce47dedf42c3f7cc",
+        "summary": "systems-lab `batch3` (15 hashed artifacts)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "systems-lab",
+        "rel_path": "systems-lab/evidence/batch4/manifest.json",
+        "sha256": "2a8a3f5746978f76ad54bb7e7e891552ca34233c40d07e43bd51e9edc333f097",
+        "summary": "systems-lab `batch4` (15 hashed artifacts)"
+      },
+      {
+        "evidence_class": "measured_evidence",
+        "kind": "manifest.json",
+        "lab": "systems-lab",
+        "rel_path": "systems-lab/evidence/bootstrap/manifest.json",
+        "sha256": "e42d8ef20d7d798b291ffe9c2f33347a5788e32113f07a6ee14cad0c3cf4a94f",
+        "summary": "systems-lab `bootstrap` (4 hashed artifacts)"
+      },
+      {
+        "evidence_class": "local_repo_inspection",
+        "kind": "readme",
+        "lab": "trace-lab",
+        "rel_path": "trace-lab/README.md",
+        "sha256": "95ed3e262feb25bb211e7ebf2ec8945be6bd46b3a09c8c2c97fea9fcc1d31384",
+        "summary": "The opt-in live Raft read-window diagnostic maps [Aspen #63](https://github.com/brittonr/aspen/issues/63)'s ordered packed capture into one complete finite TLA+"
+      },
+      {
+        "evidence_class": "org_repo_capability_catalog",
+        "kind": "org-capability-catalog",
+        "lab": "valence",
+        "rel_path": "org-catalog://OnixResearch/valence",
+        "sha256": "81b36be893a08cfc5e6889e163c63874a11bb2d184cc1b354b278e301f1f56b9",
+        "summary": "Evidence IR with stable BLAKE3 identities, linkage validation, and explicit non-claims (catalog pin, unmeasured)"
+      },
+      {
+        "evidence_class": "org_repo_capability_catalog",
+        "kind": "org-capability-catalog",
+        "lab": "vein",
+        "rel_path": "org-catalog://OnixResearch/vein",
+        "sha256": "7fd58eccb53d2334cbdd05694e02bd8aa1ea1761442de2483b748b45aae652e1",
+        "summary": "Cross-repo structural similarity & earned-abstraction seam finder for skill refactoring (catalog pin, unmeasured)"
+      }
+    ],
+    "sibling_evidence_count": 88,
+    "vault_notes": [
+      {
+        "byte_len": 33637,
+        "papers": [
+          "arXiv:2610.36848",
+          "arXiv:2611.18856",
+          "arXiv:2611.21486"
+        ],
+        "rel_path": "rsi-lab/docs/vault/00-rsi-lab-overview.adoc",
+        "sha256": "5ecaf3fb3fe0e2231f55208528f1efe798a66eddd9352e3ce9c340bc7ddbf0f0",
+        "title": "OnixResearch RSI Lab — Verified Findings & Methodology Overview",
+        "verdicts": [
+          "ADVANCE",
+          "ADVANCE_BLIND_LOCKBOX",
+          "CLOSED",
+          "GO_ALL_FOUR_WALLS_VERIFIED",
+          "GO_ALL_FOUR_WALLS_VERIFIED_ON_RWKV7",
+          "GO_GEN4_OPEN_ENDED_SKILL_INDUCTION_VERIFIED",
+          "GO_GEN5_TTS_PROGRAM_SYNTHESIS_VERIFIED",
+          "GO_GROWING_BT_ORACLE_GATED",
+          "HOLD_FOR_BUNDLE_HYGIENE_AND_SEALED_RUNTIME_EVAL",
+          "RUST_DSL_OUTPERFORMED_LISP",
+          "STOP"
+        ]
+      },
+      {
+        "byte_len": 5537,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/01-wave-e-f-g-stacked-pure-binary-rsi.adoc",
+        "sha256": "9981d0aefd35c32257ba4cb3b94e6d0b6b38b037910581008de6cea8405b62be",
+        "title": "Waves E, F, G, H: Stacked Two-Generation Pure-Binary RSI (`beyond-rules-20261122`)",
+        "verdicts": [
+          "ADVANCE",
+          "CLOSED",
+          "STOP"
+        ]
+      },
+      {
+        "byte_len": 4706,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/02-pure-rust-migration-and-cuda-engine.adoc",
+        "sha256": "5eb8e872216ff8b2d9c4ec1497175c8c349ef1a1de91771da70528b5ab90949d",
+        "title": "Pure-Rust `rsi-lab` Migration & Native CUDA Engine (`ddb6c1d3`, `f707f124`)",
+        "verdicts": [
+          "CLOSED",
+          "STOP"
+        ]
+      },
+      {
+        "byte_len": 4987,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/03-wave-i-cross-task-epistemic-foraging.adoc",
+        "sha256": "b43c8d9a115c7d1182daa208cd7050a61bb6e520c34379543777c839fc17f62b",
+        "title": "Wave I: Cross-Task Pure-Rust GPU RSI on Epistemic Foraging + `mneme` (`epistemic-foraging-20261124`)",
+        "verdicts": []
+      },
+      {
+        "byte_len": 6159,
+        "papers": [
+          "arXiv:2510.24797"
+        ],
+        "rel_path": "rsi-lab/docs/vault/04-wave-j-continual-multitask-and-plasticity-lessons.adoc",
+        "sha256": "d87fcc5d0f4fcc68c18fd2f7b09c9822015d188f8136fca883f2aea454e3336a",
+        "title": "Wave J & Cross-Lab Findings: Continual Multi-Task Stacking (`binary_unified_1`) & Fast-Weight Plasticity Limits",
+        "verdicts": []
+      },
+      {
+        "byte_len": 4143,
+        "papers": [
+          "arXiv:2605.15156",
+          "arXiv:2610.36848",
+          "arXiv:2611.05306",
+          "arXiv:2611.08977",
+          "arXiv:2611.18856",
+          "arXiv:2611.21486",
+          "arXiv:2611.21885"
+        ],
+        "rel_path": "rsi-lab/docs/vault/05-cross-vault-research-links.adoc",
+        "sha256": "9a47f0704332cfcf4e04a81e5bf95064d1a1d6ff09ff04c6f801e958047b50ff",
+        "title": "Cross-Vault Research Links (`x-bookmarks-mneme` <-> `rsi-lab-mneme`) & Next Experiments",
+        "verdicts": []
+      },
+      {
+        "byte_len": 11281,
+        "papers": [
+          "arXiv:2611.18856",
+          "arXiv:2611.21885"
+        ],
+        "rel_path": "rsi-lab/docs/vault/06-wave-k-self-repair-and-sim.adoc",
+        "sha256": "9fd0809dc1aee4b701fd364a25e3684c337bcfbee94a825d65001378720f0b00",
+        "title": "Wave K: Gradient-Free, LLM-Free Pure-Binary Damaged-Copy Self-Repair & Mneme SIM (`self-repair-20261125`)",
+        "verdicts": [
+          "ADVANCE"
+        ]
+      },
+      {
+        "byte_len": 13060,
+        "papers": [
+          "arXiv:2611.05306",
+          "arXiv:2611.08977",
+          "arXiv:2611.18856",
+          "arXiv:2611.21486"
+        ],
+        "rel_path": "rsi-lab/docs/vault/07-wave-l-epistemic-v2-sssm-length-gen.adoc",
+        "sha256": "982c1c1c5c001f992a7ea0394a998711ee0b81d33361901dccbf8cb4759e48dc",
+        "title": "Wave L: Noisy Long-Horizon `epistemic-foraging-v2`, Live `mneme` SQLite SSSM, `EscalateSlowModel`, & `3×` Length Generalization (`epistemic-v2-sssm-20261125`)",
+        "verdicts": [
+          "ADVANCE"
+        ]
+      },
+      {
+        "byte_len": 14548,
+        "papers": [
+          "arXiv:2611.21486"
+        ],
+        "rel_path": "rsi-lab/docs/vault/08-wave-l2-horizon-invariant-escalation-and-del.adoc",
+        "sha256": "e740b36e5a0c51fbe87a09f32f0744d1587c9b775f679b837f3e95ac7756d27d",
+        "title": "Wave L-r2: Horizon-Invariant Escalation Gating (`54/96`, `p = 2.55e-9`) & Differentiable Exact Learning (`arXiv:2611.21486`, `#175`)",
+        "verdicts": [
+          "ADVANCE"
+        ]
+      },
+      {
+        "byte_len": 15762,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/09-weight-surgery-sft-delta-subtraction.adoc",
+        "sha256": "36121111843fee5671a7c964f89fd6cb36e70bf9f0a37b82fde8be1c43a967a2",
+        "title": "Weight Surgery (`OnixResearch/rsi-lab#170`): Subtracting a Harmful SFT Delta from Post-RL `ResidualHead` Checkpoints (`default-off`)",
+        "verdicts": []
+      },
+      {
+        "byte_len": 13736,
+        "papers": [
+          "arXiv:2610.36848"
+        ],
+        "rel_path": "rsi-lab/docs/vault/10-wave-m-swarm-cuda-optimization-and-eat.adoc",
+        "sha256": "f5130cc4f57e807394b0994ad4b04d503cc56940b2d7f505301cc13cd4d10f5a",
+        "title": "Wave M (`OnixResearch/rsi-lab#164`): Pure-CUDA `swarm-cuda` GB10 Optimization & EAT Supervisor-Restructuring Benchmark (`default-off`)",
+        "verdicts": []
+      },
+      {
+        "byte_len": 11382,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/11-wave-l3-post-exhaustion-escalation-calibration.adoc",
+        "sha256": "355b240b3d91cdbcc51e76c62622d697371615d67acb1221fd6106c7d7c8cfc7",
+        "title": "Wave L-r3: Zero-Violation `3×` Long-Horizon `ADVANCE` (`73/96`, `p = 7.10e-14`) via Post-Exhaustion Upper-Margin Calibration",
+        "verdicts": [
+          "ADVANCE"
+        ]
+      },
+      {
+        "byte_len": 9337,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/12-wave-n-three-task-continual-unified-stacking.adoc",
+        "sha256": "0f9a520fc22ed33447d35f3bc563e44ad7e04ca1ce2f30a84cd62b162af62ccc",
+        "title": "Wave N: Three-Task Continual Unified Stacking (`binary_unified_2`, Zero Task-ID Routing, Zero Forgetting Across Three Blind Lockboxes)",
+        "verdicts": [
+          "ADVANCE"
+        ]
+      },
+      {
+        "byte_len": 9707,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/13-wave-o-looped-weight-programs-length-gen.adoc",
+        "sha256": "5d3a4c0524fbe1feca08a34e1be6d1c39a265accf00a178fbd663051185fcc9e",
+        "title": "Wave O: Looped Single-Block Weight Programs vs. Gradient-Trained & Fixed-Depth Controls (`OnixResearch/rsi-lab#179`)",
+        "verdicts": []
+      },
+      {
+        "byte_len": 8681,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/14-wave-p-trace-to-cpu-skill-cache.adoc",
+        "sha256": "7197eb6f6b9a3c3c6e1fac9d42c6fee2f7c6f278b010c0fd50472c2c81ba95c8",
+        "title": "Wave P (Wall 2): Reasoning-Trace-to-CPU-Bytecode Skill Cache with Live Qwen3-8B Fallback (`OnixResearch/rsi-lab#169`)",
+        "verdicts": []
+      },
+      {
+        "byte_len": 4314,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/15-session-handoff-2026-11-27.adoc",
+        "sha256": "1b5abae19acf061a8d64c97efcf73f0c9edc55852c6a86bdb87e29c386f072b2",
+        "title": "Session Handoff — 2026-11-27 (Waves E–P Complete, Ready for Walls 3 & 4)",
+        "verdicts": [
+          "ADVANCE"
+        ]
+      },
+      {
+        "byte_len": 8422,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/16-wave-q-autonomous-oracle-gated-rsi-loop.adoc",
+        "sha256": "3ffc8c248377e8669f3e65bcd6dd551ba68441df85e760329518c02db70c2a07",
+        "title": "Wave Q (Walls 3 & 4): Autonomous Oracle-Gated Multi-Generation RSI Loop Uniting Looped Weight Blocks, Compiled CPU Skills, and Live Mneme Negative-Result Memory",
+        "verdicts": [
+          "GO_ALL_FOUR_WALLS_VERIFIED"
+        ]
+      },
+      {
+        "byte_len": 6352,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/17-wave-r-growing-behavior-tree-harness.adoc",
+        "sha256": "adf3ef35fc1ce18889db89581b396629674d39bb07084645b912017827e484b3",
+        "title": "Wave R (`OnixResearch/rsi-lab#174`): Growing Behavior-Tree Harness vs. Flat-Loop, Fixed-Tree, and Ungated-Growth Controls",
+        "verdicts": [
+          "GO_GROWING_BT_ORACLE_GATED"
+        ]
+      },
+      {
+        "byte_len": 5242,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/18-wave-s-rwkv7-all-four-walls.adoc",
+        "sha256": "03654e272fabb2e91cc9e1990644296b64609dc9583618d253b31ac3f8bf5790",
+        "title": "Wave S: All Four RSI Walls Natively on `RWKV-7` (`O(R·T)` Looped Delta-Rule Block & Live 24-Layer `RWKV7-G1j-1.5B` vs. `Qwen3-8B`)",
+        "verdicts": [
+          "GO_ALL_FOUR_WALLS_VERIFIED",
+          "GO_ALL_FOUR_WALLS_VERIFIED_ON_RWKV7"
+        ]
+      },
+      {
+        "byte_len": 5455,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/19-wave-t-rwkv7-walls-blind-lockbox.adoc",
+        "sha256": "42d12b1226494504e9f7ce9dcbdcb2ec3813fe51c977e3959ffd09bf930570a7",
+        "title": "Wave T: Blind Single-Use External `environment-lab` Lockbox Verification (`envlab-rwkv-walls-lockbox-v1`) for `RWKV-7` Walls 1–4 + Growing Behavior Tree",
+        "verdicts": [
+          "ADVANCE",
+          "ADVANCE_BLIND_LOCKBOX"
+        ]
+      },
+      {
+        "byte_len": 8304,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/20-wave-u-open-ended-skill-induction.adoc",
+        "sha256": "e371c4d174e72ad759613824bb9ff2312cd3c406b86f0c656b3d7ac92ae7b1bb",
+        "title": "Wave U: Default-Off Open-Ended Pure-Rust Bytecode Skill Induction (`Gen-3 -> Gen-4`) & Fast `RWKV7-G1j-1.5B` -> Slow `Qwen3-8B` Tiered Escalation",
+        "verdicts": [
+          "ADVANCE",
+          "GO_GEN4_OPEN_ENDED_SKILL_INDUCTION_VERIFIED"
+        ]
+      },
+      {
+        "byte_len": 11383,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/21-wave-v-test-time-program-synthesis-and-sealed-audit.adoc",
+        "sha256": "78e54e6cca43d678fb8ad99788c331e95d2497fbcf9821ea3ebc82b4f6d48be7",
+        "title": "Wave V: Test-Time Sandboxed Program Synthesis (`Gen-4 -> Gen-5`) on Live `RWKV7-G1j-1.5B` & Second-Surface Sealed-Runtime Audit (`f5d0ef27` vs. `5c2461cf`)",
+        "verdicts": [
+          "ADVANCE",
+          "GO_GEN5_TTS_PROGRAM_SYNTHESIS_VERIFIED",
+          "HOLD_FOR_BUNDLE_HYGIENE_AND_SEALED_RUNTIME_EVAL"
+        ]
+      },
+      {
+        "byte_len": 8537,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/22-wave-w-blind-lockbox-and-inkling2-bringup.adoc",
+        "sha256": "3c9f73bc3115327e945a30a462ccd8d8a84a5e819782056a680ee1e49b6b0b6a",
+        "title": "Wave W & Waves X2/X3-a: Blind External Lockbox `ADVANCE_BLIND_LOCKBOX` (`59/64`, Loop+Stateful `Gen-5` TTS), Clean 8-File `f5d0ef27` Bundle & Live `Inkling-2-Mini` on `NVIDIA GB10`",
+        "verdicts": [
+          "ADVANCE",
+          "ADVANCE_BLIND_LOCKBOX",
+          "GO_INKLING2_MINI_LIVE_GB10_VERIFIED",
+          "PASS_P1_PACKAGING_HYGIENE_RESOLVED"
+        ]
+      },
+      {
+        "byte_len": 5901,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/23-wave-x1-lisp-vs-rust-dsl.adoc",
+        "sha256": "76337c6d0ba2210643335e2d22de091ec952a3bee5e203fe59a257a181b6fee1",
+        "title": "Wave X1: S-Expression Lisp (Scheme/`Steel`-Subset) vs. Imperative Rust-DSL on Live `RWKV7-G1j-1.5B` (`36/36` vs. `0/36`, `p = 2.91e-11`)",
+        "verdicts": [
+          "ADVANCE",
+          "RUST_DSL_OUTPERFORMED_LISP"
+        ]
+      },
+      {
+        "byte_len": 6606,
+        "papers": [],
+        "rel_path": "rsi-lab/docs/vault/24-wave-x3b-triad-and-y3-cuda-batch.adoc",
+        "sha256": "cd58ead325841aca5855292db2163cc4ef01292bfafcf280fb24824ea6da924d",
+        "title": "Waves X3-b & Y3: 3-Architecture Triad (`RWKV-7` vs. `Qwen3-8B` vs. `Inkling-2-Mini`) & `11.2×–18.1×` Batched CUDA / KV-Cache Engine on `NVIDIA GB10`",
+        "verdicts": [
+          "ADVANCE",
+          "GO_TRIAD_INKLING2_RAW_LEAP_AND_GEN5_TTS_UNIVERSAL_100PCT"
+        ]
+      }
+    ],
+    "vault_notes_count": 25
+  },
+  "mneme_workspace": {
+    "blob_count": null,
+    "manifest_digest": "559884616258cc84aebf2a4dd4ae1a3592bb06a85d98619718f881df21b0c89e",
+    "mode": "precaptured_mneme_snapshot",
+    "record_count": 50,
+    "revision": "ed110f43fa9869bfa0878edb57eeabf4",
+    "sequence": 45,
+    "working_doc_count": 0
+  },
+  "protocol": {
+    "default_off": true,
+    "forbid_unsafe_code": true,
+    "host_local_paths_forbidden": true,
+    "non_claim": "Cross-lab hypotheses and org_repo_capability_catalog bridges are discovery inputs for named consumers, not executed experiments or adoption authority.",
+    "read_only_sibling_inputs": true,
+    "zero_external_crates": true
+  },
+  "ranked_hypotheses": [
+    {
+      "capability_tag": "retractable_state",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "memory-lab/evidence/neurowl-bfo-abduction-comparison/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "collateral_solo_flips_on_update",
+      "hypothesis_id": "hyp-retractable_state-348573d8",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "memory-lab",
+      "mechanism": "bfo_snap_span_non_gating_abduction",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "retractable_state",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "memory-lab/evidence/bitemporal-valid-time-revision/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "collateral_solo_flips_on_update",
+      "hypothesis_id": "hyp-retractable_state-b76dcc2b",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "memory-lab",
+      "mechanism": "bitemporal_valid_time_supersession",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "retractable_state",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "memory-lab/evidence/fast-weight-vs-retractable/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "collateral_solo_flips_on_update",
+      "hypothesis_id": "hyp-retractable_state-6b4297e2",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "memory-lab",
+      "mechanism": "cls_hybrid_retractable_memory",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "retractable_state",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "memory-lab/evidence/memt-latent-state-comparison/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "collateral_solo_flips_on_update",
+      "hypothesis_id": "hyp-retractable_state-c83f16ad",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "memory-lab",
+      "mechanism": "snapshot_rollback_lineage_retraction",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "retractable_state",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "memory-lab/evidence/neurowl-bfo-abduction-comparison/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "fast_weight_in_place_retraction_leak",
+      "hypothesis_id": "hyp-retractable_state-5e5ce090",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "memory-lab",
+      "mechanism": "bfo_snap_span_non_gating_abduction",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "retractable_state",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "memory-lab/evidence/bitemporal-valid-time-revision/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "fast_weight_in_place_retraction_leak",
+      "hypothesis_id": "hyp-retractable_state-04bff572",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "memory-lab",
+      "mechanism": "bitemporal_valid_time_supersession",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "retractable_state",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "memory-lab/evidence/fast-weight-vs-retractable/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "fast_weight_in_place_retraction_leak",
+      "hypothesis_id": "hyp-retractable_state-3982eec1",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "memory-lab",
+      "mechanism": "cls_hybrid_retractable_memory",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "retractable_state",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "memory-lab/evidence/memt-latent-state-comparison/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "fast_weight_in_place_retraction_leak",
+      "hypothesis_id": "hyp-retractable_state-ba6924ab",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "memory-lab",
+      "mechanism": "snapshot_rollback_lineage_retraction",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "loop_horizon",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "inference-lab/evidence/batch9/inputs.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "fixed_depth_horizon_collapse",
+      "hypothesis_id": "hyp-loop_horizon-987bef97",
+      "linked_egraph_arch": "(sandboxed_rsi_loop rwkv7 bounded_exec)",
+      "mech_lab": "inference-lab",
+      "mechanism": "bounded_sparse_quant_sys1_contract",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "state_exchange",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "systems-lab/evidence/batch4/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "multi_spark_latent_state_sync_gap",
+      "hypothesis_id": "hyp-state_exchange-30f23d76",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "systems-lab",
+      "mechanism": "saga_recovery_and_rlm_offloading",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "retractable_state",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "memory-lab/evidence/neurowl-bfo-abduction-comparison/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "r2b_in_place_weight_overwrite",
+      "hypothesis_id": "hyp-retractable_state-13c0304e",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "memory-lab",
+      "mechanism": "bfo_snap_span_non_gating_abduction",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "retractable_state",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "memory-lab/evidence/bitemporal-valid-time-revision/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "r2b_in_place_weight_overwrite",
+      "hypothesis_id": "hyp-retractable_state-9e8d0e02",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "memory-lab",
+      "mechanism": "bitemporal_valid_time_supersession",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "retractable_state",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "memory-lab/evidence/fast-weight-vs-retractable/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "r2b_in_place_weight_overwrite",
+      "hypothesis_id": "hyp-retractable_state-28a90920",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "memory-lab",
+      "mechanism": "cls_hybrid_retractable_memory",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "retractable_state",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "memory-lab/evidence/memt-latent-state-comparison/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "r2b_in_place_weight_overwrite",
+      "hypothesis_id": "hyp-retractable_state-bb599241",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "memory-lab",
+      "mechanism": "snapshot_rollback_lineage_retraction",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "capability_sandbox",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "systems-lab/evidence/batch2/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "self_modifying_loop_sandbox_boundary",
+      "hypothesis_id": "hyp-capability_sandbox-c5cef9e1",
+      "linked_egraph_arch": "(sandboxed_rsi_loop rwkv7 bounded_exec)",
+      "mech_lab": "systems-lab",
+      "mechanism": "protected_eval_isolation_boundary",
+      "priority_score": 160
+    },
+    {
+      "capability_tag": "split_quarantine",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "data-lab/evidence/rsi-split-quarantine-and-target-cohorts/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "naive_sft_plasticity_damage",
+      "hypothesis_id": "hyp-split_quarantine-b9e3ddb8",
+      "linked_egraph_arch": "(compose (skill_vm rust_dsl) (quarantined_sleep_lora dev_traces data_lab_sha256))",
+      "mech_lab": "data-lab",
+      "mechanism": "transitive_split_quarantine_audit",
+      "priority_score": 152
+    },
+    {
+      "capability_tag": "structural_refactoring",
+      "evidence_class": "measured_evidence",
+      "evidence_ref": "data-lab/evidence/ontoaxiom-cohort-and-functorial-migration/manifest.json",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "unguarded_skill_schema_collision",
+      "hypothesis_id": "hyp-structural_refactoring-38d65a64",
+      "linked_egraph_arch": "(compose (sleep_consolidate dev_traces lora) (seam_refactored_skill_vm rust_dsl vein))",
+      "mech_lab": "data-lab",
+      "mechanism": "functorial_schema_migration_cohorts",
+      "priority_score": 143
+    },
+    {
+      "capability_tag": "formal_verification",
+      "evidence_class": "local_repo_inspection",
+      "evidence_ref": "trace-lab/README.md",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "bytecode_self_assign_register_clobber",
+      "hypothesis_id": "hyp-formal_verification-e9000740",
+      "linked_egraph_arch": "(blind_certified (verified_growing_rwkv7 noble zero_init) falsifier_swarm)",
+      "mech_lab": "trace-lab",
+      "mechanism": "trace_lab_dive_tla_checker",
+      "priority_score": 130
+    },
+    {
+      "capability_tag": "formal_verification",
+      "evidence_class": "local_repo_inspection",
+      "evidence_ref": "trace-lab/README.md",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "unguarded_skill_schema_collision",
+      "hypothesis_id": "hyp-formal_verification-c0886ed9",
+      "linked_egraph_arch": "(blind_certified (verified_growing_rwkv7 noble zero_init) falsifier_swarm)",
+      "mech_lab": "trace-lab",
+      "mechanism": "trace_lab_dive_tla_checker",
+      "priority_score": 130
+    },
+    {
+      "capability_tag": "typed_interchange",
+      "evidence_class": "local_repo_inspection",
+      "evidence_ref": "basalt/README.md",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "linear_rnn_sexpr_paren_depth_collapse",
+      "hypothesis_id": "hyp-typed_interchange-3b7a7cc4",
+      "linked_egraph_arch": "(blind_certified (typed_steel_bridge sexpr kamacite_basalt) falsifier_swarm)",
+      "mech_lab": "basalt",
+      "mechanism": "basalt_ucan_steel_dto_boundary",
+      "priority_score": 125
+    },
+    {
+      "capability_tag": "typed_interchange",
+      "evidence_class": "local_repo_inspection",
+      "evidence_ref": "kamacite/README.md",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "linear_rnn_sexpr_paren_depth_collapse",
+      "hypothesis_id": "hyp-typed_interchange-bc4d93b7",
+      "linked_egraph_arch": "(blind_certified (typed_steel_bridge sexpr kamacite_basalt) falsifier_swarm)",
+      "mech_lab": "kamacite",
+      "mechanism": "kamacite_nickel_rust_steel_interchange",
+      "priority_score": 125
+    },
+    {
+      "capability_tag": "typed_interchange",
+      "evidence_class": "local_repo_inspection",
+      "evidence_ref": "basalt/README.md",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "unguarded_skill_schema_collision",
+      "hypothesis_id": "hyp-typed_interchange-fe9c066a",
+      "linked_egraph_arch": "(blind_certified (typed_steel_bridge sexpr kamacite_basalt) falsifier_swarm)",
+      "mech_lab": "basalt",
+      "mechanism": "basalt_ucan_steel_dto_boundary",
+      "priority_score": 125
+    },
+    {
+      "capability_tag": "typed_interchange",
+      "evidence_class": "local_repo_inspection",
+      "evidence_ref": "kamacite/README.md",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "unguarded_skill_schema_collision",
+      "hypothesis_id": "hyp-typed_interchange-db876db4",
+      "linked_egraph_arch": "(blind_certified (typed_steel_bridge sexpr kamacite_basalt) falsifier_swarm)",
+      "mech_lab": "kamacite",
+      "mechanism": "kamacite_nickel_rust_steel_interchange",
+      "priority_score": 125
+    },
+    {
+      "capability_tag": "split_quarantine",
+      "evidence_class": "local_repo_inspection",
+      "evidence_ref": "data-lab/.cairn/changes/add-cryptographic-split-rehash-and-wave-km-reaudit/proposal.md",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "naive_sft_plasticity_damage",
+      "hypothesis_id": "hyp-split_quarantine-43845b61",
+      "linked_egraph_arch": "(compose (skill_vm rust_dsl) (quarantined_sleep_lora dev_traces data_lab_sha256))",
+      "mech_lab": "data-lab",
+      "mechanism": "verified_raw_payload_sha256_split_rehash",
+      "priority_score": 122
+    },
+    {
+      "capability_tag": "formal_verification",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/aeneas",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "bytecode_self_assign_register_clobber",
+      "hypothesis_id": "hyp-formal_verification-b8505291",
+      "linked_egraph_arch": "(blind_certified (verified_growing_rwkv7 noble zero_init) falsifier_swarm)",
+      "mech_lab": "aeneas",
+      "mechanism": "aeneas_rust_formal_verification",
+      "priority_score": 110
+    },
+    {
+      "capability_tag": "formal_verification",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/owi",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "bytecode_self_assign_register_clobber",
+      "hypothesis_id": "hyp-formal_verification-aa7e1110",
+      "linked_egraph_arch": "(blind_certified (verified_growing_rwkv7 noble zero_init) falsifier_swarm)",
+      "mech_lab": "owi",
+      "mechanism": "owi_rust_wasm_symbolic_analysis",
+      "priority_score": 110
+    },
+    {
+      "capability_tag": "loop_horizon",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/inets",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "fixed_depth_horizon_collapse",
+      "hypothesis_id": "hyp-loop_horizon-5eab7194",
+      "linked_egraph_arch": "(sandboxed_rsi_loop rwkv7 bounded_exec)",
+      "mech_lab": "inets",
+      "mechanism": "inets_parallel_interaction_nets",
+      "priority_score": 110
+    },
+    {
+      "capability_tag": "state_exchange",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/fabric-lab",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "multi_spark_latent_state_sync_gap",
+      "hypothesis_id": "hyp-state_exchange-5defb967",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "fabric-lab",
+      "mechanism": "fabric_lab_heterogeneous_state_exchange",
+      "priority_score": 110
+    },
+    {
+      "capability_tag": "state_exchange",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/hugginghub",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "multi_spark_latent_state_sync_gap",
+      "hypothesis_id": "hyp-state_exchange-b75c36e3",
+      "linked_egraph_arch": "(fabric_retractable_swarm delta_s fabric_delta_s)",
+      "mech_lab": "hugginghub",
+      "mechanism": "hugginghub_local_checkpoint_mirror",
+      "priority_score": 110
+    },
+    {
+      "capability_tag": "capability_sandbox",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/bounded-exec",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "self_modifying_loop_sandbox_boundary",
+      "hypothesis_id": "hyp-capability_sandbox-e34f9a55",
+      "linked_egraph_arch": "(sandboxed_rsi_loop rwkv7 bounded_exec)",
+      "mech_lab": "bounded-exec",
+      "mechanism": "bounded_exec_capability_sandbox",
+      "priority_score": 110
+    },
+    {
+      "capability_tag": "capability_sandbox",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/cap-root",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "self_modifying_loop_sandbox_boundary",
+      "hypothesis_id": "hyp-capability_sandbox-823cf9ab",
+      "linked_egraph_arch": "(sandboxed_rsi_loop rwkv7 bounded_exec)",
+      "mech_lab": "cap-root",
+      "mechanism": "cap_root_capability_attenuation",
+      "priority_score": 110
+    },
+    {
+      "capability_tag": "capability_sandbox",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/security-lab",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "self_modifying_loop_sandbox_boundary",
+      "hypothesis_id": "hyp-capability_sandbox-104184a5",
+      "linked_egraph_arch": "(sandboxed_rsi_loop rwkv7 bounded_exec)",
+      "mech_lab": "security-lab",
+      "mechanism": "security_lab_adversarial_red_team",
+      "priority_score": 110
+    },
+    {
+      "capability_tag": "formal_verification",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/aeneas",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "unguarded_skill_schema_collision",
+      "hypothesis_id": "hyp-formal_verification-d29e56f1",
+      "linked_egraph_arch": "(blind_certified (verified_growing_rwkv7 noble zero_init) falsifier_swarm)",
+      "mech_lab": "aeneas",
+      "mechanism": "aeneas_rust_formal_verification",
+      "priority_score": 110
+    },
+    {
+      "capability_tag": "formal_verification",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/owi",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "unguarded_skill_schema_collision",
+      "hypothesis_id": "hyp-formal_verification-c8011eb5",
+      "linked_egraph_arch": "(blind_certified (verified_growing_rwkv7 noble zero_init) falsifier_swarm)",
+      "mech_lab": "owi",
+      "mechanism": "owi_rust_wasm_symbolic_analysis",
+      "priority_score": 110
+    },
+    {
+      "capability_tag": "typed_interchange",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/ambient",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "linear_rnn_sexpr_paren_depth_collapse",
+      "hypothesis_id": "hyp-typed_interchange-9f94da6a",
+      "linked_egraph_arch": "(blind_certified (typed_steel_bridge sexpr kamacite_basalt) falsifier_swarm)",
+      "mech_lab": "ambient",
+      "mechanism": "ambient_content_addressed_effects_ir",
+      "priority_score": 105
+    },
+    {
+      "capability_tag": "typed_interchange",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/ambient",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "unguarded_skill_schema_collision",
+      "hypothesis_id": "hyp-typed_interchange-e59185bc",
+      "linked_egraph_arch": "(blind_certified (typed_steel_bridge sexpr kamacite_basalt) falsifier_swarm)",
+      "mech_lab": "ambient",
+      "mechanism": "ambient_content_addressed_effects_ir",
+      "priority_score": 105
+    },
+    {
+      "capability_tag": "evidence_ir",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/octet",
+      "fail_lab": "data-lab",
+      "fail_mode": "non_cryptographic_manifest_split_audit",
+      "hypothesis_id": "hyp-evidence_ir-39eb434e",
+      "linked_egraph_arch": "(blind_certified (valence_attested_frontier campaign_core valence) falsifier_swarm)",
+      "mech_lab": "octet",
+      "mechanism": "octet_evidence_backed_rust_checks",
+      "priority_score": 102
+    },
+    {
+      "capability_tag": "evidence_ir",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/valence",
+      "fail_lab": "data-lab",
+      "fail_mode": "non_cryptographic_manifest_split_audit",
+      "hypothesis_id": "hyp-evidence_ir-b0917aed",
+      "linked_egraph_arch": "(blind_certified (valence_attested_frontier campaign_core valence) falsifier_swarm)",
+      "mech_lab": "valence",
+      "mechanism": "valence_blake3_evidence_ir",
+      "priority_score": 102
+    },
+    {
+      "capability_tag": "evidence_ir",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/octet",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "stale_bundle_packaging_hygiene",
+      "hypothesis_id": "hyp-evidence_ir-4feed15b",
+      "linked_egraph_arch": "(blind_certified (valence_attested_frontier campaign_core valence) falsifier_swarm)",
+      "mech_lab": "octet",
+      "mechanism": "octet_evidence_backed_rust_checks",
+      "priority_score": 102
+    },
+    {
+      "capability_tag": "evidence_ir",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/valence",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "stale_bundle_packaging_hygiene",
+      "hypothesis_id": "hyp-evidence_ir-1353da00",
+      "linked_egraph_arch": "(blind_certified (valence_attested_frontier campaign_core valence) falsifier_swarm)",
+      "mech_lab": "valence",
+      "mechanism": "valence_blake3_evidence_ir",
+      "priority_score": 102
+    },
+    {
+      "capability_tag": "structural_refactoring",
+      "evidence_class": "org_repo_capability_catalog",
+      "evidence_ref": "org-catalog://OnixResearch/vein",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "unguarded_skill_schema_collision",
+      "hypothesis_id": "hyp-structural_refactoring-6135d9e9",
+      "linked_egraph_arch": "(compose (sleep_consolidate dev_traces lora) (seam_refactored_skill_vm rust_dsl vein))",
+      "mech_lab": "vein",
+      "mechanism": "vein_cross_repo_seam_finder",
+      "priority_score": 93
+    },
+    {
+      "capability_tag": "bounded_frontier",
+      "evidence_class": "local_repo_inspection",
+      "evidence_ref": "campaign/.cairn/specs/campaign/spec.md",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "dark_room_infinite_foraging_loop",
+      "hypothesis_id": "hyp-bounded_frontier-b9114ec6",
+      "linked_egraph_arch": null,
+      "mech_lab": "campaign",
+      "mechanism": "bounded_frontier_publication_fence",
+      "priority_score": 70
+    },
+    {
+      "capability_tag": "bounded_frontier",
+      "evidence_class": "local_repo_inspection",
+      "evidence_ref": "campaign/.cairn/specs/campaign/spec.md",
+      "fail_lab": "rsi-lab",
+      "fail_mode": "over_thinking_token_budget_truncation",
+      "hypothesis_id": "hyp-bounded_frontier-a79dcebf",
+      "linked_egraph_arch": null,
+      "mech_lab": "campaign",
+      "mechanism": "bounded_frontier_publication_fence",
+      "priority_score": 70
+    }
+  ],
+  "schema": "research-lab.reconcile-report.v1"
+}
