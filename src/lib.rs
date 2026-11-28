@@ -6,12 +6,16 @@
 pub mod datalog;
 pub mod egraph;
 pub mod json;
+pub mod mneme_bridge;
 pub mod mneme_ingest;
 pub mod sha256;
 
 use crate::datalog::{build_reconciliation_program, Database, EvalStats};
 use crate::egraph::{run_architecture_saturation, ArchitectureSaturationOutput, ExtractedHybrid};
 use crate::json::JsonValue;
+use crate::mneme_bridge::{
+    PROVENANCE_CROSS_REPO_DATALOG, PROVENANCE_EGGLOG_EGRAPH, PROVENANCE_MNEME_NATIVE,
+};
 use crate::mneme_ingest::{assert_no_host_paths, ingest_all, IngestConfig, IngestResult};
 use crate::sha256::sha256_hex;
 use std::collections::BTreeMap;
@@ -51,6 +55,11 @@ pub struct ArtifactDigest {
 pub struct ReconcileRunSummary {
     pub vault_notes_count: usize,
     pub sibling_evidence_count: usize,
+    pub mneme_live_cli_active: bool,
+    pub mneme_beliefs_count: usize,
+    pub mneme_conflicts_count: usize,
+    pub mneme_corroborations_count: usize,
+    pub mneme_extraction_candidates_count: usize,
     pub edb_facts: usize,
     pub idb_facts_derived: usize,
     pub total_facts: usize,
@@ -171,6 +180,11 @@ pub fn run_reconcile(opts: &ReconcileOptions) -> Result<ReconcileRunSummary, Str
     Ok(ReconcileRunSummary {
         vault_notes_count: ingest.vault_notes.len(),
         sibling_evidence_count: ingest.sibling_evidence.len(),
+        mneme_live_cli_active: ingest.mneme_bridge.live_cli_active,
+        mneme_beliefs_count: ingest.mneme_bridge.beliefs.len(),
+        mneme_conflicts_count: ingest.mneme_bridge.conflicts.len(),
+        mneme_corroborations_count: ingest.mneme_bridge.corroborations.len(),
+        mneme_extraction_candidates_count: ingest.mneme_bridge.total_extraction_candidates,
         edb_facts: dl_stats.edb_facts,
         idb_facts_derived: dl_stats.idb_facts_derived,
         total_facts: dl_stats.total_facts,
@@ -348,6 +362,111 @@ fn build_report_json(
         JsonValue::Int(ingest.mneme.working_doc_count as i64),
     );
     root.insert("mneme_workspace".to_string(), JsonValue::Object(mneme_obj));
+
+    // Real `mneme` CLI Backend Bridge (native mneme-core / mneme-memory / mneme-datalog outputs)
+    root.insert(
+        "mneme_bridge".to_string(),
+        build_mneme_bridge_json(&ingest.mneme_bridge),
+    );
+
+    // Explicit provenance separation: live Mneme native vs research-lab cross-repo Datalog vs Egglog e-graph
+    let mut prov = BTreeMap::new();
+    let mut mneme_prov = BTreeMap::new();
+    mneme_prov.insert(
+        "engine".to_string(),
+        JsonValue::Str(PROVENANCE_MNEME_NATIVE.to_string()),
+    );
+    mneme_prov.insert(
+        "owns".to_string(),
+        JsonValue::Str(
+            "Workspace ledger status/snapshot, committed document extraction candidates, native belief views, native conflict detection, and root-source corroboration via real `mneme` CLI".to_string(),
+        ),
+    );
+    mneme_prov.insert(
+        "live_cli_active".to_string(),
+        JsonValue::Bool(ingest.mneme_bridge.live_cli_active),
+    );
+    mneme_prov.insert(
+        "records_count".to_string(),
+        JsonValue::Int(ingest.mneme_bridge.snapshot_records.len() as i64),
+    );
+    mneme_prov.insert(
+        "beliefs_count".to_string(),
+        JsonValue::Int(ingest.mneme_bridge.beliefs.len() as i64),
+    );
+    mneme_prov.insert(
+        "conflicts_count".to_string(),
+        JsonValue::Int(ingest.mneme_bridge.conflicts.len() as i64),
+    );
+    mneme_prov.insert(
+        "corroborations_count".to_string(),
+        JsonValue::Int(ingest.mneme_bridge.corroborations.len() as i64),
+    );
+    mneme_prov.insert(
+        "document_extraction_candidates_count".to_string(),
+        JsonValue::Int(ingest.mneme_bridge.total_extraction_candidates as i64),
+    );
+    prov.insert("mneme_native".to_string(), JsonValue::Object(mneme_prov));
+
+    let mut cross_repo_prov = BTreeMap::new();
+    cross_repo_prov.insert(
+        "engine".to_string(),
+        JsonValue::Str(PROVENANCE_CROSS_REPO_DATALOG.to_string()),
+    );
+    cross_repo_prov.insert(
+        "owns".to_string(),
+        JsonValue::Str(
+            "Multi-repo vault & sibling-lab evidence ingestion, cross-repo contradiction/supersession/retraction graphs, and failure-mode-to-mechanism bridging".to_string(),
+        ),
+    );
+    cross_repo_prov.insert(
+        "active_claims_count".to_string(),
+        JsonValue::Int(db.relation_count("active_claim") as i64),
+    );
+    cross_repo_prov.insert(
+        "cross_repo_contradictions_count".to_string(),
+        JsonValue::Int(db.relation_count("contradiction_pair") as i64),
+    );
+    cross_repo_prov.insert(
+        "novel_hypotheses_count".to_string(),
+        JsonValue::Int(ranked_hyps.len() as i64),
+    );
+    prov.insert(
+        "cross_repo_reconciliation".to_string(),
+        JsonValue::Object(cross_repo_prov),
+    );
+
+    let mut egglog_prov = BTreeMap::new();
+    egglog_prov.insert(
+        "engine".to_string(),
+        JsonValue::Str(PROVENANCE_EGGLOG_EGRAPH.to_string()),
+    );
+    egglog_prov.insert(
+        "owns".to_string(),
+        JsonValue::Str(
+            "Egglog e-graph equality saturation over verified empirical architectural laws and minimal-cost hybrid extraction feeding Cairn proposals".to_string(),
+        ),
+    );
+    egglog_prov.insert(
+        "extracted_hybrids_count".to_string(),
+        JsonValue::Int(eg_out.extracted_hybrids.len() as i64),
+    );
+    egglog_prov.insert(
+        "eclasses".to_string(),
+        JsonValue::Int(eg_out.stats.eclasses as i64),
+    );
+    egglog_prov.insert(
+        "enodes".to_string(),
+        JsonValue::Int(eg_out.stats.enodes as i64),
+    );
+    prov.insert(
+        "egglog_saturation".to_string(),
+        JsonValue::Object(egglog_prov),
+    );
+    root.insert(
+        "provenance_attribution".to_string(),
+        JsonValue::Object(prov),
+    );
 
     // Ingestion summary
     let mut ingest_obj = BTreeMap::new();
@@ -571,6 +690,10 @@ fn build_report_json(
         })
         .collect();
     eg_obj.insert(
+        "provenance_engine".to_string(),
+        JsonValue::Str(PROVENANCE_EGGLOG_EGRAPH.to_string()),
+    );
+    eg_obj.insert(
         "extracted_hybrids".to_string(),
         JsonValue::Array(hybrids_arr),
     );
@@ -619,6 +742,224 @@ fn build_report_json(
     JsonValue::Object(root)
 }
 
+fn build_mneme_bridge_json(bridge: &crate::mneme_bridge::MnemeBridgeReport) -> JsonValue {
+    let mut m = BTreeMap::new();
+    m.insert("mode".to_string(), JsonValue::Str(bridge.mode.clone()));
+    m.insert(
+        "live_cli_active".to_string(),
+        JsonValue::Bool(bridge.live_cli_active),
+    );
+    m.insert(
+        "provenance_engine".to_string(),
+        JsonValue::Str(bridge.provenance_engine.clone()),
+    );
+    m.insert(
+        "revision".to_string(),
+        bridge
+            .revision
+            .as_ref()
+            .map_or(JsonValue::Null, |s| JsonValue::Str(s.clone())),
+    );
+    m.insert(
+        "manifest_digest".to_string(),
+        bridge
+            .manifest_digest
+            .as_ref()
+            .map_or(JsonValue::Null, |s| JsonValue::Str(s.clone())),
+    );
+    m.insert(
+        "record_count".to_string(),
+        bridge.record_count.map_or(JsonValue::Null, JsonValue::Int),
+    );
+    m.insert(
+        "blob_count".to_string(),
+        bridge.blob_count.map_or(JsonValue::Null, JsonValue::Int),
+    );
+    m.insert(
+        "sequence".to_string(),
+        bridge.sequence.map_or(JsonValue::Null, JsonValue::Int),
+    );
+    m.insert(
+        "eligibility_generation".to_string(),
+        bridge
+            .eligibility_generation
+            .map_or(JsonValue::Null, JsonValue::Int),
+    );
+    m.insert(
+        "pending_publications".to_string(),
+        bridge
+            .pending_publications
+            .map_or(JsonValue::Null, JsonValue::Int),
+    );
+    m.insert(
+        "queried_scopes".to_string(),
+        JsonValue::Array(
+            bridge
+                .queried_scopes
+                .iter()
+                .cloned()
+                .map(JsonValue::Str)
+                .collect(),
+        ),
+    );
+    m.insert(
+        "queried_at".to_string(),
+        bridge
+            .queried_at
+            .as_ref()
+            .map_or(JsonValue::Null, |s| JsonValue::Str(s.clone())),
+    );
+    m.insert(
+        "commands_invoked".to_string(),
+        JsonValue::Array(
+            bridge
+                .commands_invoked
+                .iter()
+                .cloned()
+                .map(JsonValue::Str)
+                .collect(),
+        ),
+    );
+    let mut kind_counts = BTreeMap::new();
+    for (k, v) in &bridge.record_kind_counts {
+        kind_counts.insert(k.clone(), JsonValue::Int(*v as i64));
+    }
+    m.insert(
+        "record_kind_counts".to_string(),
+        JsonValue::Object(kind_counts),
+    );
+
+    let beliefs_arr: Vec<JsonValue> = bridge
+        .beliefs
+        .iter()
+        .map(|b| {
+            let mut bm = BTreeMap::new();
+            bm.insert("record_id".to_string(), JsonValue::Str(b.record_id.clone()));
+            bm.insert("subject".to_string(), JsonValue::Str(b.subject.clone()));
+            bm.insert("predicate".to_string(), JsonValue::Str(b.predicate.clone()));
+            bm.insert(
+                "value_summary".to_string(),
+                JsonValue::Str(b.value_summary.clone()),
+            );
+            bm.insert("stance".to_string(), JsonValue::Str(b.stance.clone()));
+            bm.insert("lifecycle".to_string(), JsonValue::Str(b.lifecycle.clone()));
+            bm.insert("scope".to_string(), JsonValue::Str(b.scope.clone()));
+            bm.insert(
+                "evidence_count".to_string(),
+                JsonValue::Int(b.evidence_count as i64),
+            );
+            bm.insert(
+                "superseded_by".to_string(),
+                b.superseded_by
+                    .as_ref()
+                    .map_or(JsonValue::Null, |s| JsonValue::Str(s.clone())),
+            );
+            bm.insert(
+                "provenance_engine".to_string(),
+                JsonValue::Str(b.provenance_engine.clone()),
+            );
+            JsonValue::Object(bm)
+        })
+        .collect();
+    m.insert("beliefs".to_string(), JsonValue::Array(beliefs_arr));
+
+    let conflicts_arr: Vec<JsonValue> = bridge
+        .conflicts
+        .iter()
+        .map(|c| {
+            let mut cm = BTreeMap::new();
+            cm.insert("scope".to_string(), JsonValue::Str(c.scope.clone()));
+            cm.insert("subject".to_string(), JsonValue::Str(c.subject.clone()));
+            cm.insert("predicate".to_string(), JsonValue::Str(c.predicate.clone()));
+            cm.insert(
+                "assertion_ids".to_string(),
+                JsonValue::Array(
+                    c.assertion_ids
+                        .iter()
+                        .cloned()
+                        .map(JsonValue::Str)
+                        .collect(),
+                ),
+            );
+            cm.insert(
+                "stances".to_string(),
+                JsonValue::Array(c.stances.iter().cloned().map(JsonValue::Str).collect()),
+            );
+            cm.insert(
+                "provenance_engine".to_string(),
+                JsonValue::Str(c.provenance_engine.clone()),
+            );
+            JsonValue::Object(cm)
+        })
+        .collect();
+    m.insert("conflicts".to_string(), JsonValue::Array(conflicts_arr));
+
+    let corrob_arr: Vec<JsonValue> = bridge
+        .corroborations
+        .iter()
+        .map(|cor| {
+            let mut cm = BTreeMap::new();
+            cm.insert(
+                "assertion_id".to_string(),
+                JsonValue::Str(cor.assertion_id.clone()),
+            );
+            cm.insert(
+                "independent_supports".to_string(),
+                JsonValue::Int(cor.independent_supports),
+            );
+            cm.insert(
+                "shared_ancestry".to_string(),
+                JsonValue::Bool(cor.shared_ancestry),
+            );
+            cm.insert(
+                "root_count".to_string(),
+                JsonValue::Int(cor.root_count as i64),
+            );
+            cm.insert(
+                "provenance_engine".to_string(),
+                JsonValue::Str(cor.provenance_engine.clone()),
+            );
+            JsonValue::Object(cm)
+        })
+        .collect();
+    m.insert("corroborations".to_string(), JsonValue::Array(corrob_arr));
+
+    let extracts_arr: Vec<JsonValue> = bridge
+        .document_extracts
+        .iter()
+        .map(|ext| {
+            let mut em = BTreeMap::new();
+            em.insert(
+                "record_id".to_string(),
+                JsonValue::Str(ext.record_id.clone()),
+            );
+            em.insert(
+                "origin_path".to_string(),
+                JsonValue::Str(ext.origin_path.clone()),
+            );
+            em.insert(
+                "candidate_count".to_string(),
+                JsonValue::Int(ext.candidate_count as i64),
+            );
+            em.insert(
+                "provenance_engine".to_string(),
+                JsonValue::Str(ext.provenance_engine.clone()),
+            );
+            JsonValue::Object(em)
+        })
+        .collect();
+    m.insert(
+        "document_extracts".to_string(),
+        JsonValue::Array(extracts_arr),
+    );
+    m.insert(
+        "total_extraction_candidates".to_string(),
+        JsonValue::Int(bridge.total_extraction_candidates as i64),
+    );
+
+    JsonValue::Object(m)
+}
+
 fn tuples_to_json(tuples: &[Vec<String>], keys: &[&str]) -> JsonValue {
     let arr: Vec<JsonValue> = tuples
         .iter()
@@ -643,15 +984,28 @@ fn build_hypotheses_markdown(
     let mut md = String::new();
     md.push_str("# Cross-Vault Reconciliation & Hypothesis Discovery Report\n\n");
     md.push_str("- **Engine:** `OnixResearch/research-lab` (`vault-reconciler-v1`, `#![forbid(unsafe_code)]`, zero external crates)\n");
-    md.push_str(&format!("- **Mneme mode:** `{}`", ingest.mneme.mode));
+    md.push_str(&format!(
+        "- **Mneme mode:** `{}` (live CLI active: `{}`)",
+        ingest.mneme.mode, ingest.mneme_bridge.live_cli_active
+    ));
     if let Some(rev) = &ingest.mneme.revision {
-        md.push_str(&format!(" (revision `{rev}`"));
+        md.push_str(&format!(" — revision `{rev}`"));
         if let Some(cnt) = ingest.mneme.record_count {
             md.push_str(&format!(", `{cnt}` committed records"));
         }
-        md.push(')');
     }
     md.push('\n');
+    if !ingest.mneme_bridge.commands_invoked.is_empty() {
+        md.push_str(&format!(
+            "- **Live Mneme CLI (`mneme-core` / `mneme-memory` / `mneme-datalog`):** `{}` beliefs, `{}` conflicts, `{}` corroborations, `{}` document extracts (`{}` revision-pinned candidates) via `[{}]`\n",
+            ingest.mneme_bridge.beliefs.len(),
+            ingest.mneme_bridge.conflicts.len(),
+            ingest.mneme_bridge.corroborations.len(),
+            ingest.mneme_bridge.document_extracts.len(),
+            ingest.mneme_bridge.total_extraction_candidates,
+            ingest.mneme_bridge.commands_invoked.join(", ")
+        ));
+    }
     md.push_str(&format!(
         "- **Ingested corpus:** `{}` `rsi-lab` vault `.adoc` notes, `{}` sibling-lab evidence / repo records\n",
         ingest.vault_notes.len(),
@@ -676,6 +1030,34 @@ fn build_hypotheses_markdown(
     ));
 
     md.push_str("> **Protocol Non-Claim:** Entries tagged `org_repo_capability_catalog` or `local_repo_inspection` are unmeasured capability bridges, strictly distinct from `measured_evidence` and `vault_note` receipts.\n\n");
+
+    // Section 0: Explicit Engine Provenance Attribution
+    md.push_str("## 0. Provenance Separation (Live Mneme CLI vs. Cross-Repo Reconciliation vs. Egglog Saturation)\n\n");
+    md.push_str("| Layer | Engine / Source | Owned Outputs in This Run |\n");
+    md.push_str("| --- | --- | --- |\n");
+    md.push_str(&format!(
+        "| **Native Mneme Backend** | `mneme_native_cli` (`mneme-core` / `mneme-memory` / `mneme-datalog`) | `live_cli_active={}`, `{}` committed records, `{}` native beliefs, `{}` native conflicts, `{}` corroborations, `{}` document extraction candidates |\n",
+        ingest.mneme_bridge.live_cli_active,
+        ingest.mneme_bridge.snapshot_records.len(),
+        ingest.mneme_bridge.beliefs.len(),
+        ingest.mneme_bridge.conflicts.len(),
+        ingest.mneme_bridge.corroborations.len(),
+        ingest.mneme_bridge.total_extraction_candidates
+    ));
+    md.push_str(&format!(
+        "| **Cross-Repo Reconciliation** | `research_lab_cross_repo_datalog` (`rsi-lab` + sibling Onix repos) | `{}` active claims, `{}` cross-repo contradictions, `{}` resolved supersessions, `{}` failure bridges, `{}` novel hypotheses |\n",
+        db.relation_count("active_claim"),
+        db.relation_count("contradiction_pair"),
+        db.relation_count("resolved_supersession"),
+        db.relation_count("failure_bridge"),
+        ranked_hyps.len()
+    ));
+    md.push_str(&format!(
+        "| **Architecture Saturation** | `research_lab_egglog_egraph` (Egglog e-graph + Cairn proposals) | `{}` e-classes, `{}` e-nodes, `{}` minimal-cost extracted hybrid architectures |\n\n",
+        eg_out.stats.eclasses,
+        eg_out.stats.enodes,
+        eg_out.extracted_hybrids.len()
+    ));
 
     // Section 1: Contradictions, Supersessions, Retractions & Stale Beliefs
     md.push_str("## 1. Datalog Reconciliation Findings\n\n");

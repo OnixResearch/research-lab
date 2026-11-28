@@ -1,0 +1,6 @@
+status: COMPLETE
+schema: research-lab.reconcile.v1
+sha256 b913eabb9aa1f333ada9b51296103f3258a248ede4c9047138da40fffc8829ef  RECONCILIATION_AND_HYPOTHESES.json (130452 bytes)
+sha256 28d55cb50b9b8c9644bf4bc8122998c278b05bd09c6f0ced66b1cae1453b33bf  HYPOTHESES.md (10544 bytes)
+sha256 52cd3e743e82c4f94579a46ee4a87d471208def7a7ae2f4b0078c8ae1c481a2a  datalog_facts.dl (54299 bytes)
+sha256 8dece237e9be1949f84a6edf4cefb999ecd83cd9e23fdd9509509e269a9b6869  egglog_rules.egg (13446 bytes)

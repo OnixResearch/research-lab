@@ -8,10 +8,11 @@ The lab turns committed research vaults, retained cross-lab evidence records, an
 
 - **Lifecycle governance:** **Cairn** (`.cairn/specs/`, `.cairn/changes/`, `.cairn/archive/`) replaces OpenSpec as the lab's active specification and change workflow.
 - **Engine (`#![forbid(unsafe_code)]`, zero external crate dependencies, pure Rust std):**
-  1. **`mneme_ingest`:** Deterministically ingests committed `rsi-lab/docs/vault/*.adoc` notes, retained sibling-lab evidence summaries (`environment-lab`, `inference-lab`, `data-lab`, `memory-lab`, `systems-lab`, `campaign`, plus locally present sibling repos and explicitly-tagged org capability catalog links), and optional read-only live `mneme` workspace snapshots (gracefully degrading offline).
-  2. **`datalog`:** Pure-Rust semi-naive Datalog fixed-point evaluator with recursive rules and stratified negation (`retracted_transitive`, `superseded_transitive`, `active_claim`, `contradiction_pair`, `resolved_supersession`, `stale_belief`, `failure_bridge`, `novel_hypothesis`), exporting standard `.dl` sources.
-  3. **`egraph`:** Pure-Rust Egglog-style e-graph equality saturation engine (union-find e-classes, hash-consed e-nodes, congruence-closure `rebuild`, conditional Datalog-to-e-graph rewrite rules, and bottom-up minimal-cost AST extraction) over Onix RSI and systems architecture terms, exporting standard `.egg` sources.
-  4. **CLI (`research-lab reconcile`):** Strictly read-only over sibling repos, refuses to overwrite existing output directories, enforces zero host-local paths in outputs, and writes `RECONCILIATION_AND_HYPOTHESES.json`, `HYPOTHESES.md`, `datalog_facts.dl`, `egglog_rules.egg`, optional Cairn hypothesis proposals, and `COMPLETE` (published strictly last).
+  1. **`mneme_bridge` (`MnemeCliBridge`):** Read-only live subprocess bridge to the real `mneme` CLI (`mneme-core` / `mneme-memory` / `mneme-datalog`) via `--mneme-vault <DIR>`, querying `workspace status`, `workspace snapshot`, `memory beliefs`, `memory conflicts`, `memory corroboration`, and `document extract` with explicit `mneme_native_cli` provenance labeling and clean `--offline` zero-dep fallback for hermetic tests.
+  2. **`mneme_ingest`:** Deterministically ingests committed `rsi-lab/docs/vault/*.adoc` notes (`00..28`), retained sibling-lab evidence summaries (`environment-lab`, `inference-lab`, `data-lab`, `memory-lab`, `systems-lab`, `campaign`, plus locally present sibling repos and explicitly-tagged org capability catalog links), and live `mneme_bridge` records.
+  3. **`datalog`:** Pure-Rust semi-naive Datalog fixed-point evaluator with recursive rules and stratified negation (`retracted_transitive`, `superseded_transitive`, `active_claim`, `contradiction_pair`, `resolved_supersession`, `stale_belief`, `failure_bridge`, `novel_hypothesis`), clearly separated (`research_lab_cross_repo_datalog`) from native Mneme beliefs/conflicts (`mneme_native_cli`), exporting standard `.dl` sources.
+  4. **`egraph`:** Pure-Rust Egglog-style e-graph equality saturation engine (union-find e-classes, hash-consed e-nodes, congruence-closure `rebuild`, conditional Datalog-to-e-graph rewrite rules including verified empirical laws from Waves Z1–Z3, Y5+Y1, and X3-d/X3-e, and bottom-up minimal-cost AST extraction), exporting standard `.egg` sources.
+  5. **CLI (`research-lab reconcile`):** Strictly read-only over sibling repos and Mneme vaults, refuses to overwrite existing output directories, enforces zero host-local paths in outputs, and writes `RECONCILIATION_AND_HYPOTHESES.json`, `HYPOTHESES.md`, `datalog_facts.dl`, `egglog_rules.egg`, optional Cairn hypothesis proposals, and `COMPLETE` (published strictly last).
 
 ## Quick Start
 
@@ -20,11 +21,14 @@ cargo test
 cargo run --release -- reconcile \
   --rsi-lab /path/to/rsi-lab \
   --onix-root /path/to/OnixResearch \
+  --mneme-vault /path/to/rsi-lab-mneme \
   --out runs/reconcile-sample
 ```
 
-Optional read-only live Mneme workspace or pre-captured snapshot flags:
-- `--mneme-workspace <DIR>` (invokes read-only `mneme workspace status/snapshot` if `mneme` is on `PATH`; degrades gracefully if offline)
+Optional read-only live Mneme vault, pre-captured snapshot, or hermetic offline flags:
+- `--mneme-vault <DIR>` (alias `--mneme-workspace <DIR>`: invokes read-only `mneme` CLI `workspace status/snapshot`, `memory beliefs/conflicts/corroboration`, and `document extract`; degrades gracefully if `mneme` is unavailable)
+- `--mneme-scope <SCOPE>` / `--mneme-at <RFC3339>` (optional deterministic scope/timestamp overrides for Mneme belief & conflict views)
+- `--offline` (explicit zero-dep hermetic offline mode skipping all external `mneme` CLI invocations)
 - `--mneme-snapshot <FILE>` (consumes a pre-captured `mneme workspace snapshot` JSON file)
 - `--cairn-changes-out <DIR>` (emits structured Cairn hypothesis change proposals for the top novel cross-lab hypotheses)
 
@@ -43,6 +47,7 @@ A lab report is evidence and hypothesis input for a consumer decision, not autho
 - [Experiment and evidence protocol](docs/experiment-protocol.md)
 - [Roadmap](docs/roadmap.md)
 - [Related-work notes](docs/related-work/README.md) (default-off pins only; not experiment lanes or lab results)
-- [Retained reconciliation evidence](evidence/reconcile-20261127/HYPOTHESES.md)
+- [Latest retained reconciliation evidence (`reconcile-20261128`, live `mneme` CLI + 29 vault notes)](evidence/reconcile-20261128/HYPOTHESES.md)
+- [Historical retained reconciliation evidence (`reconcile-20261127`)](evidence/reconcile-20261127/HYPOTHESES.md)
 
 Generated runs belong in ignored `runs/`; compact reviewed records belong in `evidence/`. New research lanes and hypotheses use Cairn under `.cairn/`.

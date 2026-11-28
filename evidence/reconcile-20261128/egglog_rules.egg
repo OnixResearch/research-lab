@@ -1,0 +1,151 @@
+; Generated deterministically by OnixResearch/research-lab (vault-reconciler-v1)
+; Egglog E-Graph Equality Saturation Rules & Seeded Onix RSI Architecture Terms
+
+(datatype Arch
+  (rwkv7) (inkling2) (sexpr) (rust_dsl) (dev_traces) (lora)
+  (delta_s) (bt_guard) (zero_init) (noble) (aeneas) (falsifier_swarm)
+  (mneme_lineage) (data_lab_sha256) (campaign_core) (systems_rlm)
+  (fabric_delta_s) (bounded_exec) (vein) (valence) (kamacite_basalt)
+  (rwkv7_24l) (layers_2l) (sparse_expert) (rwkv7_26l_plus_6p94pct) (birth_drift_zero)
+  (routed_sparse_expert) (nullspace_lm_head) (post_hoc_latent_bridge)
+  (compact_discrete_program_or_text) (asymmetric_rust_sexpr) (symmetric_dual_dsl)
+  (python_subset_dsl) (sleep_prefix_state_ungated)
+  (loop_block Arch)
+  (skill_vm Arch)
+  (sleep_consolidate Arch Arch)
+  (latent_comm Arch Arch)
+  (spawn_expert Arch Arch)
+  (zero_drift_grow Arch Arch Arch)
+  (frozen_backbone_comms Arch Arch)
+  (zero_check_self_verify Arch)
+  (formal_verify Arch)
+  (zero_chk_verify Arch)
+  (retract_guard Arch)
+  (crypto_split_audit Arch)
+  (bounded_frontier Arch)
+  (saga_offload Arch)
+  (fabric_transfer Arch)
+  (cap_sandbox Arch)
+  (seam_refactor Arch)
+  (evidence_ir Arch)
+  (interchange_bridge Arch)
+  (compose Arch Arch)
+  (guard Arch Arch)
+  (verify Arch Arch)
+  (fused_sssm_bt Arch Arch)
+  (consolidated_skill_loop Arch Arch)
+  (verified_growing_rwkv7 Arch Arch)
+  (retractable_latent_bt Arch Arch)
+  (blind_certified Arch Arch)
+  (quarantined_sleep_lora Arch Arch)
+  (formally_verified_skill_vm Arch Arch)
+  (fabric_retractable_swarm Arch Arch)
+  (sandboxed_rsi_loop Arch Arch)
+  (valence_attested_frontier Arch Arch)
+  (seam_refactored_skill_vm Arch Arch)
+  (typed_steel_bridge Arch Arch)
+  (exact_zero_drift_grown_26l Arch Arch)
+  (zero_regression_sleep_consolidated Arch Arch)
+  (counterexample_repaired_consensus_100pct Arch Arch))
+
+(relation active_capability (String))
+(active_capability "cap:blind_lockbox")
+(active_capability "cap:bounded_frontier")
+(active_capability "cap:capability_sandbox")
+(active_capability "cap:discrete_swarm_comms")
+(active_capability "cap:evidence_ir")
+(active_capability "cap:formal_verification")
+(active_capability "cap:loop_horizon")
+(active_capability "cap:nullspace_sleep_consolidation")
+(active_capability "cap:retractable_state")
+(active_capability "cap:sleep_consolidation")
+(active_capability "cap:split_quarantine")
+(active_capability "cap:state_exchange")
+(active_capability "cap:structural_refactoring")
+(active_capability "cap:typed_interchange")
+(active_capability "cap:zero_check_self_verify")
+(active_capability "cap:zero_drift_growth")
+
+; === Rewrite Rules ===
+; [compose-comm] Commutative composition allows symmetric fusion across labs
+(rewrite (compose ?x ?y) (compose ?y ?x))
+; [compose-idem] Eliminate redundant self-composition
+(rewrite (compose ?x ?x) ?x)
+; [guard-idem] Collapse duplicate identical safety guards
+(rewrite (guard (guard ?x ?g) ?g) (guard ?x ?g))
+; [fuse-rwkv7-sssm-bt] Fuse O(R*T) looped RWKV-7 block with BT-guarded latent Delta-S communication
+(rewrite (compose (loop_block (rwkv7)) (latent_comm (delta_s) (bt_guard))) (fused_sssm_bt (rwkv7) (delta_s)) :when ((active_capability "cap:loop_horizon")))
+; [fuse-retractable-latent-bt] Eliminate in-place fast-weight retraction leaks via Mneme lineage rollback guard
+(rewrite (guard (latent_comm (delta_s) (bt_guard)) (retract_guard (mneme_lineage))) (retractable_latent_bt (delta_s) (mneme_lineage)) :when ((active_capability "cap:retractable_state")))
+; [fuse-skill-vm-sleep-consolidation] Consolidate verified DEV skill-VM traces into gated LoRA sleep weights
+(rewrite (compose (skill_vm ?lang) (sleep_consolidate (dev_traces) (lora))) (consolidated_skill_loop ?lang (lora)) :when ((active_capability "cap:sleep_consolidation")))
+; [quarantine-sleep-consolidation] Cryptographically quarantine DEV sleep traces against VAL/lockbox leakage via data-lab SHA-256
+(rewrite (guard (sleep_consolidate (dev_traces) (lora)) (crypto_split_audit (data_lab_sha256))) (quarantined_sleep_lora (dev_traces) (data_lab_sha256)) :when ((active_capability "cap:split_quarantine")))
+; [fuse-verified-growing-rwkv7] Pair zero-init RWKV-7 expert spawning with formal invariance verification
+(rewrite (verify (compose (spawn_expert (rwkv7) (zero_init)) (loop_block (rwkv7))) (formal_verify (noble))) (verified_growing_rwkv7 (noble) (zero_init)) :when ((active_capability "cap:formal_verification")))
+; [fuse-formal-skill-vm] Formally verify synthesized Rust-DSL bytecode skills via Aeneas/zero-check-point verification
+(rewrite (verify (skill_vm (rust_dsl)) (formal_verify (aeneas))) (formally_verified_skill_vm (rust_dsl) (aeneas)) :when ((active_capability "cap:formal_verification")))
+; [fuse-blind-certified] Certify synthesized architectures via blind single-use lockbox + adversarial falsifier swarm
+(rewrite (verify ?x (zero_chk_verify (falsifier_swarm))) (blind_certified ?x (falsifier_swarm)) :when ((active_capability "cap:blind_lockbox")))
+; [fuse-fabric-latent-swarm] Exchange retractable RWKV-7 Delta-S states across heterogeneous Spark workers via fabric-lab
+(rewrite (compose (retractable_latent_bt (delta_s) (mneme_lineage)) (fabric_transfer (fabric_delta_s))) (fabric_retractable_swarm (delta_s) (fabric_delta_s)) :when ((active_capability "cap:state_exchange")))
+; [fuse-sandboxed-rsi-loop] Enforce capability sandboxing over self-modifying RSI loops via bounded-exec/cap-root
+(rewrite (guard (fused_sssm_bt (rwkv7) (delta_s)) (cap_sandbox (bounded_exec))) (sandboxed_rsi_loop (rwkv7) (bounded_exec)) :when ((active_capability "cap:capability_sandbox")))
+; [fuse-valence-frontier] Bind Campaign frontier selections to Valence BLAKE3 Evidence IR receipts with explicit non-claims
+(rewrite (verify (bounded_frontier (campaign_core)) (evidence_ir (valence))) (valence_attested_frontier (campaign_core) (valence)) :when ((active_capability "cap:evidence_ir")))
+; [fuse-seam-refactored-vm] Use Vein structural similarity to discover earned subroutine seams inside crystallized Rust-DSL skills
+(rewrite (compose (skill_vm (rust_dsl)) (seam_refactor (vein))) (seam_refactored_skill_vm (rust_dsl) (vein)) :when ((active_capability "cap:structural_refactoring")))
+; [fuse-steel-interchange] Enforce lossless Nickel/Rust/Steel DTO boundaries via Kamacite + Basalt UCAN contracts
+(rewrite (guard (skill_vm (sexpr)) (interchange_bridge (kamacite_basalt))) (typed_steel_bridge (sexpr) (kamacite_basalt)) :when ((active_capability "cap:typed_interchange")))
+; [law-zero-drift-grow-rwkv7] Wave Y5+Y1 empirical law (Note 27): growing RWKV-7 24L -> 26L (+2 identity-residual layers + zero-init sparse expert, +6.94% params) preserves exact 0.0 birth drift across 1,048,576 live logits
+(rewrite (zero_drift_grow (rwkv7_24l) (layers_2l) (sparse_expert)) (exact_zero_drift_grown_26l (rwkv7_26l_plus_6p94pct) (birth_drift_zero)) :when ((active_capability "cap:zero_drift_growth")))
+; [law-nullspace-sleep-consolidation] Wave Y5+Y1 empirical law (Note 27): DEV-routed sparse expert + retention-nullspace lm_head yields 0/12 base-skill regressions and 36/36 unseen held-out NLL drop (t=-14.36)
+(rewrite (sleep_consolidate (compose (routed_sparse_expert) (nullspace_lm_head)) (dev_traces)) (zero_regression_sleep_consolidated (routed_sparse_expert) (nullspace_lm_head)) :when ((active_capability "cap:nullspace_sleep_consolidation")))
+; [law-frozen-backbone-comms-prefer-discrete] Wave Z1-Z3 empirical law (Notes 25/26/28): across 9 post-hoc latent-comms mechanisms on frozen RWKV-7 none cleared p_1 < 0.05 over solo controls; prefer compact discrete program/text tokens (96 B, 19/48)
+(rewrite (frozen_backbone_comms (rwkv7) (post_hoc_latent_bridge)) (frozen_backbone_comms (rwkv7) (compact_discrete_program_or_text)) :when ((active_capability "cap:discrete_swarm_comms")))
+; [law-zero-check-upgrade-symmetric-dsl] Wave X3-e empirical law (Note 26): eliminate 12/32 asymmetric Lisp compile-fault recall loss by upgrading to symmetric imperative dual DSLs
+(rewrite (zero_check_self_verify (asymmetric_rust_sexpr)) (zero_check_self_verify (symmetric_dual_dsl)) :when ((active_capability "cap:zero_check_self_verify")))
+; [law-zero-check-symmetric-dual-dsl] Wave X3-d/X3-e empirical law (Note 26): zero-check symmetric dual-DSL consensus achieves 100% precision (0 false consensus) and 7/7 live counterexample differential repair
+(rewrite (zero_check_self_verify (symmetric_dual_dsl)) (counterexample_repaired_consensus_100pct (rust_dsl) (python_subset_dsl)) :when ((active_capability "cap:zero_check_self_verify")))
+
+; === Seeded Candidate Architectures ===
+; arch-01-retractable-sssm-bt-fabric: Retractable RWKV-7 SSSM + Behavior-Tree + Fabric-Lab Delta-S Swarm
+(let arch-01-retractable-sssm-bt-fabric (compose (guard (latent_comm (delta_s) (bt_guard)) (retract_guard (mneme_lineage))) (fabric_transfer (fabric_delta_s))))
+; arch-02-quarantined-sleep-skill-loop: Cryptographically Quarantined Skill-VM -> Sleep LoRA Consolidation
+(let arch-02-quarantined-sleep-skill-loop (compose (skill_vm (rust_dsl)) (guard (sleep_consolidate (dev_traces) (lora)) (crypto_split_audit (data_lab_sha256)))))
+; arch-03-verified-growing-rwkv7-blind: Zero-Init Growing RWKV-7 + Noble Formal Verification + Blind Lockbox Falsifier
+(let arch-03-verified-growing-rwkv7-blind (verify (verify (compose (spawn_expert (rwkv7) (zero_init)) (loop_block (rwkv7))) (formal_verify (noble))) (zero_chk_verify (falsifier_swarm))))
+; arch-04-sandboxed-fused-sssm-bt: Capability-Sandboxed Looped RWKV-7 + Latent Delta-S Behavior Tree
+(let arch-04-sandboxed-fused-sssm-bt (guard (compose (loop_block (rwkv7)) (latent_comm (delta_s) (bt_guard))) (cap_sandbox (bounded_exec))))
+; arch-05-formally-verified-rust-dsl-vm: Blind-Certified Aeneas-Verified Rust-DSL Skill VM
+(let arch-05-formally-verified-rust-dsl-vm (verify (verify (skill_vm (rust_dsl)) (formal_verify (aeneas))) (zero_chk_verify (falsifier_swarm))))
+; arch-06-seam-refactored-rust-dsl-sleep: Vein Seam-Refactored Rust-DSL Skill Cache + Sleep Consolidation
+(let arch-06-seam-refactored-rust-dsl-sleep (compose (compose (skill_vm (rust_dsl)) (seam_refactor (vein))) (sleep_consolidate (dev_traces) (lora))))
+; arch-07-valence-attested-campaign-frontier: Valence-Attested Campaign Frontier + Blind Falsifier Gate
+(let arch-07-valence-attested-campaign-frontier (verify (verify (bounded_frontier (campaign_core)) (evidence_ir (valence))) (zero_chk_verify (falsifier_swarm))))
+; arch-08-typed-steel-ucan-bridge: Kamacite + Basalt UCAN-Guarded Steel/S-Expr Skill Interchange
+(let arch-08-typed-steel-ucan-bridge (verify (guard (skill_vm (sexpr)) (interchange_bridge (kamacite_basalt))) (zero_chk_verify (falsifier_swarm))))
+; arch-09-zero-drift-grow-rwkv7-24l-to-26l: Wave Y5+Y1 Exact 0.0-Drift RWKV-7 24L -> 26L + Sparse Expert (+6.94% Params)
+(let arch-09-zero-drift-grow-rwkv7-24l-to-26l (zero_drift_grow (rwkv7_24l) (layers_2l) (sparse_expert)))
+; arch-10-nullspace-sleep-routed-expert: Wave Y5+Y1 Routed Sparse Expert + Nullspace LM-Head Sleep Consolidation (0 Regressions, 36/36 NLL Drop)
+(let arch-10-nullspace-sleep-routed-expert (sleep_consolidate (compose (routed_sparse_expert) (nullspace_lm_head)) (dev_traces)))
+; arch-11-frozen-rwkv7-discrete-swarm-comms: Wave Z1-Z3 Frozen-Backbone RWKV-7 Comms: Prefer Compact Discrete Program/Text Over Post-Hoc Latent Bridge
+(let arch-11-frozen-rwkv7-discrete-swarm-comms (frozen_backbone_comms (rwkv7) (post_hoc_latent_bridge)))
+; arch-12-zero-check-symmetric-dual-dsl-repair: Wave X3-d/X3-e Zero-Check Symmetric Dual-DSL Counterexample Differential Repair (100% Precision)
+(let arch-12-zero-check-symmetric-dual-dsl-repair (zero_check_self_verify (asymmetric_rust_sexpr)))
+
+(run 12)
+
+; === Extracted Minimal-Cost Architectures ===
+; arch-03-verified-growing-rwkv7-blind | cost 178 -> 55 (saving -123) | (blind_certified (verified_growing_rwkv7 noble zero_init) falsifier_swarm)
+; arch-04-sandboxed-fused-sssm-bt | cost 131 -> 31 (saving -100) | (sandboxed_rsi_loop rwkv7 bounded_exec)
+; arch-01-retractable-sssm-bt-fabric | cost 126 -> 35 (saving -91) | (fabric_retractable_swarm delta_s fabric_delta_s)
+; arch-05-formally-verified-rust-dsl-vm | cost 110 -> 52 (saving -58) | (blind_certified (formally_verified_skill_vm rust_dsl aeneas) falsifier_swarm)
+; arch-08-typed-steel-ucan-bridge | cost 130 -> 75 (saving -55) | (blind_certified (typed_steel_bridge sexpr kamacite_basalt) falsifier_swarm)
+; arch-07-valence-attested-campaign-frontier | cost 101 -> 49 (saving -52) | (blind_certified (valence_attested_frontier campaign_core valence) falsifier_swarm)
+; arch-02-quarantined-sleep-skill-loop | cost 132 -> 80 (saving -52) | (compose (skill_vm rust_dsl) (quarantined_sleep_lora dev_traces data_lab_sha256))
+; arch-10-nullspace-sleep-routed-expert | cost 74 -> 30 (saving -44) | (zero_regression_sleep_consolidated routed_sparse_expert nullspace_lm_head)
+; arch-06-seam-refactored-rust-dsl-sleep | cost 142 -> 99 (saving -43) | (compose (sleep_consolidate dev_traces lora) (seam_refactored_skill_vm rust_dsl vein))
+; arch-11-frozen-rwkv7-discrete-swarm-comms | cost 74 -> 37 (saving -37) | (frozen_backbone_comms rwkv7 compact_discrete_program_or_text)
+; arch-09-zero-drift-grow-rwkv7-24l-to-26l | cost 54 -> 25 (saving -29) | (exact_zero_drift_grown_26l rwkv7_26l_plus_6p94pct birth_drift_zero)
+; arch-12-zero-check-symmetric-dual-dsl-repair | cost 56 -> 27 (saving -29) | (counterexample_repaired_consensus_100pct rust_dsl python_subset_dsl)

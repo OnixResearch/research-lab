@@ -566,12 +566,29 @@ impl Default for CostModel {
             ("vein", 8),
             ("valence", 7),
             ("kamacite_basalt", 9),
+            // Wave Y5+Y1, Z1-Z3, X3-d/X3-e empirical law leaf tokens (Vault Notes 26-28)
+            ("rwkv7_24l", 12),
+            ("layers_2l", 8),
+            ("sparse_expert", 10),
+            ("rwkv7_26l_plus_6p94pct", 9),
+            ("birth_drift_zero", 4),
+            ("routed_sparse_expert", 10),
+            ("nullspace_lm_head", 9),
+            ("post_hoc_latent_bridge", 46), // empirically failed p_1 >= 0.119 across 9 Z1-Z3 mechanisms
+            ("compact_discrete_program_or_text", 9), // empirically 19/48, 96 B/task on frozen RWKV-7
+            ("asymmetric_rust_sexpr", 34), // 12/32 recall loss on hard 4-tier Lisp conditionals (X3-e)
+            ("symmetric_dual_dsl", 12),
+            ("python_subset_dsl", 8),
+            ("sleep_prefix_state_ungated", 36), // 1/12 retention bleed on held-out probes (Y5 Arm 3)
             // Base component constructors
             ("loop_block", 18),
             ("skill_vm", 18),
             ("sleep_consolidate", 22),
             ("latent_comm", 20),
             ("spawn_expert", 22),
+            ("zero_drift_grow", 24),
+            ("frozen_backbone_comms", 18),
+            ("zero_check_self_verify", 22),
             ("formal_verify", 15),
             ("zero_chk_verify", 14),
             ("retract_guard", 12),
@@ -600,6 +617,9 @@ impl Default for CostModel {
             ("valence_attested_frontier", 12),
             ("seam_refactored_skill_vm", 14),
             ("typed_steel_bridge", 16),
+            ("exact_zero_drift_grown_26l", 12),
+            ("zero_regression_sleep_consolidated", 11),
+            ("counterexample_repaired_consensus_100pct", 11),
         ] {
             m.insert(op.to_string(), cost);
         }
@@ -853,6 +873,69 @@ pub fn build_onix_rewrite_rules() -> Vec<RewriteRule> {
             required_facts: vec!["cap:typed_interchange".to_string()],
             rationale: "Enforce lossless Nickel/Rust/Steel DTO boundaries via Kamacite + Basalt UCAN contracts".to_string(),
         },
+        // === Verified Empirical Architectural Laws (Vault Notes 26-28: Waves Z1-Z3, Y5+Y1, X3-d/X3-e) ===
+        RewriteRule {
+            name: "law-zero-drift-grow-rwkv7".to_string(),
+            lhs: a(
+                "zero_drift_grow",
+                vec![l("rwkv7_24l"), l("layers_2l"), l("sparse_expert")],
+            ),
+            rhs: a(
+                "exact_zero_drift_grown_26l",
+                vec![l("rwkv7_26l_plus_6p94pct"), l("birth_drift_zero")],
+            ),
+            required_facts: vec!["cap:zero_drift_growth".to_string()],
+            rationale: "Wave Y5+Y1 empirical law (Note 27): growing RWKV-7 24L -> 26L (+2 identity-residual layers + zero-init sparse expert, +6.94% params) preserves exact 0.0 birth drift across 1,048,576 live logits".to_string(),
+        },
+        RewriteRule {
+            name: "law-nullspace-sleep-consolidation".to_string(),
+            lhs: a(
+                "sleep_consolidate",
+                vec![
+                    a(
+                        "compose",
+                        vec![l("routed_sparse_expert"), l("nullspace_lm_head")],
+                    ),
+                    l("dev_traces"),
+                ],
+            ),
+            rhs: a(
+                "zero_regression_sleep_consolidated",
+                vec![l("routed_sparse_expert"), l("nullspace_lm_head")],
+            ),
+            required_facts: vec!["cap:nullspace_sleep_consolidation".to_string()],
+            rationale: "Wave Y5+Y1 empirical law (Note 27): DEV-routed sparse expert + retention-nullspace lm_head yields 0/12 base-skill regressions and 36/36 unseen held-out NLL drop (t=-14.36)".to_string(),
+        },
+        RewriteRule {
+            name: "law-frozen-backbone-comms-prefer-discrete".to_string(),
+            lhs: a(
+                "frozen_backbone_comms",
+                vec![l("rwkv7"), l("post_hoc_latent_bridge")],
+            ),
+            rhs: a(
+                "frozen_backbone_comms",
+                vec![l("rwkv7"), l("compact_discrete_program_or_text")],
+            ),
+            required_facts: vec!["cap:discrete_swarm_comms".to_string()],
+            rationale: "Wave Z1-Z3 empirical law (Notes 25/26/28): across 9 post-hoc latent-comms mechanisms on frozen RWKV-7 none cleared p_1 < 0.05 over solo controls; prefer compact discrete program/text tokens (96 B, 19/48)".to_string(),
+        },
+        RewriteRule {
+            name: "law-zero-check-upgrade-symmetric-dsl".to_string(),
+            lhs: a("zero_check_self_verify", vec![l("asymmetric_rust_sexpr")]),
+            rhs: a("zero_check_self_verify", vec![l("symmetric_dual_dsl")]),
+            required_facts: vec!["cap:zero_check_self_verify".to_string()],
+            rationale: "Wave X3-e empirical law (Note 26): eliminate 12/32 asymmetric Lisp compile-fault recall loss by upgrading to symmetric imperative dual DSLs".to_string(),
+        },
+        RewriteRule {
+            name: "law-zero-check-symmetric-dual-dsl".to_string(),
+            lhs: a("zero_check_self_verify", vec![l("symmetric_dual_dsl")]),
+            rhs: a(
+                "counterexample_repaired_consensus_100pct",
+                vec![l("rust_dsl"), l("python_subset_dsl")],
+            ),
+            required_facts: vec!["cap:zero_check_self_verify".to_string()],
+            rationale: "Wave X3-d/X3-e empirical law (Note 26): zero-check symmetric dual-DSL consensus achieves 100% precision (0 false consensus) and 7/7 live counterexample differential repair".to_string(),
+        },
     ]
 }
 
@@ -1020,6 +1103,45 @@ pub fn run_architecture_saturation(
             ),
             vec!["cap:typed_interchange", "cap:blind_lockbox"],
         ),
+        (
+            "arch-09-zero-drift-grow-rwkv7-24l-to-26l",
+            "Wave Y5+Y1 Exact 0.0-Drift RWKV-7 24L -> 26L + Sparse Expert (+6.94% Params)",
+            a(
+                "zero_drift_grow",
+                vec![leaf("rwkv7_24l"), leaf("layers_2l"), leaf("sparse_expert")],
+            ),
+            vec!["cap:zero_drift_growth"],
+        ),
+        (
+            "arch-10-nullspace-sleep-routed-expert",
+            "Wave Y5+Y1 Routed Sparse Expert + Nullspace LM-Head Sleep Consolidation (0 Regressions, 36/36 NLL Drop)",
+            a(
+                "sleep_consolidate",
+                vec![
+                    a(
+                        "compose",
+                        vec![leaf("routed_sparse_expert"), leaf("nullspace_lm_head")],
+                    ),
+                    leaf("dev_traces"),
+                ],
+            ),
+            vec!["cap:nullspace_sleep_consolidation"],
+        ),
+        (
+            "arch-11-frozen-rwkv7-discrete-swarm-comms",
+            "Wave Z1-Z3 Frozen-Backbone RWKV-7 Comms: Prefer Compact Discrete Program/Text Over Post-Hoc Latent Bridge",
+            a(
+                "frozen_backbone_comms",
+                vec![leaf("rwkv7"), leaf("post_hoc_latent_bridge")],
+            ),
+            vec!["cap:discrete_swarm_comms"],
+        ),
+        (
+            "arch-12-zero-check-symmetric-dual-dsl-repair",
+            "Wave X3-d/X3-e Zero-Check Symmetric Dual-DSL Counterexample Differential Repair (100% Precision)",
+            a("zero_check_self_verify", vec![leaf("asymmetric_rust_sexpr")]),
+            vec!["cap:zero_check_self_verify"],
+        ),
     ];
 
     let mut seeded_roots = Vec::new();
@@ -1095,11 +1217,22 @@ fn export_egglog_source(
     out.push_str("  (delta_s) (bt_guard) (zero_init) (noble) (aeneas) (falsifier_swarm)\n");
     out.push_str("  (mneme_lineage) (data_lab_sha256) (campaign_core) (systems_rlm)\n");
     out.push_str("  (fabric_delta_s) (bounded_exec) (vein) (valence) (kamacite_basalt)\n");
+    out.push_str(
+        "  (rwkv7_24l) (layers_2l) (sparse_expert) (rwkv7_26l_plus_6p94pct) (birth_drift_zero)\n",
+    );
+    out.push_str("  (routed_sparse_expert) (nullspace_lm_head) (post_hoc_latent_bridge)\n");
+    out.push_str(
+        "  (compact_discrete_program_or_text) (asymmetric_rust_sexpr) (symmetric_dual_dsl)\n",
+    );
+    out.push_str("  (python_subset_dsl) (sleep_prefix_state_ungated)\n");
     out.push_str("  (loop_block Arch)\n");
     out.push_str("  (skill_vm Arch)\n");
     out.push_str("  (sleep_consolidate Arch Arch)\n");
     out.push_str("  (latent_comm Arch Arch)\n");
     out.push_str("  (spawn_expert Arch Arch)\n");
+    out.push_str("  (zero_drift_grow Arch Arch Arch)\n");
+    out.push_str("  (frozen_backbone_comms Arch Arch)\n");
+    out.push_str("  (zero_check_self_verify Arch)\n");
     out.push_str("  (formal_verify Arch)\n");
     out.push_str("  (zero_chk_verify Arch)\n");
     out.push_str("  (retract_guard Arch)\n");
@@ -1125,7 +1258,10 @@ fn export_egglog_source(
     out.push_str("  (sandboxed_rsi_loop Arch Arch)\n");
     out.push_str("  (valence_attested_frontier Arch Arch)\n");
     out.push_str("  (seam_refactored_skill_vm Arch Arch)\n");
-    out.push_str("  (typed_steel_bridge Arch Arch))\n\n");
+    out.push_str("  (typed_steel_bridge Arch Arch)\n");
+    out.push_str("  (exact_zero_drift_grown_26l Arch Arch)\n");
+    out.push_str("  (zero_regression_sleep_consolidated Arch Arch)\n");
+    out.push_str("  (counterexample_repaired_consensus_100pct Arch Arch))\n\n");
 
     out.push_str("(relation active_capability (String))\n");
     for fact in active_facts {
@@ -1256,6 +1392,10 @@ mod tests {
             "cap:evidence_ir",
             "cap:structural_refactoring",
             "cap:typed_interchange",
+            "cap:zero_drift_growth",
+            "cap:nullspace_sleep_consolidation",
+            "cap:discrete_swarm_comms",
+            "cap:zero_check_self_verify",
         ] {
             facts.insert(cap.to_string());
         }
@@ -1264,6 +1404,37 @@ mod tests {
         assert!(out.stats.enodes > out.stats.eclasses);
         assert!(out.extracted_hybrids.iter().all(|h| h.cost_saving > 0));
         assert!(out.egglog_source.contains("(datatype Arch"));
+
+        // Verify all 4 Vault Notes 26-28 empirical laws extract cleanly with strict cost savings.
+        let by_id: BTreeMap<&str, &ExtractedHybrid> = out
+            .extracted_hybrids
+            .iter()
+            .map(|h| (h.candidate_id.as_str(), h))
+            .collect();
+
+        let grow = by_id["arch-09-zero-drift-grow-rwkv7-24l-to-26l"];
+        assert!(grow.extracted_sexpr.contains("exact_zero_drift_grown_26l"));
+        assert!(grow.cost_saving > 0);
+
+        let sleep = by_id["arch-10-nullspace-sleep-routed-expert"];
+        assert!(sleep
+            .extracted_sexpr
+            .contains("zero_regression_sleep_consolidated"));
+        assert!(sleep.cost_saving > 0);
+
+        let comms = by_id["arch-11-frozen-rwkv7-discrete-swarm-comms"];
+        assert!(comms
+            .extracted_sexpr
+            .contains("compact_discrete_program_or_text"));
+        assert!(!comms.extracted_sexpr.contains("post_hoc_latent_bridge"));
+        assert!(comms.cost_saving > 0);
+
+        let diff_repair = by_id["arch-12-zero-check-symmetric-dual-dsl-repair"];
+        assert!(diff_repair
+            .extracted_sexpr
+            .contains("counterexample_repaired_consensus_100pct"));
+        assert!(diff_repair.extracted_sexpr.contains("python_subset_dsl"));
+        assert!(diff_repair.cost_saving > 0);
     }
 
     #[test]
@@ -1272,5 +1443,41 @@ mod tests {
         let rust_dsl = RecExpr::app("skill_vm", vec![RecExpr::atom("rust_dsl")]);
         let sexpr = RecExpr::app("skill_vm", vec![RecExpr::atom("sexpr")]);
         assert!(cost.expr_cost(&rust_dsl) < cost.expr_cost(&sexpr));
+    }
+
+    #[test]
+    fn wave_z3_and_y5_cost_ordering_laws_hold() {
+        let cost = CostModel::default();
+        let discrete = RecExpr::app(
+            "frozen_backbone_comms",
+            vec![
+                RecExpr::atom("rwkv7"),
+                RecExpr::atom("compact_discrete_program_or_text"),
+            ],
+        );
+        let post_hoc_latent = RecExpr::app(
+            "frozen_backbone_comms",
+            vec![
+                RecExpr::atom("rwkv7"),
+                RecExpr::atom("post_hoc_latent_bridge"),
+            ],
+        );
+        assert!(cost.expr_cost(&discrete) < cost.expr_cost(&post_hoc_latent));
+
+        let nullspace_sleep = RecExpr::app(
+            "zero_regression_sleep_consolidated",
+            vec![
+                RecExpr::atom("routed_sparse_expert"),
+                RecExpr::atom("nullspace_lm_head"),
+            ],
+        );
+        let ungated_prefix = RecExpr::app(
+            "sleep_consolidate",
+            vec![
+                RecExpr::atom("sleep_prefix_state_ungated"),
+                RecExpr::atom("dev_traces"),
+            ],
+        );
+        assert!(cost.expr_cost(&nullspace_sleep) < cost.expr_cost(&ungated_prefix));
     }
 }

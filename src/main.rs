@@ -12,8 +12,12 @@ fn print_usage() {
          USAGE:\n\
            research-lab reconcile --rsi-lab <DIR> --onix-root <DIR> --out <NEW_DIR> [OPTIONS]\n\n\
          OPTIONS:\n\
-           --mneme-workspace <DIR>     Optional live read-only mneme workspace directory\n\
+           --mneme-vault <DIR>         Live read-only Mneme vault queried via real `mneme` CLI\n\
+           --mneme-workspace <DIR>     Backwards-compatible alias for --mneme-vault\n\
+           --mneme-scope <SCOPE>       Optional Mneme scope override (default: discovered scopes or project:rsi-lab)\n\
+           --mneme-at <RFC3339>        Optional deterministic timestamp for Mneme belief/conflict queries\n\
            --mneme-snapshot <FILE>     Optional pre-captured `mneme workspace snapshot` JSON\n\
+           --offline                   Hermetic zero-dep offline mode (skip live `mneme` CLI subprocess calls)\n\
            --cairn-changes-out <DIR>   Optional directory to emit top Cairn hypothesis proposals\n\
            --max-cairn-proposals <N>   Max Cairn proposals to emit (default: 4)\n\
            --no-org-catalog            Exclude unmeasured org repo capability catalog entries\n\
@@ -45,6 +49,9 @@ fn main() -> ExitCode {
     let mut out_dir: Option<PathBuf> = None;
     let mut mneme_workspace_dir: Option<PathBuf> = None;
     let mut mneme_snapshot_file: Option<PathBuf> = None;
+    let mut mneme_scope: Option<String> = None;
+    let mut mneme_at: Option<String> = None;
+    let mut offline = false;
     let mut cairn_changes_out: Option<PathBuf> = None;
     let mut max_cairn_proposals: usize = 4;
     let mut include_org_catalog = true;
@@ -64,13 +71,24 @@ fn main() -> ExitCode {
                 i += 1;
                 out_dir = args.get(i).map(PathBuf::from);
             }
-            "--mneme-workspace" => {
+            "--mneme-vault" | "--mneme-workspace" => {
                 i += 1;
                 mneme_workspace_dir = args.get(i).map(PathBuf::from);
+            }
+            "--mneme-scope" => {
+                i += 1;
+                mneme_scope = args.get(i).cloned();
+            }
+            "--mneme-at" => {
+                i += 1;
+                mneme_at = args.get(i).cloned();
             }
             "--mneme-snapshot" => {
                 i += 1;
                 mneme_snapshot_file = args.get(i).map(PathBuf::from);
+            }
+            "--offline" => {
+                offline = true;
             }
             "--cairn-changes-out" => {
                 i += 1;
@@ -118,6 +136,10 @@ fn main() -> ExitCode {
             onix_root_dir,
             mneme_workspace_dir,
             mneme_snapshot_file,
+            mneme_scope,
+            mneme_at,
+            mneme_bin: None,
+            offline,
             include_org_catalog,
         },
         out_dir,
@@ -131,6 +153,14 @@ fn main() -> ExitCode {
             println!(
                 "  vault_notes={} sibling_evidence={}",
                 summary.vault_notes_count, summary.sibling_evidence_count
+            );
+            println!(
+                "  mneme_bridge: live_cli={} beliefs={} conflicts={} corroborations={} extraction_candidates={}",
+                summary.mneme_live_cli_active,
+                summary.mneme_beliefs_count,
+                summary.mneme_conflicts_count,
+                summary.mneme_corroborations_count,
+                summary.mneme_extraction_candidates_count
             );
             println!(
                 "  datalog: edb={} idb={} total={} strata={} iters={}",

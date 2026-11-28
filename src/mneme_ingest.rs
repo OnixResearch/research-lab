@@ -7,11 +7,13 @@
 
 use crate::datalog::Database;
 use crate::json::{parse_json, JsonValue};
+use crate::mneme_bridge::{
+    ingest_bridge_into_datalog, MnemeBridgeReport, MnemeCliBridge, PROVENANCE_CROSS_REPO_DATALOG,
+};
 use crate::sha256::sha256_hex;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EvidenceClass {
@@ -74,6 +76,7 @@ pub struct IngestResult {
     pub vault_notes: Vec<VaultNoteSummary>,
     pub sibling_evidence: Vec<SiblingEvidenceSummary>,
     pub mneme: MnemeWorkspaceInfo,
+    pub mneme_bridge: MnemeBridgeReport,
     pub edb: Database,
     pub active_capabilities: BTreeSet<String>,
     pub mechanism_evidence_class: BTreeMap<String, String>,
@@ -86,6 +89,10 @@ pub struct IngestConfig {
     pub onix_root_dir: PathBuf,
     pub mneme_workspace_dir: Option<PathBuf>,
     pub mneme_snapshot_file: Option<PathBuf>,
+    pub mneme_scope: Option<String>,
+    pub mneme_at: Option<String>,
+    pub mneme_bin: Option<PathBuf>,
+    pub offline: bool,
     pub include_org_catalog: bool,
 }
 
@@ -118,12 +125,17 @@ pub fn ingest_all(cfg: &IngestConfig) -> Result<IngestResult, String> {
     )?;
     lab_artifact_counts.insert("rsi-lab".to_string(), vault_notes.len());
 
-    // 2. Ingest optional live Mneme workspace or pre-captured snapshot (graceful offline degradation)
-    let mneme = ingest_mneme_workspace(
-        cfg.mneme_workspace_dir.as_deref(),
-        cfg.mneme_snapshot_file.as_deref(),
-        &mut db,
-    );
+    // 2. Query live Mneme CLI backend bridge (or pre-captured snapshot / clean `--offline` fallback)
+    let mneme_bridge = ingest_mneme_bridge(cfg, &mut db);
+    let mneme = MnemeWorkspaceInfo {
+        mode: mneme_bridge.mode.clone(),
+        revision: mneme_bridge.revision.clone(),
+        manifest_digest: mneme_bridge.manifest_digest.clone(),
+        record_count: mneme_bridge.record_count,
+        blob_count: mneme_bridge.blob_count,
+        sequence: mneme_bridge.sequence,
+        working_doc_count: mneme_bridge.working_doc_count,
+    };
 
     // 3. Ingest retained sibling-lab evidence & local repo headers under `--onix-root`
     let mut sibling_evidence = Vec::new();
@@ -197,12 +209,28 @@ pub fn ingest_all(cfg: &IngestConfig) -> Result<IngestResult, String> {
     // Cross-vault supersession links grounded in observed facts
     wire_cross_vault_links(&mut db);
 
+    // Explicitly attribute cross-repo claims that did not originate from live Mneme CLI.
+    let existing_claims = db.relation_vec("claim");
+    let mneme_attributed: BTreeSet<String> = db
+        .relation_vec("claim_provenance")
+        .into_iter()
+        .filter_map(|t| t.into_iter().next())
+        .collect();
+    for tuple in existing_claims {
+        if let Some(cid) = tuple.first() {
+            if !mneme_attributed.contains(cid) {
+                db.insert_strs("claim_provenance", &[cid, PROVENANCE_CROSS_REPO_DATALOG]);
+            }
+        }
+    }
+
     sibling_evidence.sort_by(|a, b| a.lab.cmp(&b.lab).then_with(|| a.rel_path.cmp(&b.rel_path)));
 
     Ok(IngestResult {
         vault_notes,
         sibling_evidence,
         mneme,
+        mneme_bridge,
         edb: db,
         active_capabilities,
         mechanism_evidence_class,
@@ -755,142 +783,230 @@ fn extract_rsi_note_facts(
     if lower.contains("mneme") && lower.contains("retract") {
         caps.insert("cap:retractable_state".to_string());
     }
+
+    // Vault Note 26 — Wave Z2 (drift-subtracted latent comms) & Waves X3-d / X3-e (zero-check dual-language differential repair)
+    if verdicts
+        .iter()
+        .any(|v| v == "LATENT_INTERFERENCE_NO_SIGNIFICANT_TRANSFER_OVER_SOLO")
+    {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_z2_drift_sub_latent_negative",
+                "rsi-lab",
+                "frozen_rwkv7_training_free_latent_transfer",
+                "LATENT_INTERFERENCE_NO_SIGNIFICANT_TRANSFER_OVER_SOLO",
+                "negative",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "frozen_backbone_latent_interference",
+                "discrete_swarm_comms",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "retracted",
+            &["training_free_rwkv7_wkv_state_splicing_comms"],
+        );
+    }
+    if verdicts
+        .iter()
+        .any(|v| v == "GO_ZERO_CHK_DUAL_LANG_VERIFIED_SUITE_SATURATED_FOR_INKLING2")
+    {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_x3d_zero_chk_dual_lang",
+                "rsi-lab",
+                "zero_check_dual_lang_consensus",
+                "GO_ZERO_CHK_DUAL_LANG_VERIFIED_SUITE_SATURATED_FOR_INKLING2",
+                "positive",
+                rel_path,
+            ],
+        );
+        caps.insert("cap:zero_check_self_verify".to_string());
+    }
+    if verdicts
+        .iter()
+        .any(|v| v == "LIVE_DIFF_REPAIR_VERIFIED_100PCT_PRECISION_WITH_ASYMMETRIC_LISP_RECALL_LOSS")
+    {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_x3e_live_diff_repair_100pct_precision",
+                "rsi-lab",
+                "zero_check_differential_repair_precision",
+                "LIVE_DIFF_REPAIR_VERIFIED_100PCT_PRECISION_WITH_ASYMMETRIC_LISP_RECALL_LOSS",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "symmetric_dual_dsl_counterexample_repair",
+                "zero_check_self_verify",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "symmetric_dual_dsl_counterexample_repair".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "asymmetric_secondary_dsl_compile_recall_loss",
+                "typed_interchange",
+                rel_path,
+            ],
+        );
+        caps.insert("cap:zero_check_self_verify".to_string());
+    }
+
+    // Vault Note 27 — Wave Y5 + Y1 (exact 0.0-drift 24L -> 26L sparse-expert growth & nullspace sleep consolidation)
+    if verdicts
+        .iter()
+        .any(|v| v == "GROWTH_EXACT_ZERO_DRIFT_AND_SLEEP_CONSOLIDATION_IMPROVED_SYNTHESIS_AND_NLL")
+    {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_y5_y1_zero_drift_grow_and_sleep",
+                "rsi-lab",
+                "zero_drift_parameter_growth_and_sleep_consolidation",
+                "GROWTH_EXACT_ZERO_DRIFT_AND_SLEEP_CONSOLIDATION_IMPROVED_SYNTHESIS_AND_NLL",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "zero_drift_24l_to_26l_sparse_expert",
+                "zero_drift_growth",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "zero_drift_24l_to_26l_sparse_expert".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "routed_sparse_expert_nullspace_lm_head",
+                "nullspace_sleep_consolidation",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "routed_sparse_expert_nullspace_lm_head".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "ungated_recurrent_state_prefix_retention_bleed",
+                "retractable_state",
+                rel_path,
+            ],
+        );
+        caps.insert("cap:zero_drift_growth".to_string());
+        caps.insert("cap:nullspace_sleep_consolidation".to_string());
+        caps.insert("cap:sleep_consolidation".to_string());
+    }
+
+    // Vault Note 28 — Wave Z3 (compact BF16 CommBridge negative result -> frozen-backbone comms empirical law)
+    if verdicts
+        .iter()
+        .any(|v| v == "LATENT_BRIDGE_NO_SIGNIFICANT_TRANSFER_OVER_SOLO_BRIDGE")
+    {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_z3_frozen_backbone_comms_law",
+                "rsi-lab",
+                "frozen_rwkv7_post_hoc_latent_bridge",
+                "LATENT_BRIDGE_NO_SIGNIFICANT_TRANSFER_OVER_SOLO_BRIDGE",
+                "negative",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "compact_discrete_program_or_text_comms",
+                "discrete_swarm_comms",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "compact_discrete_program_or_text_comms".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "post_hoc_bilinear_bridge_ood_entity_overfit",
+                "state_exchange",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "retracted",
+            &["post_hoc_frozen_rwkv7_latent_bridge_beats_text"],
+        );
+        caps.insert("cap:discrete_swarm_comms".to_string());
+    }
 }
 
-fn ingest_mneme_workspace(
-    ws_dir: Option<&Path>,
-    snapshot_file: Option<&Path>,
-    db: &mut Database,
-) -> MnemeWorkspaceInfo {
-    // Path 1: Pre-captured snapshot JSON file (works offline on any host)
-    if let Some(snap_path) = snapshot_file {
-        if let Ok(raw) = fs::read_to_string(snap_path) {
-            if let Ok(val) = parse_json(&raw) {
-                let manifest_digest = val
-                    .get("manifestDigest")
-                    .and_then(JsonValue::as_str)
-                    .map(ToString::to_string);
-                let revision = val
-                    .get("revision")
-                    .and_then(JsonValue::as_str)
-                    .or_else(|| val.get("parent").and_then(JsonValue::as_str))
-                    .map(ToString::to_string);
-                let record_count = val
-                    .get("records")
-                    .and_then(JsonValue::as_array)
-                    .map(|a| a.len() as i64)
-                    .or_else(|| val.get("recordCount").and_then(JsonValue::as_i64));
-                let blob_count = val.get("blobCount").and_then(JsonValue::as_i64);
-                let sequence = val.get("sequence").and_then(JsonValue::as_i64);
+fn ingest_mneme_bridge(cfg: &IngestConfig, db: &mut Database) -> MnemeBridgeReport {
+    // Explicit hermetic `--offline` mode skips all external `mneme` subprocess invocations.
+    if cfg.offline {
+        let report = MnemeBridgeReport::offline("offline_committed_vault", 0);
+        ingest_bridge_into_datalog(&report, db);
+        return report;
+    }
 
-                if let Some(records) = val.get("records").and_then(JsonValue::as_array) {
-                    for rec in records {
-                        if let (Some(rid), Some(kind), Some(scope)) = (
-                            rec.get("recordId").and_then(JsonValue::as_str),
-                            rec.get("kind").and_then(JsonValue::as_str),
-                            rec.get("scope").and_then(JsonValue::as_str),
-                        ) {
-                            db.insert_strs("mneme_record", &[rid, kind, scope]);
-                        }
-                    }
-                }
-                return MnemeWorkspaceInfo {
-                    mode: "precaptured_mneme_snapshot".to_string(),
-                    revision,
-                    manifest_digest,
-                    record_count,
-                    blob_count,
-                    sequence,
-                    working_doc_count: 0,
-                };
-            }
+    // Path 1: Pre-captured snapshot JSON file (works offline on any host).
+    if let Some(snap_path) = cfg.mneme_snapshot_file.as_deref() {
+        if let Some(report) = MnemeCliBridge::parse_precaptured_snapshot(snap_path) {
+            ingest_bridge_into_datalog(&report, db);
+            return report;
         }
     }
 
-    // Path 2: Live read-only `mneme workspace status` + `mneme workspace snapshot`
-    if let Some(dir) = ws_dir {
-        if dir.is_dir() {
-            let working_doc_count = count_files_with_ext(&dir.join("working"), "adoc");
-            let status_out = Command::new("mneme")
-                .args(["workspace", "status"])
-                .arg(dir)
-                .output();
-            if let Ok(out) = status_out {
-                if out.status.success() {
-                    let stdout = String::from_utf8_lossy(&out.stdout);
-                    if let Ok(st) = parse_json(&stdout) {
-                        let revision = st
-                            .get("revision")
-                            .and_then(JsonValue::as_str)
-                            .map(ToString::to_string);
-                        let record_count = st.get("recordCount").and_then(JsonValue::as_i64);
-                        let blob_count = st.get("blobCount").and_then(JsonValue::as_i64);
-                        let sequence = st.get("sequence").and_then(JsonValue::as_i64);
-
-                        let mut manifest_digest = None;
-                        if let Ok(snap_out) = Command::new("mneme")
-                            .args(["workspace", "snapshot"])
-                            .arg(dir)
-                            .output()
-                        {
-                            if snap_out.status.success() {
-                                let snap_str = String::from_utf8_lossy(&snap_out.stdout);
-                                if let Ok(sn) = parse_json(&snap_str) {
-                                    manifest_digest = sn
-                                        .get("manifestDigest")
-                                        .and_then(JsonValue::as_str)
-                                        .map(ToString::to_string);
-                                    if let Some(records) =
-                                        sn.get("records").and_then(JsonValue::as_array)
-                                    {
-                                        for rec in records {
-                                            if let (Some(rid), Some(kind), Some(scope)) = (
-                                                rec.get("recordId").and_then(JsonValue::as_str),
-                                                rec.get("kind").and_then(JsonValue::as_str),
-                                                rec.get("scope").and_then(JsonValue::as_str),
-                                            ) {
-                                                db.insert_strs("mneme_record", &[rid, kind, scope]);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        return MnemeWorkspaceInfo {
-                            mode: "live_mneme_workspace".to_string(),
-                            revision,
-                            manifest_digest,
-                            record_count,
-                            blob_count,
-                            sequence,
-                            working_doc_count,
-                        };
-                    }
-                }
-            }
-            // Workspace directory exists, but `mneme` binary offline: degrade cleanly.
-            return MnemeWorkspaceInfo {
-                mode: "offline_working_tree_fallback".to_string(),
-                revision: None,
-                manifest_digest: None,
-                record_count: None,
-                blob_count: None,
-                sequence: None,
-                working_doc_count,
-            };
-        }
+    // Path 2: Live read-only `MnemeCliBridge` against `--mneme-vault <DIR>`.
+    if let Some(vault_dir) = cfg.mneme_workspace_dir.as_deref() {
+        let bridge = match &cfg.mneme_bin {
+            Some(bin) => MnemeCliBridge::with_binary(bin),
+            None => MnemeCliBridge::new(),
+        };
+        let report = bridge.query_vault(
+            vault_dir,
+            cfg.mneme_scope.as_deref(),
+            cfg.mneme_at.as_deref(),
+        );
+        ingest_bridge_into_datalog(&report, db);
+        return report;
     }
 
-    MnemeWorkspaceInfo {
-        mode: "offline_committed_vault".to_string(),
-        revision: None,
-        manifest_digest: None,
-        record_count: None,
-        blob_count: None,
-        sequence: None,
-        working_doc_count: 0,
-    }
+    let report = MnemeBridgeReport::offline("offline_committed_vault", 0);
+    ingest_bridge_into_datalog(&report, db);
+    report
 }
 
 fn ingest_environment_lab(
@@ -1723,6 +1839,11 @@ fn extract_verdict_tokens(text: &str) -> Vec<String> {
         "GO_INKLING2_MINI_LIVE_GB10_VERIFIED",
         "RUST_DSL_OUTPERFORMED_LISP",
         "GO_TRIAD_INKLING2_RAW_LEAP_AND_GEN5_TTS_UNIVERSAL_100PCT",
+        "LATENT_INTERFERENCE_NO_SIGNIFICANT_TRANSFER_OVER_SOLO",
+        "GO_ZERO_CHK_DUAL_LANG_VERIFIED_SUITE_SATURATED_FOR_INKLING2",
+        "LIVE_DIFF_REPAIR_VERIFIED_100PCT_PRECISION_WITH_ASYMMETRIC_LISP_RECALL_LOSS",
+        "GROWTH_EXACT_ZERO_DRIFT_AND_SLEEP_CONSOLIDATION_IMPROVED_SYNTHESIS_AND_NLL",
+        "LATENT_BRIDGE_NO_SIGNIFICANT_TRANSFER_OVER_SOLO_BRIDGE",
     ];
     let mut found = BTreeSet::new();
     for tok in KNOWN_VERDICTS {
@@ -1769,27 +1890,6 @@ fn sorted_subdirs(dir: &Path) -> Vec<PathBuf> {
         .collect();
     out.sort();
     out
-}
-
-fn count_files_with_ext(dir: &Path, ext: &str) -> usize {
-    if !dir.is_dir() {
-        return 0;
-    }
-    let mut count = 0usize;
-    let mut stack = vec![dir.to_path_buf()];
-    while let Some(cur) = stack.pop() {
-        if let Ok(entries) = fs::read_dir(cur) {
-            for entry in entries.filter_map(Result::ok) {
-                let p = entry.path();
-                if p.is_dir() {
-                    stack.push(p);
-                } else if p.extension().and_then(|e| e.to_str()) == Some(ext) {
-                    count += 1;
-                }
-            }
-        }
-    }
-    count
 }
 
 #[cfg(test)]
