@@ -580,6 +580,16 @@ impl Default for CostModel {
             ("symmetric_dual_dsl", 12),
             ("python_subset_dsl", 8),
             ("sleep_prefix_state_ungated", 36), // 1/12 retention bleed on held-out probes (Y5 Arm 3)
+            // Sprint 2 empirical law leaf tokens (Vault Notes 29-35: Waves Z4-Z6, Y6-v2/v3, X3-f/X4/X5)
+            ("token_wise_modular_shared_head", 42), // Y6/Y6-v2 mid-sequence gate drift + 7.95x norm skew
+            ("prompt_locked_routed_head", 9),       // Y6-v3: 115x lower co-firing, 19/36 unified win, 0 ret loss
+            ("qwen3_8b_check_escalation", 10),
+            ("k4_soft_thought_telepathy", 8),       // Z4/Z5: F=128 filler survival & 36/36 RSI synthesis
+            ("multihop_filler_invariant", 8),       // Z6: +81.25 pp over live English text, 1.96x faster compose
+            ("same_model_dual_dsl", 38),            // X5 blind lockbox falsification: 4/8 correlated false consensus
+            ("cross_model_dual_dsl", 10),
+            ("model_a_rust_dsl", 8),
+            ("model_b_py_dsl", 8),
             // Base component constructors
             ("loop_block", 18),
             ("skill_vm", 18),
@@ -589,6 +599,9 @@ impl Default for CostModel {
             ("zero_drift_grow", 24),
             ("frozen_backbone_comms", 18),
             ("zero_check_self_verify", 22),
+            ("modular_compose", 24),
+            ("hybrid_accelerate", 24),
+            ("trained_latent_comms", 22),
             ("formal_verify", 15),
             ("zero_chk_verify", 14),
             ("retract_guard", 12),
@@ -620,6 +633,11 @@ impl Default for CostModel {
             ("exact_zero_drift_grown_26l", 12),
             ("zero_regression_sleep_consolidated", 11),
             ("counterexample_repaired_consensus_100pct", 11),
+            ("prompt_locked_modular_rwkv7", 10),
+            ("super_pareto_hybrid_rwkv7_qwen3", 10),
+            ("trained_multihop_latent_telepathy", 10),
+            ("cross_model_zero_check_consensus", 10),
+            ("tri_pillar_autonomous_rsi_stack", 11),
         ] {
             m.insert(op.to_string(), cost);
         }
@@ -936,6 +954,108 @@ pub fn build_onix_rewrite_rules() -> Vec<RewriteRule> {
             required_facts: vec!["cap:zero_check_self_verify".to_string()],
             rationale: "Wave X3-d/X3-e empirical law (Note 26): zero-check symmetric dual-DSL consensus achieves 100% precision (0 false consensus) and 7/7 live counterexample differential repair".to_string(),
         },
+        // === Verified Sprint-2 Empirical Architectural Laws (Vault Notes 29-35: Waves Z4-Z6, Y6-v2/v3, X5) ===
+        RewriteRule {
+            name: "law-prompt-locked-modular-routed-head".to_string(),
+            lhs: a(
+                "modular_compose",
+                vec![l("rwkv7_26l_plus_6p94pct"), l("token_wise_modular_shared_head")],
+            ),
+            rhs: a(
+                "prompt_locked_modular_rwkv7",
+                vec![l("rwkv7_26l_plus_6p94pct"), l("prompt_locked_routed_head")],
+            ),
+            required_facts: vec!["cap:prompt_locked_modular".to_string()],
+            rationale: "Wave Y6-v3 empirical law (Note 35): locking expert gates at prefill + native RoutedLmHeadDeltas cuts off-diagonal co-firing 115x (0.213 -> 0.00185), eliminates 7.95x norm skew, preserves 12/12 retention, and wins 19/36 unified".to_string(),
+        },
+        RewriteRule {
+            name: "law-check-gated-super-pareto-hybrid".to_string(),
+            lhs: a(
+                "hybrid_accelerate",
+                vec![
+                    a(
+                        "prompt_locked_modular_rwkv7",
+                        vec![l("rwkv7_26l_plus_6p94pct"), l("prompt_locked_routed_head")],
+                    ),
+                    l("qwen3_8b_check_escalation"),
+                ],
+            ),
+            rhs: a(
+                "super_pareto_hybrid_rwkv7_qwen3",
+                vec![l("prompt_locked_routed_head"), l("qwen3_8b_check_escalation")],
+            ),
+            required_facts: vec![
+                "cap:prompt_locked_modular".to_string(),
+                "cap:super_pareto_hybrid".to_string(),
+            ],
+            rationale: "Wave Y6-v2/v3 empirical law (Notes 33 & 35): pure public-check-failure escalation from prompt-locked modular RWKV-7 to Qwen3-8B achieves strict super-Pareto dominance (25/36 vs 24/36, 1.363x speedup, 0 silent false passes)".to_string(),
+        },
+        RewriteRule {
+            name: "law-trained-multihop-latent-telepathy".to_string(),
+            lhs: a(
+                "trained_latent_comms",
+                vec![l("rwkv7"), l("post_hoc_latent_bridge")],
+            ),
+            rhs: a(
+                "trained_multihop_latent_telepathy",
+                vec![l("k4_soft_thought_telepathy"), l("multihop_filler_invariant")],
+            ),
+            required_facts: vec![
+                "cap:trained_latent_telepathy".to_string(),
+                "cap:multihop_latent_supremacy".to_string(),
+            ],
+            rationale: "Wave Z4-Z6 empirical law (Notes 31/32/34): Layer-0 gradient-trained K=4 input-injected latent telepathy survives F=128 filler (p=4.48e-44), lifts synthesis 0/36 -> 36/36, and beats live multi-hop English text by +81.25 pp (p=1.49e-8, 1.96x faster compose)".to_string(),
+        },
+        RewriteRule {
+            name: "law-cross-model-zero-check-consensus".to_string(),
+            lhs: a("zero_check_self_verify", vec![l("same_model_dual_dsl")]),
+            rhs: a(
+                "cross_model_zero_check_consensus",
+                vec![l("model_a_rust_dsl"), l("model_b_py_dsl")],
+            ),
+            required_facts: vec!["cap:cross_model_zero_check".to_string()],
+            rationale: "Wave X5 blind lockbox falsification law (Note 35): same-model dual-DSL suffered 4/8 correlated spec misinterpretations (NO_ADVANCE); eliminate correlated false consensus via cross-model dual-language verification".to_string(),
+        },
+        RewriteRule {
+            name: "law-tri-pillar-rsi-synthesis-fusion".to_string(),
+            lhs: a(
+                "verify",
+                vec![
+                    a(
+                        "compose",
+                        vec![
+                            a(
+                                "super_pareto_hybrid_rwkv7_qwen3",
+                                vec![l("prompt_locked_routed_head"), l("qwen3_8b_check_escalation")],
+                            ),
+                            a(
+                                "trained_multihop_latent_telepathy",
+                                vec![l("k4_soft_thought_telepathy"), l("multihop_filler_invariant")],
+                            ),
+                        ],
+                    ),
+                    a(
+                        "cross_model_zero_check_consensus",
+                        vec![l("model_a_rust_dsl"), l("model_b_py_dsl")],
+                    ),
+                ],
+            ),
+            rhs: a(
+                "tri_pillar_autonomous_rsi_stack",
+                vec![
+                    l("prompt_locked_routed_head"),
+                    l("k4_soft_thought_telepathy"),
+                    l("cross_model_dual_dsl"),
+                ],
+            ),
+            required_facts: vec![
+                "cap:prompt_locked_modular".to_string(),
+                "cap:super_pareto_hybrid".to_string(),
+                "cap:multihop_latent_supremacy".to_string(),
+                "cap:cross_model_zero_check".to_string(),
+            ],
+            rationale: "Cross-pillar Sprint-2 synthesis (Notes 31-35): fuse prompt-locked modular RWKV-7/Qwen3-8B super-Pareto hybrid + multi-hop K=4 latent telepathy + cross-model blind zero-check consensus into one unified RSI stack".to_string(),
+        },
     ]
 }
 
@@ -1142,6 +1262,84 @@ pub fn run_architecture_saturation(
             a("zero_check_self_verify", vec![leaf("asymmetric_rust_sexpr")]),
             vec!["cap:zero_check_self_verify"],
         ),
+        (
+            "arch-13-prompt-locked-super-pareto-hybrid",
+            "Wave Y6-v3 Prompt-Locked Modular RWKV-7 + Routed LM-Head + Qwen3-8B Super-Pareto Hybrid (25/36, 1.363x Faster)",
+            a(
+                "hybrid_accelerate",
+                vec![
+                    a(
+                        "modular_compose",
+                        vec![
+                            leaf("rwkv7_26l_plus_6p94pct"),
+                            leaf("token_wise_modular_shared_head"),
+                        ],
+                    ),
+                    leaf("qwen3_8b_check_escalation"),
+                ],
+            ),
+            vec!["cap:prompt_locked_modular", "cap:super_pareto_hybrid"],
+        ),
+        (
+            "arch-14-multihop-trained-latent-telepathy",
+            "Wave Z4-Z6 Layer-0 Trained K=4 Multi-Hop Latent Telepathy (+81.25 pp Over Live English Text, F=128 Filler Survival)",
+            a(
+                "trained_latent_comms",
+                vec![leaf("rwkv7"), leaf("post_hoc_latent_bridge")],
+            ),
+            vec!["cap:trained_latent_telepathy", "cap:multihop_latent_supremacy"],
+        ),
+        (
+            "arch-15-cross-model-blind-zero-check-consensus",
+            "Wave X5 Falsification-Driven Cross-Model Dual-Language Zero-Check Consensus (Eliminating Same-Model Correlated Errors)",
+            a(
+                "verify",
+                vec![
+                    a("zero_check_self_verify", vec![leaf("same_model_dual_dsl")]),
+                    a("zero_chk_verify", vec![leaf("falsifier_swarm")]),
+                ],
+            ),
+            vec!["cap:cross_model_zero_check", "cap:blind_lockbox"],
+        ),
+        (
+            "arch-16-tri-pillar-telepathic-modular-super-pareto",
+            "Cross-Pillar Sprint-2 Synthesis: Prompt-Locked Modular Super-Pareto Hybrid + Multi-Hop K=4 Latent Telepathy + Cross-Model Zero-Check Consensus",
+            a(
+                "verify",
+                vec![
+                    a(
+                        "compose",
+                        vec![
+                            a(
+                                "hybrid_accelerate",
+                                vec![
+                                    a(
+                                        "modular_compose",
+                                        vec![
+                                            leaf("rwkv7_26l_plus_6p94pct"),
+                                            leaf("token_wise_modular_shared_head"),
+                                        ],
+                                    ),
+                                    leaf("qwen3_8b_check_escalation"),
+                                ],
+                            ),
+                            a(
+                                "trained_latent_comms",
+                                vec![leaf("rwkv7"), leaf("post_hoc_latent_bridge")],
+                            ),
+                        ],
+                    ),
+                    a("zero_check_self_verify", vec![leaf("same_model_dual_dsl")]),
+                ],
+            ),
+            vec![
+                "cap:prompt_locked_modular",
+                "cap:super_pareto_hybrid",
+                "cap:trained_latent_telepathy",
+                "cap:multihop_latent_supremacy",
+                "cap:cross_model_zero_check",
+            ],
+        ),
     ];
 
     let mut seeded_roots = Vec::new();
@@ -1225,6 +1423,9 @@ fn export_egglog_source(
         "  (compact_discrete_program_or_text) (asymmetric_rust_sexpr) (symmetric_dual_dsl)\n",
     );
     out.push_str("  (python_subset_dsl) (sleep_prefix_state_ungated)\n");
+    out.push_str("  (token_wise_modular_shared_head) (prompt_locked_routed_head) (qwen3_8b_check_escalation)\n");
+    out.push_str("  (k4_soft_thought_telepathy) (multihop_filler_invariant) (same_model_dual_dsl)\n");
+    out.push_str("  (cross_model_dual_dsl) (model_a_rust_dsl) (model_b_py_dsl)\n");
     out.push_str("  (loop_block Arch)\n");
     out.push_str("  (skill_vm Arch)\n");
     out.push_str("  (sleep_consolidate Arch Arch)\n");
@@ -1233,6 +1434,9 @@ fn export_egglog_source(
     out.push_str("  (zero_drift_grow Arch Arch Arch)\n");
     out.push_str("  (frozen_backbone_comms Arch Arch)\n");
     out.push_str("  (zero_check_self_verify Arch)\n");
+    out.push_str("  (modular_compose Arch Arch)\n");
+    out.push_str("  (hybrid_accelerate Arch Arch)\n");
+    out.push_str("  (trained_latent_comms Arch Arch)\n");
     out.push_str("  (formal_verify Arch)\n");
     out.push_str("  (zero_chk_verify Arch)\n");
     out.push_str("  (retract_guard Arch)\n");
@@ -1261,7 +1465,12 @@ fn export_egglog_source(
     out.push_str("  (typed_steel_bridge Arch Arch)\n");
     out.push_str("  (exact_zero_drift_grown_26l Arch Arch)\n");
     out.push_str("  (zero_regression_sleep_consolidated Arch Arch)\n");
-    out.push_str("  (counterexample_repaired_consensus_100pct Arch Arch))\n\n");
+    out.push_str("  (counterexample_repaired_consensus_100pct Arch Arch)\n");
+    out.push_str("  (prompt_locked_modular_rwkv7 Arch Arch)\n");
+    out.push_str("  (super_pareto_hybrid_rwkv7_qwen3 Arch Arch)\n");
+    out.push_str("  (trained_multihop_latent_telepathy Arch Arch)\n");
+    out.push_str("  (cross_model_zero_check_consensus Arch Arch)\n");
+    out.push_str("  (tri_pillar_autonomous_rsi_stack Arch Arch Arch))\n\n");
 
     out.push_str("(relation active_capability (String))\n");
     for fact in active_facts {
@@ -1396,6 +1605,11 @@ mod tests {
             "cap:nullspace_sleep_consolidation",
             "cap:discrete_swarm_comms",
             "cap:zero_check_self_verify",
+            "cap:prompt_locked_modular",
+            "cap:super_pareto_hybrid",
+            "cap:trained_latent_telepathy",
+            "cap:multihop_latent_supremacy",
+            "cap:cross_model_zero_check",
         ] {
             facts.insert(cap.to_string());
         }
@@ -1434,6 +1648,31 @@ mod tests {
             .extracted_sexpr
             .contains("counterexample_repaired_consensus_100pct"));
         assert!(diff_repair.extracted_sexpr.contains("python_subset_dsl"));
+
+        // Verify all 4 Sprint-2 Vault Notes 29-35 empirical laws extract cleanly with strict savings.
+        let super_pareto = by_id["arch-13-prompt-locked-super-pareto-hybrid"];
+        assert!(super_pareto
+            .extracted_sexpr
+            .contains("super_pareto_hybrid_rwkv7_qwen3"));
+        assert!(super_pareto.cost_saving > 0);
+
+        let telepathy = by_id["arch-14-multihop-trained-latent-telepathy"];
+        assert!(telepathy
+            .extracted_sexpr
+            .contains("trained_multihop_latent_telepathy"));
+        assert!(telepathy.cost_saving > 0);
+
+        let cross_model = by_id["arch-15-cross-model-blind-zero-check-consensus"];
+        assert!(cross_model
+            .extracted_sexpr
+            .contains("cross_model_zero_check_consensus"));
+        assert!(cross_model.cost_saving > 0);
+
+        let tri_pillar = by_id["arch-16-tri-pillar-telepathic-modular-super-pareto"];
+        assert!(tri_pillar
+            .extracted_sexpr
+            .contains("tri_pillar_autonomous_rsi_stack"));
+        assert!(tri_pillar.cost_saving > 0);
         assert!(diff_repair.cost_saving > 0);
     }
 

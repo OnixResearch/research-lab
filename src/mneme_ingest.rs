@@ -971,6 +971,244 @@ fn extract_rsi_note_facts(
         );
         caps.insert("cap:discrete_swarm_comms".to_string());
     }
+
+    // Vault Note 29 — Wave X3-f (symmetric Rust-DSL <-> Python-subset AST zero-check recall recovery)
+    if lower.contains("wave x3-f") && lower.contains("32/32") {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_x3f_symmetric_rust_py_recall_recovery",
+                "rsi-lab",
+                "zero_check_symmetric_dual_dsl_recall",
+                "SYMMETRIC_RUST_PY_32_OF_32_ZERO_FALSE_CONSENSUS",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "symmetric_rust_py_ast_zero_check",
+                "zero_check_self_verify",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "symmetric_rust_py_ast_zero_check".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+        caps.insert("cap:zero_check_self_verify".to_string());
+    }
+
+    // Vault Note 30 — Wave Y6 (7.95x lm_head norm dominance & mid-sequence gate drift diagnostic)
+    if lower.contains("wave y6") && lower.contains("7.95") {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_y6_norm_imbalance_and_gate_drift",
+                "rsi-lab",
+                "modular_expert_composition_stability",
+                "MIXED_OR_NEUTRAL_RESULTS_RECORDED",
+                "negative",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "specialist_lm_head_norm_imbalance_and_gate_drift",
+                "prompt_locked_modular",
+                rel_path,
+            ],
+        );
+    }
+
+    // Vault Note 31 — Wave Z4 (Layer-0 input-injected gradient-trained latent telepathy filler survival)
+    if lower.contains("wave z4") && lower.contains("input-injected") {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_z4_input_injected_latent_telepathy",
+                "rsi-lab",
+                "trained_input_injected_latent_telepathy",
+                "FILLER_SURVIVAL_VERIFIED_F128",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "layer0_input_injected_soft_thought_telepathy",
+                "trained_latent_telepathy",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "layer0_input_injected_soft_thought_telepathy".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+        caps.insert("cap:trained_latent_telepathy".to_string());
+    }
+
+    // Vault Note 32 — Wave Z5 (compressed K=4 latent telepathy RSI program synthesis 0/36 -> 36/36)
+    if lower.contains("wave z5") && lower.contains("36/36") {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_z5_compressed_k4_telepathy_rsi",
+                "rsi-lab",
+                "compressed_latent_telepathy_rsi_synthesis",
+                "COMPRESSED_K4_TELEPATHY_36_OF_36_SYNTHESIS",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "compressed_k4_latent_telepathy_codec",
+                "trained_latent_telepathy",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "compressed_k4_latent_telepathy_codec".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+        caps.insert("cap:trained_latent_telepathy".to_string());
+    }
+
+    // Vault Note 33 — Wave Y6-v2 (check-gated Pareto hybrid) & Wave X4 (Boolean DSL)
+    if lower.contains("wave y6-v2") && lower.contains("pareto") {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_y6v2_check_gated_pareto_hybrid",
+                "rsi-lab",
+                "cross_family_check_gated_hybrid",
+                "CHECK_GATED_PARETO_DOMINANCE_VERIFIED",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "public_check_gated_rwkv7_qwen3_hybrid",
+                "super_pareto_hybrid",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "public_check_gated_rwkv7_qwen3_hybrid".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+        caps.insert("cap:super_pareto_hybrid".to_string());
+    }
+
+    // Vault Note 34 — Wave Z6 (Multi-hop zero-label latent supremacy over live English text)
+    if lower.contains("wave z6") && lower.contains("multi-hop") {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_z6_multihop_zero_label_latent_supremacy",
+                "rsi-lab",
+                "multihop_zero_label_latent_supremacy",
+                "MULTIHOP_ZERO_LABEL_LATENT_SUPREMACY_VERIFIED",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "multihop_zero_label_latent_supremacy_relay",
+                "trained_latent_telepathy",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "multihop_zero_label_latent_supremacy_relay".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+        caps.insert("cap:trained_latent_telepathy".to_string());
+        caps.insert("cap:multihop_latent_supremacy".to_string());
+    }
+
+    // Vault Note 35 — Wave Y6-v3 (Prompt-Locked Modular E=2 Super-Pareto Hybrid) &
+    //                 Wave X5 (Blind Single-Use Lockbox Falsification of Same-Model Consensus)
+    if verdicts
+        .iter()
+        .any(|v| v == "TRACK_A_PROMPT_LOCKED_ROUTED_HEAD_UNIFIED_WIN_AND_TRACK_B_ACCELERATED_PARETO")
+    {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_y6v3_prompt_locked_super_pareto",
+                "rsi-lab",
+                "modular_expert_composition_stability",
+                "TRACK_A_PROMPT_LOCKED_ROUTED_HEAD_UNIFIED_WIN_AND_TRACK_B_ACCELERATED_PARETO",
+                "positive",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "superseded_by",
+            &[
+                "rsi_wave_y6_norm_imbalance_and_gate_drift",
+                "rsi_wave_y6v3_prompt_locked_super_pareto",
+            ],
+        );
+        db.insert_strs(
+            "mechanism",
+            &[
+                "rsi-lab",
+                "prompt_locked_modular_routed_head_rwkv7",
+                "prompt_locked_modular",
+                rel_path,
+            ],
+        );
+        mech_class.insert(
+            "prompt_locked_modular_routed_head_rwkv7".to_string(),
+            EvidenceClass::VaultNote.as_str().to_string(),
+        );
+        caps.insert("cap:prompt_locked_modular".to_string());
+        caps.insert("cap:super_pareto_hybrid".to_string());
+    }
+    if lower.contains("wave x5") && lower.contains("no_advance") {
+        db.insert_strs(
+            "claim",
+            &[
+                "rsi_wave_x5_same_model_consensus_falsification",
+                "rsi-lab",
+                "same_model_zero_check_false_consensus_independence",
+                "NO_ADVANCE",
+                "negative",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "failure_mode",
+            &[
+                "rsi-lab",
+                "same_model_dual_dsl_correlated_false_consensus",
+                "cross_model_zero_check",
+                rel_path,
+            ],
+        );
+        db.insert_strs(
+            "retracted",
+            &["same_model_dual_dsl_guarantees_zero_false_consensus"],
+        );
+        caps.insert("cap:cross_model_zero_check".to_string());
+    }
 }
 
 fn ingest_mneme_bridge(cfg: &IngestConfig, db: &mut Database) -> MnemeBridgeReport {
@@ -1844,6 +2082,9 @@ fn extract_verdict_tokens(text: &str) -> Vec<String> {
         "LIVE_DIFF_REPAIR_VERIFIED_100PCT_PRECISION_WITH_ASYMMETRIC_LISP_RECALL_LOSS",
         "GROWTH_EXACT_ZERO_DRIFT_AND_SLEEP_CONSOLIDATION_IMPROVED_SYNTHESIS_AND_NLL",
         "LATENT_BRIDGE_NO_SIGNIFICANT_TRANSFER_OVER_SOLO_BRIDGE",
+        "MIXED_OR_NEUTRAL_RESULTS_RECORDED",
+        "TRACK_A_PROMPT_LOCKED_ROUTED_HEAD_UNIFIED_WIN_AND_TRACK_B_ACCELERATED_PARETO",
+        "NO_ADVANCE",
     ];
     let mut found = BTreeSet::new();
     for tok in KNOWN_VERDICTS {

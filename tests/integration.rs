@@ -334,3 +334,95 @@ esac
 
     let _ = fs::remove_dir_all(&root);
 }
+
+#[test]
+fn sprint2_vault_notes_29_to_35_laws_and_tri_pillar_egraph_extraction() {
+    let root = temp_test_root("sprint2_notes");
+    let rsi = root.join("rsi-lab");
+    let onix = root.join("OnixResearch");
+    let vault = rsi.join("docs/vault");
+    fs::create_dir_all(&vault).unwrap();
+    fs::create_dir_all(&onix).unwrap();
+
+    fs::write(
+        vault.join("29-wave-x3f.adoc"),
+        "= Wave X3-f\n\nWave X3-f symmetric Rust-DSL <-> Python-subset AST recovered 32/32 with 0 false consensus.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("30-wave-y6.adoc"),
+        "= Wave Y6\n\nWave Y6 diagnosed 7.95x lm_head norm imbalance. Verdict: MIXED_OR_NEUTRAL_RESULTS_RECORDED.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("31-wave-z4.adoc"),
+        "= Wave Z4\n\nWave Z4 Layer-0 input-injected latent telepathy survived F=128 filler tokens.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("32-wave-z5.adoc"),
+        "= Wave Z5\n\nWave Z5 compressed K=4 latent telepathy lifted RSI synthesis to 36/36.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("33-wave-y6v2.adoc"),
+        "= Wave Y6-v2\n\nWave Y6-v2 achieved check-gated Pareto dominance over Qwen3-8B.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("34-wave-z6.adoc"),
+        "= Wave Z6\n\nWave Z6 multi-hop zero-label latent supremacy beat live English text by +81.25 pp.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("35-wave-y6v3-x5.adoc"),
+        "= Wave Y6-v3 & Wave X5\n\nVerdict: TRACK_A_PROMPT_LOCKED_ROUTED_HEAD_UNIFIED_WIN_AND_TRACK_B_ACCELERATED_PARETO.\nWave X5 blind lockbox verdict: NO_ADVANCE (4/8 correlated same-model false consensus).\n",
+    )
+    .unwrap();
+
+    let out_dir = root.join("out_sprint2");
+    let opts = ReconcileOptions {
+        ingest: IngestConfig {
+            rsi_lab_dir: rsi,
+            onix_root_dir: onix,
+            mneme_workspace_dir: None,
+            mneme_snapshot_file: None,
+            mneme_scope: None,
+            mneme_at: None,
+            mneme_bin: None,
+            offline: true,
+            include_org_catalog: false,
+        },
+        out_dir: out_dir.clone(),
+        cairn_changes_out: None,
+        max_cairn_proposals: 0,
+    };
+    let summary = run_reconcile(&opts).expect("sprint2 reconcile succeeds");
+    assert_eq!(summary.vault_notes_count, 7);
+    assert!(summary.egraph_saturated_cleanly);
+    assert!(summary.resolved_supersessions_count >= 1);
+
+    let extracted_terms: Vec<String> = summary
+        .top_hybrids
+        .iter()
+        .map(|h| h.extracted_sexpr.clone())
+        .collect();
+    assert!(extracted_terms
+        .iter()
+        .any(|t| t.contains("super_pareto_hybrid_rwkv7_qwen3")));
+    assert!(extracted_terms
+        .iter()
+        .any(|t| t.contains("trained_multihop_latent_telepathy")));
+    assert!(extracted_terms
+        .iter()
+        .any(|t| t.contains("cross_model_zero_check_consensus")));
+    assert!(extracted_terms
+        .iter()
+        .any(|t| t.contains("tri_pillar_autonomous_rsi_stack")));
+
+    let egg_src = fs::read_to_string(out_dir.join("egglog_rules.egg")).unwrap();
+    assert!(egg_src.contains("tri_pillar_autonomous_rsi_stack"));
+    assert_no_host_paths(&egg_src, "egglog_rules.egg").unwrap();
+
+    let _ = fs::remove_dir_all(&root);
+}
