@@ -192,12 +192,48 @@ impl EGraph {
         self.uf.find(id)
     }
 
+    pub fn are_equivalent(&self, a: Id, b: Id) -> bool {
+        self.uf.find(a) == self.uf.find(b)
+    }
+
     pub fn class_count(&self) -> usize {
         self.classes.len()
     }
 
     pub fn node_count(&self) -> usize {
         self.classes.values().map(|c| c.nodes.len()).sum()
+    }
+
+    pub fn class_nodes(&self, id: Id) -> Option<&BTreeSet<ENode>> {
+        let root = self.uf.find(id);
+        self.classes.get(&root).map(|c| &c.nodes)
+    }
+
+    pub fn class_tags(&self, id: Id) -> Option<&BTreeSet<String>> {
+        let root = self.uf.find(id);
+        self.classes.get(&root).map(|c| &c.tags)
+    }
+
+    pub fn classes(&self) -> &BTreeMap<Id, EClass> {
+        &self.classes
+    }
+
+    /// Read-only hash-cons lookup for a `RecExpr`, returning its canonical e-class `Id` if present.
+    pub fn lookup_expr(&self, expr: &RecExpr) -> Option<Id> {
+        match expr {
+            RecExpr::Atom(s) => {
+                let canon = ENode::leaf(s);
+                self.hashcons.get(&canon).map(|&id| self.uf.find(id))
+            }
+            RecExpr::App(op, args) => {
+                let mut child_ids = Vec::with_capacity(args.len());
+                for a in args {
+                    child_ids.push(self.lookup_expr(a)?);
+                }
+                let canon = ENode::app(op, child_ids).canonicalize(&self.uf);
+                self.hashcons.get(&canon).map(|&id| self.uf.find(id))
+            }
+        }
     }
 
     pub fn add(&mut self, node: ENode) -> Id {
@@ -590,6 +626,18 @@ impl Default for CostModel {
             ("cross_model_dual_dsl", 10),
             ("model_a_rust_dsl", 8),
             ("model_b_py_dsl", 8),
+            // Sprint 3-5 empirical law leaf tokens (Vault Notes 36-42: Waves Z7/Z8/Z9, X6/X7, Y7/Y8, E1-E4)
+            ("unprojected_linear_latent_ridge", 44), // Wave Z7: 10/32 odd-parity OOD drop (FP16 == INT8)
+            ("alpha_res_zero_u_slot_256b", 7),       // Wave Z8: 10/32 -> 29/32 OOD, beats 16/32-tok 2-shot text & 14.7x faster compose
+            ("fewshot_budgeted_text_32tok", 24),     // Wave Z8 Track B: 3/48 joint VM vs 16/48 latent, 14.7x slower compose
+            ("bespoke_ood_spec_ir", 48),             // Wave X7 falsification: 121/128 compile faults
+            ("flat_zero_indent_prose", 40),          // Wave X7 isolation: 6/8 false consensus on stripped indent
+            ("indent_preserved_native_ast", 8),      // Wave X7: 8/8 indented vs 2/8 flat
+            ("egglog_formal_egraph_prover", 8),      // Wave E1/E4: FIRST blind zero-check ADVANCE_BLIND_LOCKBOX (24/24 & 27/32 proofs, 0 false cons)
+            ("full_paren_sleep_printer", 38),        // Wave E2: 3.6x NLL inflation (0.3933)
+            ("precedence_natural_printer", 7),       // Wave E3: -77.0% parens, 4.51x NLL drop (0.0871)
+            ("egglog_m3_equiv_forms", 8),            // Wave E3: +38.9 pp (34/36 vs 20/36 base & 1-form, p=6.10e-5, 12/12 ret)
+            ("gen6_egglog_subroutines", 8),          // Wave E2/E3: 3 nested Gen-6 subroutines (-47.3% to -48.5% bytecode, 100% preserved)
             // Base component constructors
             ("loop_block", 18),
             ("skill_vm", 18),
@@ -602,6 +650,7 @@ impl Default for CostModel {
             ("modular_compose", 24),
             ("hybrid_accelerate", 24),
             ("trained_latent_comms", 22),
+            ("egglog_compress", 16),
             ("formal_verify", 15),
             ("zero_chk_verify", 14),
             ("retract_guard", 12),
@@ -638,6 +687,12 @@ impl Default for CostModel {
             ("trained_multihop_latent_telepathy", 10),
             ("cross_model_zero_check_consensus", 10),
             ("tri_pillar_autonomous_rsi_stack", 11),
+            // Sprint 3-5 fused high-leverage empirical compositions
+            ("noise_projected_latent_256b", 9),
+            ("egglog_formally_proved_consensus", 9),
+            ("egglog_compressed_gen6_vm", 10),
+            ("precedence_egglog_m3_sleep", 9),
+            ("arch16_quad_pillar_verified_stack", 10),
         ] {
             m.insert(op.to_string(), cost);
         }
@@ -649,6 +704,18 @@ impl Default for CostModel {
 }
 
 impl CostModel {
+    pub fn with_default_cost(default_cost: u64) -> Self {
+        Self {
+            op_costs: BTreeMap::new(),
+            default_cost,
+        }
+    }
+
+    pub fn set_op_cost(&mut self, op: impl Into<String>, cost: u64) -> &mut Self {
+        self.op_costs.insert(op.into(), cost);
+        self
+    }
+
     pub fn op_cost(&self, op: &str) -> u64 {
         self.op_costs.get(op).copied().unwrap_or(self.default_cost)
     }
@@ -1056,6 +1123,151 @@ pub fn build_onix_rewrite_rules() -> Vec<RewriteRule> {
             ],
             rationale: "Cross-pillar Sprint-2 synthesis (Notes 31-35): fuse prompt-locked modular RWKV-7/Qwen3-8B super-Pareto hybrid + multi-hop K=4 latent telepathy + cross-model blind zero-check consensus into one unified RSI stack".to_string(),
         },
+        // === Verified Sprint 3-5 Empirical Architectural Laws (Vault Notes 36-42: Waves Z7/Z8/Z9, X6/X7, Y7/Y8, E1-E4) ===
+        RewriteRule {
+            name: "law-noise-projected-latent-ood-supremacy".to_string(),
+            lhs: a(
+                "trained_latent_comms",
+                vec![l("rwkv7"), l("unprojected_linear_latent_ridge")],
+            ),
+            rhs: a(
+                "noise_projected_latent_256b",
+                vec![
+                    l("alpha_res_zero_u_slot_256b"),
+                    l("multihop_filler_invariant"),
+                ],
+            ),
+            required_facts: vec!["cap:noise_projected_latent_telepathy".to_string()],
+            rationale: "Wave Z7->Z8 empirical law (Notes 36 & 38): projecting out orthogonal OOD noise (alpha_res=0.0) + u_slot 256 B INT8 lifts odd-parity OOD 10/32 -> 29/32 (90.6%), falsifies FP16 quantization ceiling, and beats strong 16/32-tok 2-shot text on both accuracy (p=7e-4) and 14.7x compose speed".to_string(),
+        },
+        RewriteRule {
+            name: "law-retract-bespoke-spec-ir".to_string(),
+            lhs: a("zero_check_self_verify", vec![l("bespoke_ood_spec_ir")]),
+            rhs: a(
+                "zero_check_self_verify",
+                vec![l("indent_preserved_native_ast")],
+            ),
+            required_facts: vec!["cap:indent_preserved_specs".to_string()],
+            rationale: "Wave X7 empirical law (Note 39): retract bespoke 220-tok SPEC_IR (121/128 compile faults) and stripped zero-indent bullets (6/8 false consensus) in favor of indentation-preserved native Rust-DSL / Python-AST (24/24, 0 false consensus)".to_string(),
+        },
+        RewriteRule {
+            name: "law-egglog-formal-cross-model-proof".to_string(),
+            lhs: a(
+                "verify",
+                vec![
+                    a(
+                        "cross_model_zero_check_consensus",
+                        vec![l("model_a_rust_dsl"), l("model_b_py_dsl")],
+                    ),
+                    a("formal_verify", vec![l("egglog_formal_egraph_prover")]),
+                ],
+            ),
+            rhs: a(
+                "egglog_formally_proved_consensus",
+                vec![
+                    l("indent_preserved_native_ast"),
+                    l("egglog_formal_egraph_prover"),
+                ],
+            ),
+            required_facts: vec!["cap:egglog_formal_equiv".to_string()],
+            rationale: "Wave E1/E4 empirical law (Notes 40 & 41): live pure-Rust Egglog dual-AST formal equivalence achieves FIRST blind zero-check ADVANCE_BLIND_LOCKBOX (24/24 proofs, 0 false consensus, 4 bugs beyond fuzz) and replicates 27/32 catching 2 silent Qwen3-8B bugs".to_string(),
+        },
+        RewriteRule {
+            name: "law-egglog-gen6-bytecode-compression".to_string(),
+            lhs: a(
+                "compose",
+                vec![
+                    a("skill_vm", vec![l("rust_dsl")]),
+                    a("egglog_compress", vec![l("gen6_egglog_subroutines")]),
+                ],
+            ),
+            rhs: a(
+                "egglog_compressed_gen6_vm",
+                vec![l("rust_dsl"), l("gen6_egglog_subroutines")],
+            ),
+            required_facts: vec!["cap:egglog_skill_compression".to_string()],
+            rationale: "Wave E2/E3 empirical law (Notes 40 & 41): joint DEV Egglog anti-unification discovers 3 nested Gen-6 subroutines cutting bytecode -47.3% to -48.5% at 1.417x VM speedup with 100% hidden test preservation".to_string(),
+        },
+        RewriteRule {
+            name: "law-precedence-egglog-m3-sleep".to_string(),
+            lhs: a(
+                "sleep_consolidate",
+                vec![
+                    a(
+                        "compose",
+                        vec![l("full_paren_sleep_printer"), l("egglog_m3_equiv_forms")],
+                    ),
+                    l("dev_traces"),
+                ],
+            ),
+            rhs: a(
+                "precedence_egglog_m3_sleep",
+                vec![l("precedence_natural_printer"), l("egglog_m3_equiv_forms")],
+            ),
+            required_facts: vec!["cap:egglog_precedence_sleep".to_string()],
+            rationale: "Wave E2->E3 empirical law (Notes 40 & 41): replacing fully-parenthesized printer with precedence-aware M=3 Egglog sleep consolidation jumps +38.9 pp (34/36 vs 20/36 base & 1-form, p=6.10e-5, 12/12 retention)".to_string(),
+        },
+        RewriteRule {
+            name: "law-quad-pillar-arch16-unification".to_string(),
+            lhs: a(
+                "verify",
+                vec![
+                    a(
+                        "compose",
+                        vec![
+                            a(
+                                "compose",
+                                vec![
+                                    a(
+                                        "super_pareto_hybrid_rwkv7_qwen3",
+                                        vec![
+                                            l("prompt_locked_routed_head"),
+                                            l("qwen3_8b_check_escalation"),
+                                        ],
+                                    ),
+                                    a(
+                                        "noise_projected_latent_256b",
+                                        vec![
+                                            l("alpha_res_zero_u_slot_256b"),
+                                            l("multihop_filler_invariant"),
+                                        ],
+                                    ),
+                                ],
+                            ),
+                            a(
+                                "egglog_compressed_gen6_vm",
+                                vec![l("rust_dsl"), l("gen6_egglog_subroutines")],
+                            ),
+                        ],
+                    ),
+                    a(
+                        "egglog_formally_proved_consensus",
+                        vec![
+                            l("indent_preserved_native_ast"),
+                            l("egglog_formal_egraph_prover"),
+                        ],
+                    ),
+                ],
+            ),
+            rhs: a(
+                "arch16_quad_pillar_verified_stack",
+                vec![
+                    l("prompt_locked_routed_head"),
+                    l("alpha_res_zero_u_slot_256b"),
+                    l("egglog_formal_egraph_prover"),
+                    l("gen6_egglog_subroutines"),
+                ],
+            ),
+            required_facts: vec![
+                "cap:quad_pillar_unification".to_string(),
+                "cap:noise_projected_latent_telepathy".to_string(),
+                "cap:egglog_formal_equiv".to_string(),
+                "cap:egglog_skill_compression".to_string(),
+                "cap:prompt_locked_modular".to_string(),
+                "cap:super_pareto_hybrid".to_string(),
+            ],
+            rationale: "Wave Z9 empirical law (Note 42): ADVANCE_ARCH16_QUAD_PILLAR_VERIFIED — 15x leap over Y8 Track C, 24/24 @ 1.553x E2E speedup + 24/24 formal Egglog equivalence proofs + -44.8% bytecode compression + 12/12 retention".to_string(),
+        },
     ]
 }
 
@@ -1340,6 +1552,129 @@ pub fn run_architecture_saturation(
                 "cap:cross_model_zero_check",
             ],
         ),
+        (
+            "arch-17-noise-projected-256b-latent-beyond-text",
+            "Wave Z7->Z8 Noise-Projected alpha_res=0.0 + u_slot 256 B Latent (10/32 -> 29/32 OOD, Beats 16/32-Tok 2-Shot Text & 14.7x Faster Compose)",
+            a(
+                "trained_latent_comms",
+                vec![leaf("rwkv7"), leaf("unprojected_linear_latent_ridge")],
+            ),
+            vec!["cap:noise_projected_latent_telepathy"],
+        ),
+        (
+            "arch-18-egglog-formal-blind-zero-check-v4-v5",
+            "Wave X7->E1->E4 Live Pure-Rust Egglog Formal Dual-AST Equivalence (ADVANCE_BLIND_LOCKBOX: 24/24 & 27/32 Formal Proofs, 0 False Consensus, Catches Silent Qwen3-8B Bugs)",
+            a(
+                "verify",
+                vec![
+                    a(
+                        "verify",
+                        vec![
+                            a("zero_check_self_verify", vec![leaf("same_model_dual_dsl")]),
+                            a("formal_verify", vec![leaf("egglog_formal_egraph_prover")]),
+                        ],
+                    ),
+                    a("zero_chk_verify", vec![leaf("falsifier_swarm")]),
+                ],
+            ),
+            vec![
+                "cap:cross_model_zero_check",
+                "cap:egglog_formal_equiv",
+                "cap:blind_lockbox",
+            ],
+        ),
+        (
+            "arch-19-precedence-egglog-m3-sleep-gen6-vm",
+            "Wave E2->E3 Precedence-Aware M=3 Egglog Sleep Consolidation (+38.9 pp, 34/36, p=6.10e-5, 12/12 Ret) + Gen-6 Bytecode Skill Compression (-47.3% to -48.5%)",
+            a(
+                "compose",
+                vec![
+                    a(
+                        "sleep_consolidate",
+                        vec![
+                            a(
+                                "compose",
+                                vec![
+                                    leaf("full_paren_sleep_printer"),
+                                    leaf("egglog_m3_equiv_forms"),
+                                ],
+                            ),
+                            leaf("dev_traces"),
+                        ],
+                    ),
+                    a(
+                        "compose",
+                        vec![
+                            a("skill_vm", vec![leaf("rust_dsl")]),
+                            a("egglog_compress", vec![leaf("gen6_egglog_subroutines")]),
+                        ],
+                    ),
+                ],
+            ),
+            vec!["cap:egglog_precedence_sleep", "cap:egglog_skill_compression"],
+        ),
+        (
+            "arch-20-arch16-quad-pillar-verified-unification",
+            "Wave Z9 Full arch-16 Quad-Pillar Unification (ADVANCE_ARCH16_QUAD_PILLAR_VERIFIED: 26L E=3 Modular + 256 B Latent + 1.553x Qwen3 Hybrid + 24/24 Formal Egglog Proofs & -44.8% Bytecode)",
+            a(
+                "verify",
+                vec![
+                    a(
+                        "compose",
+                        vec![
+                            a(
+                                "compose",
+                                vec![
+                                    a(
+                                        "hybrid_accelerate",
+                                        vec![
+                                            a(
+                                                "modular_compose",
+                                                vec![
+                                                    leaf("rwkv7_26l_plus_6p94pct"),
+                                                    leaf("token_wise_modular_shared_head"),
+                                                ],
+                                            ),
+                                            leaf("qwen3_8b_check_escalation"),
+                                        ],
+                                    ),
+                                    a(
+                                        "trained_latent_comms",
+                                        vec![
+                                            leaf("rwkv7"),
+                                            leaf("unprojected_linear_latent_ridge"),
+                                        ],
+                                    ),
+                                ],
+                            ),
+                            a(
+                                "compose",
+                                vec![
+                                    a("skill_vm", vec![leaf("rust_dsl")]),
+                                    a("egglog_compress", vec![leaf("gen6_egglog_subroutines")]),
+                                ],
+                            ),
+                        ],
+                    ),
+                    a(
+                        "verify",
+                        vec![
+                            a("zero_check_self_verify", vec![leaf("same_model_dual_dsl")]),
+                            a("formal_verify", vec![leaf("egglog_formal_egraph_prover")]),
+                        ],
+                    ),
+                ],
+            ),
+            vec![
+                "cap:quad_pillar_unification",
+                "cap:prompt_locked_modular",
+                "cap:super_pareto_hybrid",
+                "cap:noise_projected_latent_telepathy",
+                "cap:cross_model_zero_check",
+                "cap:egglog_formal_equiv",
+                "cap:egglog_skill_compression",
+            ],
+        ),
     ];
 
     let mut seeded_roots = Vec::new();
@@ -1356,7 +1691,7 @@ pub fn run_architecture_saturation(
         ));
     }
 
-    let stats = egraph.saturate(&rules, active_facts, 12, 2048);
+    let stats = egraph.saturate(&rules, active_facts, 16, 4096);
 
     let mut extracted_hybrids = Vec::new();
     for (cid, label, init_expr, root_id, init_cost, req_tags) in seeded_roots {
@@ -1426,6 +1761,10 @@ fn export_egglog_source(
     out.push_str("  (token_wise_modular_shared_head) (prompt_locked_routed_head) (qwen3_8b_check_escalation)\n");
     out.push_str("  (k4_soft_thought_telepathy) (multihop_filler_invariant) (same_model_dual_dsl)\n");
     out.push_str("  (cross_model_dual_dsl) (model_a_rust_dsl) (model_b_py_dsl)\n");
+    out.push_str("  (unprojected_linear_latent_ridge) (alpha_res_zero_u_slot_256b) (fewshot_budgeted_text_32tok)\n");
+    out.push_str("  (bespoke_ood_spec_ir) (flat_zero_indent_prose) (indent_preserved_native_ast)\n");
+    out.push_str("  (egglog_formal_egraph_prover) (full_paren_sleep_printer) (precedence_natural_printer)\n");
+    out.push_str("  (egglog_m3_equiv_forms) (gen6_egglog_subroutines)\n");
     out.push_str("  (loop_block Arch)\n");
     out.push_str("  (skill_vm Arch)\n");
     out.push_str("  (sleep_consolidate Arch Arch)\n");
@@ -1437,6 +1776,7 @@ fn export_egglog_source(
     out.push_str("  (modular_compose Arch Arch)\n");
     out.push_str("  (hybrid_accelerate Arch Arch)\n");
     out.push_str("  (trained_latent_comms Arch Arch)\n");
+    out.push_str("  (egglog_compress Arch)\n");
     out.push_str("  (formal_verify Arch)\n");
     out.push_str("  (zero_chk_verify Arch)\n");
     out.push_str("  (retract_guard Arch)\n");
@@ -1470,7 +1810,12 @@ fn export_egglog_source(
     out.push_str("  (super_pareto_hybrid_rwkv7_qwen3 Arch Arch)\n");
     out.push_str("  (trained_multihop_latent_telepathy Arch Arch)\n");
     out.push_str("  (cross_model_zero_check_consensus Arch Arch)\n");
-    out.push_str("  (tri_pillar_autonomous_rsi_stack Arch Arch Arch))\n\n");
+    out.push_str("  (tri_pillar_autonomous_rsi_stack Arch Arch Arch)\n");
+    out.push_str("  (noise_projected_latent_256b Arch Arch)\n");
+    out.push_str("  (egglog_formally_proved_consensus Arch Arch)\n");
+    out.push_str("  (egglog_compressed_gen6_vm Arch Arch)\n");
+    out.push_str("  (precedence_egglog_m3_sleep Arch Arch)\n");
+    out.push_str("  (arch16_quad_pillar_verified_stack Arch Arch Arch Arch))\n\n");
 
     out.push_str("(relation active_capability (String))\n");
     for fact in active_facts {
@@ -1508,7 +1853,7 @@ fn export_egglog_source(
         out.push_str(&format!("; {cid}: {label}\n"));
         out.push_str(&format!("(let {cid} {})\n", to_egg_term(expr)));
     }
-    out.push_str("\n(run 12)\n\n");
+    out.push_str("\n(run 16)\n\n");
 
     out.push_str("; === Extracted Minimal-Cost Architectures ===\n");
     for h in extracted {
@@ -1610,12 +1955,19 @@ mod tests {
             "cap:trained_latent_telepathy",
             "cap:multihop_latent_supremacy",
             "cap:cross_model_zero_check",
+            "cap:noise_projected_latent_telepathy",
+            "cap:indent_preserved_specs",
+            "cap:egglog_formal_equiv",
+            "cap:egglog_skill_compression",
+            "cap:egglog_precedence_sleep",
+            "cap:quad_pillar_unification",
         ] {
             facts.insert(cap.to_string());
         }
         let out = run_architecture_saturation(&facts);
         assert!(out.stats.eclasses > 10);
         assert!(out.stats.enodes > out.stats.eclasses);
+        assert!(out.stats.saturated_cleanly);
         assert!(out.extracted_hybrids.iter().all(|h| h.cost_saving > 0));
         assert!(out.egglog_source.contains("(datatype Arch"));
 
@@ -1674,6 +2026,34 @@ mod tests {
             .contains("tri_pillar_autonomous_rsi_stack"));
         assert!(tri_pillar.cost_saving > 0);
         assert!(diff_repair.cost_saving > 0);
+
+        // Verify all 4 Sprint 3-5 Vault Notes 36-42 empirical laws extract cleanly with strict savings.
+        let z8_latent = by_id["arch-17-noise-projected-256b-latent-beyond-text"];
+        assert!(z8_latent
+            .extracted_sexpr
+            .contains("noise_projected_latent_256b"));
+        assert!(z8_latent.cost_saving > 0);
+
+        let e1_formal = by_id["arch-18-egglog-formal-blind-zero-check-v4-v5"];
+        assert!(e1_formal
+            .extracted_sexpr
+            .contains("egglog_formally_proved_consensus"));
+        assert!(e1_formal.cost_saving > 0);
+
+        let e3_sleep_gen6 = by_id["arch-19-precedence-egglog-m3-sleep-gen6-vm"];
+        assert!(e3_sleep_gen6
+            .extracted_sexpr
+            .contains("precedence_egglog_m3_sleep"));
+        assert!(e3_sleep_gen6
+            .extracted_sexpr
+            .contains("egglog_compressed_gen6_vm"));
+        assert!(e3_sleep_gen6.cost_saving > 0);
+
+        let z9_quad = by_id["arch-20-arch16-quad-pillar-verified-unification"];
+        assert!(z9_quad
+            .extracted_sexpr
+            .contains("arch16_quad_pillar_verified_stack"));
+        assert!(z9_quad.cost_saving > tri_pillar.cost_saving);
     }
 
     #[test]

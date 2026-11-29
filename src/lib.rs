@@ -8,6 +8,7 @@ pub mod egraph;
 pub mod json;
 pub mod mneme_bridge;
 pub mod mneme_ingest;
+pub mod onix_egglog;
 pub mod sha256;
 
 use crate::datalog::{build_reconciliation_program, Database, EvalStats};

@@ -407,9 +407,13 @@ fn extract_rsi_note_facts(
             ],
         );
     }
-    if verdicts.iter().any(|v| v == "ADVANCE_BLIND_LOCKBOX") {
+    if verdicts.iter().any(|v| v == "ADVANCE_BLIND_LOCKBOX") && !doc_id.starts_with("00-") {
         let cid = format!("claim_{doc_id}_blind_lockbox");
-        let topic = if lower.contains("tts-gen5-lockbox") || lower.contains("wave w") {
+        let topic = if lower.contains("latent-multihop-lockbox") || lower.contains("wave z7") {
+            "latent_multihop_blind_lockbox"
+        } else if lower.contains("zero-chk-sym-lockbox-v4") || lower.contains("wave e1") {
+            "egglog_zero_check_blind_lockbox_v4"
+        } else if lower.contains("tts-gen5-lockbox") || lower.contains("wave w") {
             "tts_gen5_blind_lockbox"
         } else {
             "rwkv7_walls_blind_lockbox"
@@ -1113,7 +1117,7 @@ fn extract_rsi_note_facts(
     }
 
     // Vault Note 34 — Wave Z6 (Multi-hop zero-label latent supremacy over live English text)
-    if lower.contains("wave z6") && lower.contains("multi-hop") {
+    if !doc_id.starts_with("00-") && lower.contains("wave z6") && lower.contains("multi-hop") && !lower.contains("wave z7") {
         db.insert_strs(
             "claim",
             &[
@@ -1123,6 +1127,13 @@ fn extract_rsi_note_facts(
                 "MULTIHOP_ZERO_LABEL_LATENT_SUPREMACY_VERIFIED",
                 "positive",
                 rel_path,
+            ],
+        );
+        db.insert_strs(
+            "depends_on",
+            &[
+                "rsi_wave_z6_multihop_zero_label_latent_supremacy",
+                "wave_z6_zeroshot_text_accuracy_supremacy",
             ],
         );
         db.insert_strs(
@@ -1144,9 +1155,10 @@ fn extract_rsi_note_facts(
 
     // Vault Note 35 — Wave Y6-v3 (Prompt-Locked Modular E=2 Super-Pareto Hybrid) &
     //                 Wave X5 (Blind Single-Use Lockbox Falsification of Same-Model Consensus)
-    if verdicts
-        .iter()
-        .any(|v| v == "TRACK_A_PROMPT_LOCKED_ROUTED_HEAD_UNIFIED_WIN_AND_TRACK_B_ACCELERATED_PARETO")
+    if !doc_id.starts_with("00-")
+        && verdicts
+            .iter()
+            .any(|v| v == "TRACK_A_PROMPT_LOCKED_ROUTED_HEAD_UNIFIED_WIN_AND_TRACK_B_ACCELERATED_PARETO")
     {
         db.insert_strs(
             "claim",
@@ -1182,7 +1194,7 @@ fn extract_rsi_note_facts(
         caps.insert("cap:prompt_locked_modular".to_string());
         caps.insert("cap:super_pareto_hybrid".to_string());
     }
-    if lower.contains("wave x5") && lower.contains("no_advance") {
+    if !doc_id.starts_with("00-") && lower.contains("wave x5") && lower.contains("no_advance") && !lower.contains("wave x7") {
         db.insert_strs(
             "claim",
             &[
@@ -1208,6 +1220,488 @@ fn extract_rsi_note_facts(
             &["same_model_dual_dsl_guarantees_zero_false_consensus"],
         );
         caps.insert("cap:cross_model_zero_check".to_string());
+    }
+
+    // === Sprint 3-5 Empirical Vault Notes 36..42 (Waves Z7/Z8/Z9, X6/X7, Y7/Y8, E1-E4) ===
+    if !doc_id.starts_with("00-") {
+        // Vault Note 36 — Wave Z7 (Retracts Z6 zero-shot text accuracy claim; falsifies FP16 Hop-2 ceiling)
+        if lower.contains("wave z7")
+            && (verdicts.iter().any(|v| v == "FEWSHOT_TEXT_HIGHER_ACCURACY")
+                || lower.contains("fp16"))
+            && !lower.contains("wave z8")
+        {
+            db.insert_strs("retracted", &["wave_z6_zeroshot_text_accuracy_supremacy"]);
+            db.insert_strs("retracted", &["hop2_wire_quantization_is_latent_ceiling"]);
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_z7_blind_latent_ood_drop",
+                    "rsi-lab",
+                    "multihop_latent_ood_parity_generalization",
+                    "OOD_PARITY_DROP_10_OF_32_AND_FP16_EQ_INT8",
+                    "negative",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_z7_fewshot_text_accuracy_retraction",
+                    "rsi-lab",
+                    "multihop_latent_vs_fewshot_text_pareto",
+                    "FEWSHOT_TEXT_HIGHER_ACCURACY",
+                    "negative",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "latent_bridge_ood_parity_orthogonal_noise_leak",
+                    "state_exchange",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "underprompted_zeroshot_text_baseline_artifact",
+                    "evidence_ir",
+                    rel_path,
+                ],
+            );
+            caps.insert("cap:blind_lockbox".to_string());
+        }
+
+        // Vault Note 37 — Wave X6 (Cross-model lockbox v2 NO_ADVANCE) & Wave Y7 (E=3 modular Pareto 1.641x)
+        if lower.contains("wave x6")
+            && (lower.contains("no_advance") || lower.contains("cross-model"))
+            && !lower.contains("wave x7")
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_x6_cross_model_lockbox_v2_no_advance",
+                    "rsi-lab",
+                    "zero_check_blind_lockbox_false_consensus",
+                    "NO_ADVANCE",
+                    "negative",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "cross_model_nested_prose_false_consensus",
+                    "formal_verification",
+                    rel_path,
+                ],
+            );
+            caps.insert("cap:cross_model_zero_check".to_string());
+        }
+        if lower.contains("wave y7") && (lower.contains("e = 3") || lower.contains("e=3")) {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_y7_e3_modular_pareto",
+                    "rsi-lab",
+                    "continual_e3_modular_pareto_hybrid",
+                    "E3_MODULAR_CHECK_GATED_PARETO_1P641X",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "e3_tetrahedral_prompt_locked_routed_head",
+                    "prompt_locked_modular",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "e3_tetrahedral_prompt_locked_routed_head".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:prompt_locked_modular".to_string());
+            caps.insert("cap:super_pareto_hybrid".to_string());
+        }
+
+        // Vault Note 38 — Wave Z8 (Supersedes Z7 OOD drop 10/32 -> 29/32 & beats 16/32-tok 2-shot text acc + 14.7x compose speed)
+        if lower.contains("wave z8")
+            && (lower.contains("29/32") || lower.contains("alpha_res"))
+            && !lower.contains("wave z9")
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_z8_noise_projected_ood_29_of_32",
+                    "rsi-lab",
+                    "multihop_latent_ood_parity_generalization",
+                    "NOISE_PROJECTED_LATENT_OOD_29_OF_32_VERIFIED",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "superseded_by",
+                &[
+                    "rsi_wave_z7_blind_latent_ood_drop",
+                    "rsi_wave_z8_noise_projected_ood_29_of_32",
+                ],
+            );
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_z8_latent_beats_fewshot_text_acc_and_14p7x_speed",
+                    "rsi-lab",
+                    "multihop_latent_vs_fewshot_text_pareto",
+                    "LATENT_256B_BEATS_16_32TOK_2SHOT_TEXT_ACC_AND_14P7X_SPEED",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "superseded_by",
+                &[
+                    "rsi_wave_z7_fewshot_text_accuracy_retraction",
+                    "rsi_wave_z8_latent_beats_fewshot_text_acc_and_14p7x_speed",
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "alpha_res_zero_u_slot_256b_latent_codec",
+                    "noise_projected_latent_telepathy",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "alpha_res_zero_u_slot_256b_latent_codec".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:noise_projected_latent_telepathy".to_string());
+            caps.insert("cap:trained_latent_telepathy".to_string());
+            caps.insert("cap:multihop_latent_supremacy".to_string());
+        }
+
+        // Vault Note 39 — Wave X7 (Indent scope isolation 8/8 vs 2/8, retracts bespoke 220-tok SPEC_IR) & Wave Y8
+        if lower.contains("wave x7")
+            && (lower.contains("spec_ir") || lower.contains("indentation"))
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_x7_indent_scope_isolation_24_of_24",
+                    "rsi-lab",
+                    "zero_check_prose_indent_scope_isolation",
+                    "INDENTED_SCOPE_24_OF_24_ZERO_FALSE_CONSENSUS",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_x7_spec_ir_falsification",
+                    "rsi-lab",
+                    "zero_check_spec_ir_viability",
+                    "NO_ADVANCE",
+                    "negative",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "retracted",
+                &["bespoke_220tok_spec_ir_for_small_frozen_models"],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "stripped_zero_indent_bullet_scope_ambiguity",
+                    "formal_verification",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "bespoke_ood_spec_ir_syntax_collapse_121_of_128",
+                    "typed_interchange",
+                    rel_path,
+                ],
+            );
+            caps.insert("cap:indent_preserved_specs".to_string());
+        }
+        if lower.contains("wave y8")
+            && (verdicts
+                .iter()
+                .any(|v| v == "WAVE_Y8_MIXED_OR_NEGATIVE_RECORDED")
+                || lower.contains("utility-guided")
+                || lower.contains("track c"))
+            && !lower.contains("wave z9")
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_y8_utility_topk_and_arch16_pilot",
+                    "rsi-lab",
+                    "arch16_quad_pillar_unification",
+                    "WAVE_Y8_MIXED_OR_NEGATIVE_RECORDED",
+                    "negative",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "saturated_dev_utility_matrix_no_lofo_cv",
+                    "split_quarantine",
+                    rel_path,
+                ],
+            );
+        }
+
+        // Vault Note 40 — Wave E1 (FIRST blind zero-check ADVANCE_BLIND_LOCKBOX 24/24 Egglog formal proofs)
+        //                 & Wave E2 (3 nested Gen-6 subroutines -47.3% bytecode, full-paren sleep mismatch)
+        if lower.contains("wave e1")
+            && lower.contains("egglog")
+            && (verdicts.iter().any(|v| v == "ADVANCE_BLIND_LOCKBOX") || lower.contains("24/24"))
+            && !lower.contains("wave e4")
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_e1_egglog_formal_blind_lockbox_v4",
+                    "rsi-lab",
+                    "zero_check_blind_lockbox_false_consensus",
+                    "ADVANCE_BLIND_LOCKBOX",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "superseded_by",
+                &[
+                    "rsi_wave_x6_cross_model_lockbox_v2_no_advance",
+                    "rsi_wave_e1_egglog_formal_blind_lockbox_v4",
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "live_egglog_formal_dual_ast_equiv_prover",
+                    "egglog_formal_equiv",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "live_egglog_formal_dual_ast_equiv_prover".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:egglog_formal_equiv".to_string());
+            caps.insert("cap:formal_verification".to_string());
+            caps.insert("cap:blind_lockbox".to_string());
+        }
+        if lower.contains("wave e2")
+            && (lower.contains("gen-6") || lower.contains("47.27") || lower.contains("47.3"))
+            && !lower.contains("wave e3")
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_e2_gen6_egglog_bytecode_compression",
+                    "rsi-lab",
+                    "gen6_egglog_bytecode_skill_compression",
+                    "GEN6_SUBROUTINES_MINUS_47P3PCT_BYTECODE_100PCT_PRESERVED",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_e2_full_paren_sleep_mismatch",
+                    "rsi-lab",
+                    "egglog_multiform_sleep_consolidation",
+                    "FULL_PAREN_PRINTER_NLL_MISMATCH_11_OF_36_VS_20_OF_36_BASE",
+                    "negative",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "egglog_anti_unification_gen6_bytecode_compressor",
+                    "egglog_skill_compression",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "egglog_anti_unification_gen6_bytecode_compressor".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "fully_parenthesized_sleep_printer_nll_mismatch",
+                    "structural_refactoring",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "unverified_rewrite_silent_semantic_corruption",
+                    "formal_verification",
+                    rel_path,
+                ],
+            );
+            caps.insert("cap:egglog_skill_compression".to_string());
+        }
+
+        // Vault Note 41 — Wave E3 (Precedence-aware M=3 Egglog sleep +38.9 pp 34/36, supersedes E2 mismatch)
+        //                 & Wave E4 (27/32 Egglog formal replication catching 2 silent Qwen3-8B bugs; 62/64 thinking truncation)
+        if lower.contains("wave e3") && (lower.contains("34/36") || lower.contains("precedence")) {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_e3_precedence_egglog_sleep_34_of_36",
+                    "rsi-lab",
+                    "egglog_multiform_sleep_consolidation",
+                    "PRECEDENCE_EGGLOG_M3_SLEEP_PLUS_38P9PP_34_OF_36_VERIFIED",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "superseded_by",
+                &[
+                    "rsi_wave_e2_full_paren_sleep_mismatch",
+                    "rsi_wave_e3_precedence_egglog_sleep_34_of_36",
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "precedence_aware_egglog_m3_sleep_consolidation",
+                    "egglog_precedence_sleep",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "precedence_aware_egglog_m3_sleep_consolidation".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:egglog_precedence_sleep".to_string());
+            caps.insert("cap:sleep_consolidation".to_string());
+            caps.insert("cap:egglog_skill_compression".to_string());
+        }
+        if lower.contains("wave e4") && (lower.contains("27/32") || lower.contains("lockbox v5")) {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_e4_egglog_v5_replication_27_of_32",
+                    "rsi-lab",
+                    "egglog_formal_cross_model_replication_v5",
+                    "EGGLOG_FORMAL_27_OF_32_CAUGHT_2_SILENT_QWEN3_BUGS",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_e4_unconstrained_thinking_no_advance",
+                    "rsi-lab",
+                    "unconstrained_thinking_token_budget_safety",
+                    "NO_ADVANCE",
+                    "negative",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "retracted",
+                &["unconstrained_896tok_thinking_mode_without_hard_cap"],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "unconstrained_thinking_truncation_62_of_64",
+                    "bounded_frontier",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "qwen3_silent_wrong_accept_without_egglog_cross_check",
+                    "formal_verification",
+                    rel_path,
+                ],
+            );
+            caps.insert("cap:egglog_formal_equiv".to_string());
+        }
+
+        // Vault Note 42 — Wave Z9 (Full arch-16 Quad-Pillar Unification: ADVANCE_ARCH16_QUAD_PILLAR_VERIFIED)
+        if verdicts
+            .iter()
+            .any(|v| v == "ADVANCE_ARCH16_QUAD_PILLAR_VERIFIED")
+            || (lower.contains("wave z9") && lower.contains("quad-pillar"))
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_z9_arch16_quad_pillar_verified",
+                    "rsi-lab",
+                    "arch16_quad_pillar_unification",
+                    "ADVANCE_ARCH16_QUAD_PILLAR_VERIFIED",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "superseded_by",
+                &[
+                    "rsi_wave_y8_utility_topk_and_arch16_pilot",
+                    "rsi_wave_z9_arch16_quad_pillar_verified",
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "arch16_quad_pillar_unified_rsi_stack",
+                    "quad_pillar_unification",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "arch16_quad_pillar_unified_rsi_stack".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:quad_pillar_unification".to_string());
+            caps.insert("cap:noise_projected_latent_telepathy".to_string());
+            caps.insert("cap:egglog_formal_equiv".to_string());
+            caps.insert("cap:egglog_skill_compression".to_string());
+            caps.insert("cap:prompt_locked_modular".to_string());
+            caps.insert("cap:super_pareto_hybrid".to_string());
+        }
     }
 }
 
@@ -2085,6 +2579,9 @@ fn extract_verdict_tokens(text: &str) -> Vec<String> {
         "MIXED_OR_NEUTRAL_RESULTS_RECORDED",
         "TRACK_A_PROMPT_LOCKED_ROUTED_HEAD_UNIFIED_WIN_AND_TRACK_B_ACCELERATED_PARETO",
         "NO_ADVANCE",
+        "FEWSHOT_TEXT_HIGHER_ACCURACY",
+        "WAVE_Y8_MIXED_OR_NEGATIVE_RECORDED",
+        "ADVANCE_ARCH16_QUAD_PILLAR_VERIFIED",
     ];
     let mut found = BTreeSet::new();
     for tok in KNOWN_VERDICTS {

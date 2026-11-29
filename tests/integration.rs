@@ -426,3 +426,214 @@ fn sprint2_vault_notes_29_to_35_laws_and_tri_pillar_egraph_extraction() {
 
     let _ = fs::remove_dir_all(&root);
 }
+
+#[test]
+fn sprint3_to_5_vault_notes_36_to_42_laws_supersessions_retractions_and_quad_pillar() {
+    let root = temp_test_root("sprint3_5_notes");
+    let rsi = root.join("rsi-lab");
+    let onix = root.join("OnixResearch");
+    let vault = rsi.join("docs/vault");
+    fs::create_dir_all(&vault).unwrap();
+    fs::create_dir_all(&onix).unwrap();
+
+    fs::write(
+        vault.join("34-wave-z6.adoc"),
+        "= Wave Z6\n\nWave Z6 multi-hop zero-label latent supremacy beat zero-shot English text.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("35-wave-y6v3-x5.adoc"),
+        "= Wave Y6-v3 & Wave X5\n\nVerdict: TRACK_A_PROMPT_LOCKED_ROUTED_HEAD_UNIFIED_WIN_AND_TRACK_B_ACCELERATED_PARETO.\nWave X5 verdict: NO_ADVANCE.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("36-wave-z7.adoc"),
+        "= Wave Z7\n\nWave Z7 blind latent-multihop-lockbox-v1 verdict: ADVANCE_BLIND_LOCKBOX and FEWSHOT_TEXT_HIGHER_ACCURACY.\n\
+         2-shot text hit 32/32; FP16 512B == INT8 256B at 10/32 falsifying wire quantization ceiling.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("37-wave-x6-y7.adoc"),
+        "= Wave X6 & Wave Y7\n\nWave X6 cross-model blind lockbox v2 honest verdict: NO_ADVANCE (3/8 shared false consensus).\n\
+         Wave Y7 scaled continual E = 3 prompt-locked modular RWKV-7 to 1.641x Pareto speedup.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("38-wave-z8.adoc"),
+        "= Wave Z8\n\nWave Z8 noise-projected alpha_res = 0.0 + u_slot 256 B INT8 leaped OOD 10/32 -> 29/32 and beat strong 16/32-tok 2-shot text at 14.7x faster compose.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("39-wave-x7-y8.adoc"),
+        "= Wave X7 & Wave Y8\n\nWave X7 isolated false consensus to stripped zero-indent bullets (8/8 indented vs 2/8 flat) and falsified bespoke 220-tok SPEC_IR (121/128 compile faults, NO_ADVANCE).\n\
+         Wave Y8 Track C pilot verdict: WAVE_Y8_MIXED_OR_NEGATIVE_RECORDED.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("40-wave-e1-e2.adoc"),
+        "= Waves E1 & E2\n\nWave E1 live Egglog formal equivalence on zero-chk-sym-lockbox-v4 achieved FIRST blind zero-check ADVANCE_BLIND_LOCKBOX (24/24 formal proofs, 0 false consensus, 4 bugs beyond fuzz).\n\
+         Wave E2 discovered 3 nested Gen-6 subroutines (-47.3% bytecode, 100% preserved) while isolating full-paren sleep mismatch.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("41-wave-e3-e4.adoc"),
+        "= Waves E3 & E4\n\nWave E3 precedence-aware M = 3 Egglog sleep consolidation jumped +38.9 pp (34/36 vs 20/36 base & 1-form, p = 6.10e-5, 12/12 ret).\n\
+         Wave E4 replicated 27/32 Egglog formal proofs on lockbox v5 catching 2 silent Qwen3-8B bugs while archiving unconstrained 896-tok thinking truncation (62/64, NO_ADVANCE).\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("42-wave-z9.adoc"),
+        "= Wave Z9\n\nWave Z9 full arch-16 quad-pillar unification verdict: ADVANCE_ARCH16_QUAD_PILLAR_VERIFIED (15x leap over Y8 Track C, 24/24 @ 1.553x E2E, 24/24 formal Egglog proofs, -44.8% bytecode).\n",
+    )
+    .unwrap();
+
+    let out_dir = root.join("out_sprint3_5");
+    let opts = ReconcileOptions {
+        ingest: IngestConfig {
+            rsi_lab_dir: rsi,
+            onix_root_dir: onix,
+            mneme_workspace_dir: None,
+            mneme_snapshot_file: None,
+            mneme_scope: None,
+            mneme_at: None,
+            mneme_bin: None,
+            offline: true,
+            include_org_catalog: true,
+        },
+        out_dir: out_dir.clone(),
+        cairn_changes_out: None,
+        max_cairn_proposals: 0,
+    };
+    let summary = run_reconcile(&opts).expect("sprint 3-5 reconcile succeeds");
+    assert_eq!(summary.vault_notes_count, 9);
+    assert!(summary.egraph_saturated_cleanly);
+    // 5 Sprint 3-5 supersessions: Z7->Z8 OOD, Z7->Z8 few-shot text, X6->E1 lockbox, E2->E3 sleep, Y8->Z9 quad-pillar
+    assert!(
+        summary.resolved_supersessions_count >= 5,
+        "expected >= 5 Sprint 3-5 resolved supersessions, got {}",
+        summary.resolved_supersessions_count
+    );
+    // Retractions include Z6 zero-shot text claim (transitively marking Z6 stale!), FP16 ceiling, bespoke SPEC_IR, unconstrained 896-tok thinking
+    assert!(summary.retracted_transitive_count >= 5);
+    assert!(summary.stale_beliefs_count >= 1);
+
+    let extracted_terms: Vec<String> = summary
+        .top_hybrids
+        .iter()
+        .map(|h| h.extracted_sexpr.clone())
+        .collect();
+    assert!(extracted_terms
+        .iter()
+        .any(|t| t.contains("noise_projected_latent_256b")));
+    assert!(extracted_terms
+        .iter()
+        .any(|t| t.contains("egglog_formally_proved_consensus")));
+    assert!(extracted_terms
+        .iter()
+        .any(|t| t.contains("precedence_egglog_m3_sleep")));
+    assert!(extracted_terms
+        .iter()
+        .any(|t| t.contains("egglog_compressed_gen6_vm")));
+    assert!(extracted_terms
+        .iter()
+        .any(|t| t.contains("arch16_quad_pillar_verified_stack")));
+
+    // Rank #1 hybrid must be Wave Z9's verified Quad-Pillar stack!
+    assert_eq!(
+        summary.top_hybrids[0].candidate_id,
+        "arch-20-arch16-quad-pillar-verified-unification"
+    );
+
+    for fname in [
+        "RECONCILIATION_AND_HYPOTHESES.json",
+        "HYPOTHESES.md",
+        "datalog_facts.dl",
+        "egglog_rules.egg",
+        "COMPLETE",
+    ] {
+        let content = fs::read_to_string(out_dir.join(fname)).expect(fname);
+        assert_no_host_paths(&content, fname).expect("zero host paths");
+    }
+
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn onix_egglog_reusable_library_api_end_to_end() {
+    use research_lab::onix_egglog::{
+        diff_eclasses, Atom, CostModel, EgglogSession, Literal, Pat, RecExpr, RewriteRule, Rule,
+        SaturationConfig, Term,
+    };
+
+    let mut cost = CostModel::with_default_cost(10);
+    cost.set_op_cost("clamp", 4)
+        .set_op_cost("min", 8)
+        .set_op_cost("max", 8)
+        .set_op_cost("x", 1)
+        .set_op_cost("lo", 1)
+        .set_op_cost("hi", 1);
+
+    let mut session = EgglogSession::with_cost_model(cost);
+    session.datalog_mut().add_fact("bounds_ordered", &["lo_hi"]);
+    session.datalog_mut().add_rule(Rule::new(
+        Atom::new("can_fuse_clamp", vec![Term::var("Tag")]),
+        vec![Literal::Positive(Atom::new(
+            "bounds_ordered",
+            vec![Term::var("Tag")],
+        ))],
+    ));
+    session.add_rewrite(RewriteRule {
+        name: "fuse-min-max-clamp".to_string(),
+        lhs: Pat::app(
+            "min",
+            vec![
+                Pat::app("max", vec![Pat::var("v"), Pat::leaf("lo")]),
+                Pat::leaf("hi"),
+            ],
+        ),
+        rhs: Pat::app("clamp", vec![Pat::var("v"), Pat::leaf("lo"), Pat::leaf("hi")]),
+        required_facts: vec!["guard:lo_hi".to_string()],
+        rationale: "Fuse nested min(max(v, lo), hi) into clamp(v, lo, hi)".to_string(),
+    });
+
+    let nested = RecExpr::app(
+        "min",
+        vec![
+            RecExpr::app("max", vec![RecExpr::atom("x"), RecExpr::atom("lo")]),
+            RecExpr::atom("hi"),
+        ],
+    );
+    let clamped = RecExpr::app(
+        "clamp",
+        vec![RecExpr::atom("x"), RecExpr::atom("lo"), RecExpr::atom("hi")],
+    );
+    let buggy = RecExpr::app(
+        "clamp",
+        vec![RecExpr::atom("x"), RecExpr::atom("hi"), RecExpr::atom("lo")],
+    );
+
+    let nid = session.add_expr(&nested);
+    let cid = session.add_expr(&clamped);
+    let bid = session.add_expr(&buggy);
+
+    let (dl, sat) = session
+        .saturate_with_datalog(
+            SaturationConfig::default(),
+            &[("can_fuse_clamp", 0, "guard:")],
+        )
+        .expect("datalog + egglog saturation succeeds");
+    assert!(dl.idb_facts_derived >= 1);
+    assert!(sat.saturated_cleanly);
+    assert!(session.are_equivalent(nid, cid));
+    assert!(!session.are_equivalent(nid, bid));
+
+    let (best_cost, best_expr) = session.extract_best(nid).unwrap();
+    assert_eq!(best_expr.to_sexpr(), "(clamp x lo hi)");
+    assert_eq!(best_cost, 7);
+
+    let diff = diff_eclasses(session.egraph(), session.cost_model(), nid, bid);
+    assert!(!diff.equivalent);
+    assert_eq!(diff.minimal_mismatches.len(), 2);
+    assert_eq!(diff.minimal_mismatches[0].path, "root.clamp[1]");
+    assert_eq!(diff.minimal_mismatches[1].path, "root.clamp[2]");
+}
