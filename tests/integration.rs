@@ -637,3 +637,88 @@ fn onix_egglog_reusable_library_api_end_to_end() {
     assert_eq!(diff.minimal_mismatches[0].path, "root.clamp[1]");
     assert_eq!(diff.minimal_mismatches[1].path, "root.clamp[2]");
 }
+
+#[test]
+fn sprint6_vault_notes_43_and_44_supersessions_retractions_and_egglog_laws() {
+    let root = temp_test_root("sprint6_notes");
+    let rsi = root.join("rsi-lab");
+    let onix = root.join("OnixResearch");
+    let vault = rsi.join("docs/vault");
+    fs::create_dir_all(&vault).unwrap();
+    fs::create_dir_all(&onix).unwrap();
+
+    fs::write(
+        vault.join("41-wave-e3-e4.adoc"),
+        "= Waves E3 & E4\n\nWave E3 precedence-aware M = 3 Egglog sleep consolidation jumped +38.9 pp (34/36).\n\
+         Wave E4 replicated 27/32 Egglog formal proofs on lockbox v5 while archiving unconstrained 896-tok thinking truncation (62/64, NO_ADVANCE).\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("43-wave-e4b.adoc"),
+        "= Wave E4b: 2-Stage Hard-Capped Thinking\n\nWave E4b achieved ADVANCE_BLIND_LOCKBOX on zero-chk-sym-lockbox-v6 (31/32 = 96.9%, 0/40 truncations, 5 live syntactic-diff Egglog rewrite proofs, 7/8 E-class repairs, 0 false consensus).\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("44-wave-r1-z10.adoc"),
+        "= Waves R1 & Z10\n\nWave R1 stacked Gen-0->Gen-1->Gen-2 Egglog M = 3 sleep overfitting immunity beat 1-form ablation +25 pp (48/48 vs 36/48, p = 2.44e-4; honest Gen-0 ceiling NO_ADVANCE).\n\
+         Wave Z10 compounding latent telepathy + Egglog sleep achieved ADVANCE_BLIND_LOCKBOX on latent-multihop-lockbox-v2 (18/32, +4/-0 VM sleep compounding) while exposing alpha_res = 0.0 hard-pin requirement.\n",
+    )
+    .unwrap();
+
+    let out_dir = root.join("out_sprint6");
+    let opts = ReconcileOptions {
+        ingest: IngestConfig {
+            rsi_lab_dir: rsi,
+            onix_root_dir: onix,
+            mneme_workspace_dir: None,
+            mneme_snapshot_file: None,
+            mneme_scope: None,
+            mneme_at: None,
+            mneme_bin: None,
+            offline: true,
+            include_org_catalog: true,
+        },
+        out_dir: out_dir.clone(),
+        cairn_changes_out: None,
+        max_cairn_proposals: 0,
+    };
+    let summary = run_reconcile(&opts).expect("sprint 6 reconcile succeeds");
+    assert_eq!(summary.vault_notes_count, 3);
+    assert!(summary.egraph_saturated_cleanly);
+    // Wave E4 unconstrained thinking -> Wave E4b 2-stage capped thinking supersession resolved!
+    assert!(
+        summary.resolved_supersessions_count >= 1,
+        "expected E4 -> E4b resolved supersession, got {}",
+        summary.resolved_supersessions_count
+    );
+    // Retractions include unconstrained 896-tok thinking, inline formula Gen-0 headroom, and DEV-val alpha_res selection
+    assert!(summary.retracted_transitive_count >= 3);
+
+    let extracted_terms: Vec<String> = summary
+        .top_hybrids
+        .iter()
+        .map(|h| h.extracted_sexpr.clone())
+        .collect();
+    assert!(extracted_terms
+        .iter()
+        .any(|t| t.contains("capped_think_syntactic_egglog_prover")));
+    assert!(extracted_terms
+        .iter()
+        .any(|t| t.contains("stacked_egglog_m3_immune_sleep")));
+    assert!(extracted_terms
+        .iter()
+        .any(|t| t.contains("hard_pinned_sleep_latent_26l_stack")));
+
+    for fname in [
+        "RECONCILIATION_AND_HYPOTHESES.json",
+        "HYPOTHESES.md",
+        "datalog_facts.dl",
+        "egglog_rules.egg",
+        "COMPLETE",
+    ] {
+        let content = fs::read_to_string(out_dir.join(fname)).expect(fname);
+        assert_no_host_paths(&content, fname).expect("zero host paths");
+    }
+
+    let _ = fs::remove_dir_all(&root);
+}

@@ -638,6 +638,13 @@ impl Default for CostModel {
             ("precedence_natural_printer", 7),       // Wave E3: -77.0% parens, 4.51x NLL drop (0.0871)
             ("egglog_m3_equiv_forms", 8),            // Wave E3: +38.9 pp (34/36 vs 20/36 base & 1-form, p=6.10e-5, 12/12 ret)
             ("gen6_egglog_subroutines", 8),          // Wave E2/E3: 3 nested Gen-6 subroutines (-47.3% to -48.5% bytecode, 100% preserved)
+            // Sprint 6 empirical law leaf tokens (Vault Notes 43-44: Waves E4b, R1, Z10)
+            ("unconstrained_896tok_thinking", 46),   // Wave E4: 62/64 empty-code truncations (2/32, NO_ADVANCE)
+            ("two_stage_capped_think_256_448", 7),   // Wave E4b: 31/32 (96.9%), 0/40 truncations, 5 syntactic-diff proofs, 7/8 E-class repairs
+            ("stacked_gen2_1form_sleep", 42),        // Wave R1 ablation: -25.0 pp catastrophic forgetting (48/48 -> 36/48)
+            ("stacked_gen2_egglog_m3_shield", 7),    // Wave R1: +25.0 pp overfitting immunity (48/48, p=2.44e-4, 0.0 birth drift, 12/12 ret)
+            ("dev_val_selected_alpha_res", 38),      // Wave Z10 catch: in-dist DEV-val re-selects alpha_res=1.0 hurting OOD parity
+            ("hard_pinned_alpha_res_zero_26l", 7),   // Wave Z10: 18/32 ADVANCE_BLIND_LOCKBOX, +4/-0 VM sleep compounding, 0.0 birth drift
             // Base component constructors
             ("loop_block", 18),
             ("skill_vm", 18),
@@ -693,6 +700,10 @@ impl Default for CostModel {
             ("egglog_compressed_gen6_vm", 10),
             ("precedence_egglog_m3_sleep", 9),
             ("arch16_quad_pillar_verified_stack", 10),
+            // Sprint 6 fused high-leverage empirical compositions
+            ("capped_think_syntactic_egglog_prover", 8),
+            ("stacked_egglog_m3_immune_sleep", 8),
+            ("hard_pinned_sleep_latent_26l_stack", 8),
         ] {
             m.insert(op.to_string(), cost);
         }
@@ -1268,6 +1279,74 @@ pub fn build_onix_rewrite_rules() -> Vec<RewriteRule> {
             ],
             rationale: "Wave Z9 empirical law (Note 42): ADVANCE_ARCH16_QUAD_PILLAR_VERIFIED — 15x leap over Y8 Track C, 24/24 @ 1.553x E2E speedup + 24/24 formal Egglog equivalence proofs + -44.8% bytecode compression + 12/12 retention".to_string(),
         },
+        // === Verified Sprint 6 Empirical Architectural Laws (Vault Notes 43-44: Waves E4b, R1, Z10) ===
+        RewriteRule {
+            name: "law-capped-think-syntactic-egglog-proof".to_string(),
+            lhs: a(
+                "verify",
+                vec![
+                    a("zero_check_self_verify", vec![l("unconstrained_896tok_thinking")]),
+                    a("formal_verify", vec![l("egglog_formal_egraph_prover")]),
+                ],
+            ),
+            rhs: a(
+                "capped_think_syntactic_egglog_prover",
+                vec![
+                    l("two_stage_capped_think_256_448"),
+                    l("egglog_formal_egraph_prover"),
+                ],
+            ),
+            required_facts: vec![
+                "cap:capped_think_egglog_syntactic_proofs".to_string(),
+                "cap:egglog_formal_equiv".to_string(),
+            ],
+            rationale: "Wave E4->E4b empirical law (Note 43): 2-stage hard-capped thinking (256+448 tok) eliminates 62/64 empty-code truncations (0/40), jumps 2/32 -> 31/32 (96.9%, ADVANCE_BLIND_LOCKBOX, p=4.66e-10), fires first 5 live syntactic-diff Egglog rewrite proofs (15 rules, 71 unions each) and 7/8 E-class diff repairs with 0 false consensus".to_string(),
+        },
+        RewriteRule {
+            name: "law-stacked-egglog-m3-overfitting-immunity".to_string(),
+            lhs: a(
+                "sleep_consolidate",
+                vec![l("stacked_gen2_1form_sleep"), l("dev_traces")],
+            ),
+            rhs: a(
+                "stacked_egglog_m3_immune_sleep",
+                vec![
+                    l("stacked_gen2_egglog_m3_shield"),
+                    l("precedence_natural_printer"),
+                ],
+            ),
+            required_facts: vec![
+                "cap:stacked_egglog_m3_immunity".to_string(),
+                "cap:egglog_precedence_sleep".to_string(),
+            ],
+            rationale: "Wave R1 empirical law (Note 44): across stacked Gen-0 -> Gen-1 -> Gen-2 sleep consolidation, Egglog M=3 prevents -25.0 pp catastrophic forgetting suffered by matched 1-form ablation (48/48 vs 36/48, p=2.44e-4; hidden VM +60/-0, p=8.67e-19; 0.0 birth drift, 12/12 retention)".to_string(),
+        },
+        RewriteRule {
+            name: "law-hard-pinned-alpha-res-sleep-latent".to_string(),
+            lhs: a(
+                "compose",
+                vec![
+                    a(
+                        "trained_latent_comms",
+                        vec![l("rwkv7"), l("dev_val_selected_alpha_res")],
+                    ),
+                    a("sleep_consolidate", vec![l("egglog_m3_equiv_forms"), l("dev_traces")]),
+                ],
+            ),
+            rhs: a(
+                "hard_pinned_sleep_latent_26l_stack",
+                vec![
+                    l("hard_pinned_alpha_res_zero_26l"),
+                    l("alpha_res_zero_u_slot_256b"),
+                ],
+            ),
+            required_facts: vec![
+                "cap:sleep_latent_compounding".to_string(),
+                "cap:alpha_res_zero_hard_pin".to_string(),
+                "cap:noise_projected_latent_telepathy".to_string(),
+            ],
+            rationale: "Wave Z10 empirical law (Note 44): structurally hard-pin alpha_res=0.0 (never select on in-distribution DEV-val) while compounding Egglog M=3 26L sleep with 256 B latent telepathy (18/32 ADVANCE_BLIND_LOCKBOX, p=3.81e-6, +4/-0 hidden VM tests over frozen 24L, 100% CF-A/CF-B parity, 0.0 birth drift, 12/12 retention)".to_string(),
+        },
     ]
 }
 
@@ -1675,6 +1754,52 @@ pub fn run_architecture_saturation(
                 "cap:egglog_skill_compression",
             ],
         ),
+        (
+            "arch-21-capped-think-syntactic-egglog-v6",
+            "Wave E4b 2-Stage Hard-Capped Thinking (256+448) + Live Syntactic-Diff Egglog Rewrite Proofs (31/32, 0/40 Truncations, 5 Syn-Diff Proofs, 7/8 E-Class Repairs)",
+            a(
+                "verify",
+                vec![
+                    a("zero_check_self_verify", vec![leaf("unconstrained_896tok_thinking")]),
+                    a("formal_verify", vec![leaf("egglog_formal_egraph_prover")]),
+                ],
+            ),
+            vec![
+                "cap:capped_think_egglog_syntactic_proofs",
+                "cap:egglog_formal_equiv",
+            ],
+        ),
+        (
+            "arch-22-stacked-egglog-m3-overfitting-shield",
+            "Wave R1 Stacked Gen-0->Gen-1->Gen-2 Egglog M=3 Sleep Overfitting Immunity (+25.0 pp vs 1-Form Ablation, 48/48, p=2.44e-4, 0.0 Birth Drift, 12/12 Ret)",
+            a(
+                "sleep_consolidate",
+                vec![leaf("stacked_gen2_1form_sleep"), leaf("dev_traces")],
+            ),
+            vec![
+                "cap:stacked_egglog_m3_immunity",
+                "cap:egglog_precedence_sleep",
+            ],
+        ),
+        (
+            "arch-23-hard-pinned-sleep-latent-compounding",
+            "Wave Z10 Hard-Pinned alpha_res=0.0 + Egglog M=3 26L Sleep + 256 B Latent Telepathy (18/32 ADVANCE_BLIND_LOCKBOX, +4/-0 VM Sleep Compounding, 100% CF Parity)",
+            a(
+                "compose",
+                vec![
+                    a(
+                        "trained_latent_comms",
+                        vec![leaf("rwkv7"), leaf("dev_val_selected_alpha_res")],
+                    ),
+                    a("sleep_consolidate", vec![leaf("egglog_m3_equiv_forms"), leaf("dev_traces")]),
+                ],
+            ),
+            vec![
+                "cap:sleep_latent_compounding",
+                "cap:alpha_res_zero_hard_pin",
+                "cap:noise_projected_latent_telepathy",
+            ],
+        ),
     ];
 
     let mut seeded_roots = Vec::new();
@@ -1765,6 +1890,9 @@ fn export_egglog_source(
     out.push_str("  (bespoke_ood_spec_ir) (flat_zero_indent_prose) (indent_preserved_native_ast)\n");
     out.push_str("  (egglog_formal_egraph_prover) (full_paren_sleep_printer) (precedence_natural_printer)\n");
     out.push_str("  (egglog_m3_equiv_forms) (gen6_egglog_subroutines)\n");
+    out.push_str("  (unconstrained_896tok_thinking) (two_stage_capped_think_256_448)\n");
+    out.push_str("  (stacked_gen2_1form_sleep) (stacked_gen2_egglog_m3_shield)\n");
+    out.push_str("  (dev_val_selected_alpha_res) (hard_pinned_alpha_res_zero_26l)\n");
     out.push_str("  (loop_block Arch)\n");
     out.push_str("  (skill_vm Arch)\n");
     out.push_str("  (sleep_consolidate Arch Arch)\n");
@@ -1815,7 +1943,10 @@ fn export_egglog_source(
     out.push_str("  (egglog_formally_proved_consensus Arch Arch)\n");
     out.push_str("  (egglog_compressed_gen6_vm Arch Arch)\n");
     out.push_str("  (precedence_egglog_m3_sleep Arch Arch)\n");
-    out.push_str("  (arch16_quad_pillar_verified_stack Arch Arch Arch Arch))\n\n");
+    out.push_str("  (arch16_quad_pillar_verified_stack Arch Arch Arch Arch)\n");
+    out.push_str("  (capped_think_syntactic_egglog_prover Arch Arch)\n");
+    out.push_str("  (stacked_egglog_m3_immune_sleep Arch Arch)\n");
+    out.push_str("  (hard_pinned_sleep_latent_26l_stack Arch Arch))\n\n");
 
     out.push_str("(relation active_capability (String))\n");
     for fact in active_facts {
@@ -1961,6 +2092,10 @@ mod tests {
             "cap:egglog_skill_compression",
             "cap:egglog_precedence_sleep",
             "cap:quad_pillar_unification",
+            "cap:capped_think_egglog_syntactic_proofs",
+            "cap:stacked_egglog_m3_immunity",
+            "cap:sleep_latent_compounding",
+            "cap:alpha_res_zero_hard_pin",
         ] {
             facts.insert(cap.to_string());
         }
@@ -2054,6 +2189,25 @@ mod tests {
             .extracted_sexpr
             .contains("arch16_quad_pillar_verified_stack"));
         assert!(z9_quad.cost_saving > tri_pillar.cost_saving);
+
+        // Verify all 3 Sprint 6 Vault Notes 43-44 empirical laws extract cleanly with strict savings.
+        let e4b_capped = by_id["arch-21-capped-think-syntactic-egglog-v6"];
+        assert!(e4b_capped
+            .extracted_sexpr
+            .contains("capped_think_syntactic_egglog_prover"));
+        assert!(e4b_capped.cost_saving > 0);
+
+        let r1_stacked = by_id["arch-22-stacked-egglog-m3-overfitting-shield"];
+        assert!(r1_stacked
+            .extracted_sexpr
+            .contains("stacked_egglog_m3_immune_sleep"));
+        assert!(r1_stacked.cost_saving > 0);
+
+        let z10_hardpin = by_id["arch-23-hard-pinned-sleep-latent-compounding"];
+        assert!(z10_hardpin
+            .extracted_sexpr
+            .contains("hard_pinned_sleep_latent_26l_stack"));
+        assert!(z10_hardpin.cost_saving > 0);
     }
 
     #[test]

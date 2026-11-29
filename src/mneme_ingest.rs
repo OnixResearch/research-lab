@@ -409,8 +409,12 @@ fn extract_rsi_note_facts(
     }
     if verdicts.iter().any(|v| v == "ADVANCE_BLIND_LOCKBOX") && !doc_id.starts_with("00-") {
         let cid = format!("claim_{doc_id}_blind_lockbox");
-        let topic = if lower.contains("latent-multihop-lockbox") || lower.contains("wave z7") {
+        let topic = if lower.contains("latent-multihop-lockbox-v2") || lower.contains("wave z10") {
+            "latent_multihop_blind_lockbox_v2"
+        } else if lower.contains("latent-multihop-lockbox") || lower.contains("wave z7") {
             "latent_multihop_blind_lockbox"
+        } else if lower.contains("zero-chk-sym-lockbox-v6") || lower.contains("wave e4b") {
+            "egglog_zero_check_blind_lockbox_v6"
         } else if lower.contains("zero-chk-sym-lockbox-v4") || lower.contains("wave e1") {
             "egglog_zero_check_blind_lockbox_v4"
         } else if lower.contains("tts-gen5-lockbox") || lower.contains("wave w") {
@@ -1701,6 +1705,164 @@ fn extract_rsi_note_facts(
             caps.insert("cap:egglog_skill_compression".to_string());
             caps.insert("cap:prompt_locked_modular".to_string());
             caps.insert("cap:super_pareto_hybrid".to_string());
+        }
+
+        // === Sprint 6 Empirical Vault Notes 43..44 (Waves E4b, R1, Z10) ===
+
+        // Vault Note 43 — Wave E4b (2-Stage Hard-Capped Thinking 31/32, 0/40 truncations,
+        //                 5 live syntactic-diff Egglog rewrite proofs, 7/8 E-class repairs;
+        //                 supersedes Wave E4 unconstrained thinking truncation!)
+        if lower.contains("wave e4b")
+            && (lower.contains("31/32")
+                || lower.contains("capped-thinking")
+                || lower.contains("hard-capped thinking"))
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_e4b_capped_think_syntactic_egglog_31_of_32",
+                    "rsi-lab",
+                    "unconstrained_thinking_token_budget_safety",
+                    "ADVANCE_BLIND_LOCKBOX",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "superseded_by",
+                &[
+                    "rsi_wave_e4_unconstrained_thinking_no_advance",
+                    "rsi_wave_e4b_capped_think_syntactic_egglog_31_of_32",
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "two_stage_capped_think_syntactic_egglog_prover",
+                    "capped_think_egglog_syntactic_proofs",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "two_stage_capped_think_syntactic_egglog_prover".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:capped_think_egglog_syntactic_proofs".to_string());
+            caps.insert("cap:egglog_formal_equiv".to_string());
+            caps.insert("cap:formal_verification".to_string());
+            caps.insert("cap:blind_lockbox".to_string());
+        }
+
+        // Vault Note 44 — Wave R1 (Stacked M=3 +25 pp overfitting immunity, honest Gen-0 ceiling)
+        //                 & Wave Z10 (18/32 sleep+latent ADVANCE_BLIND_LOCKBOX & alpha_res=0.0 hard-pin)
+        if lower.contains("wave r1")
+            && (lower.contains("stacked") || lower.contains("overfitting"))
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_r1_stacked_egglog_m3_overfitting_immunity",
+                    "rsi-lab",
+                    "stacked_multigen_egglog_m3_sleep_overfitting_immunity",
+                    "STACKED_EGGLOG_M3_PLUS_25PP_OVERFITTING_IMMUNITY_VERIFIED",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_r1_inline_formula_gen0_ceiling_no_advance",
+                    "rsi-lab",
+                    "stacked_rsi_lockbox_v1_gen0_headroom",
+                    "NO_ADVANCE",
+                    "negative",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "retracted",
+                &["inline_formula_prompts_provide_stacked_gen0_headroom"],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "stacked_gen2_1form_catastrophic_forgetting_minus_25pp",
+                    "egglog_precedence_sleep",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "inline_formula_prompt_gen0_ceiling_saturation",
+                    "blind_lockbox",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "stacked_gen2_egglog_m3_overfitting_shield",
+                    "stacked_egglog_m3_immunity",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "stacked_gen2_egglog_m3_overfitting_shield".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:stacked_egglog_m3_immunity".to_string());
+            caps.insert("cap:egglog_precedence_sleep".to_string());
+        }
+        if lower.contains("wave z10")
+            && (lower.contains("18/32") || lower.contains("alpha_res"))
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_z10_sleep_latent_compounding_v2_advance",
+                    "rsi-lab",
+                    "compounding_latent_telepathy_and_egglog_sleep",
+                    "ADVANCE_BLIND_LOCKBOX",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "retracted",
+                &["dev_val_selection_of_alpha_res_generalizes_to_ood_parity"],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "in_dist_dev_val_alpha_res_leak_to_ood_parity",
+                    "noise_projected_latent_telepathy",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "hard_pinned_alpha_res_zero_sleep_latent_26l",
+                    "sleep_latent_compounding",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "hard_pinned_alpha_res_zero_sleep_latent_26l".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:sleep_latent_compounding".to_string());
+            caps.insert("cap:alpha_res_zero_hard_pin".to_string());
+            caps.insert("cap:noise_projected_latent_telepathy".to_string());
+            caps.insert("cap:blind_lockbox".to_string());
         }
     }
 }
