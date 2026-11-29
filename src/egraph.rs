@@ -645,6 +645,16 @@ impl Default for CostModel {
             ("stacked_gen2_egglog_m3_shield", 7),    // Wave R1: +25.0 pp overfitting immunity (48/48, p=2.44e-4, 0.0 birth drift, 12/12 ret)
             ("dev_val_selected_alpha_res", 38),      // Wave Z10 catch: in-dist DEV-val re-selects alpha_res=1.0 hurting OOD parity
             ("hard_pinned_alpha_res_zero_26l", 7),   // Wave Z10: 18/32 ADVANCE_BLIND_LOCKBOX, +4/-0 VM sleep compounding, 0.0 birth drift
+            // Sprint 7-9 + noble-lang @ 8ade7e1f empirical law leaf tokens (Vault Notes 45-50)
+            ("kv_cache_linear_transformer_swarm", 48), // Wave S2 control: Qwen3-8B 613 MB/agent @ 2K ctx, 1.83x slow down
+            ("rwkv7_o1_state_6144_cluster", 6),        // Wave S2/S3: 6,144 simultaneous live RWKV-7 agents across 3 Sparks, 7,360 tok/s, O(1)
+            ("zero_prior_direct_noble_synth", 46),     // Wave N1: 0/60 zero-prior Noble direct synth (59/60 static stack rejections)
+            ("rust_dsl_to_noble_cert_lowering", 7),    // Wave N2: 33/36 (91.7%) certified Noble via Rust-DSL->Noble lowering + noble-eq-trace/v1
+            ("unverified_bv64_dag_opt", 42),           // Untrusted optimizer without Lean-proved witness replay
+            ("egglog3_ngraph_cert3_13_bv64_rules", 6), // noble-lang @ 8ade7e1f: egglog 3.0.0 ngraph-opt + ngraph-cert/3 13 Lean-proved BV64 rules
+            ("qwen3_priority_single_round_frontier", 36), // Wave H1: 57/88 suboptimal tie-break vs Inkling 64/88
+            ("inkling_priority_diff_repair_n88", 7),   // Wave H2: 70/88 (79.55% record, +5/-0 vs Inkling p1=0.031, 9/16 Multi-File Rust SWE)
+            ("monotone_pure_prose_stacked_sleep", 7),  // Wave Z11 (27/32, +6/-0 VM p=0.0156) + Wave R2 (0->8->15/48 monotone, 48/48 Quad-Hybrid)
             // Base component constructors
             ("loop_block", 18),
             ("skill_vm", 18),
@@ -704,6 +714,12 @@ impl Default for CostModel {
             ("capped_think_syntactic_egglog_prover", 8),
             ("stacked_egglog_m3_immune_sleep", 8),
             ("hard_pinned_sleep_latent_26l_stack", 8),
+            // Sprint 7-9 + noble-lang @ 8ade7e1f fused high-leverage empirical compositions
+            ("cluster_6144_o1_rwkv7_swarm", 7),
+            ("certified_rust_to_noble_lowered_vm", 7),
+            ("noble_egglog3_ngraph_cert3_dag_opt", 7),
+            ("hard_frontier_inkling_diff_repair_stack", 7),
+            ("z11_r2_monotone_hardpin_rsi_stack", 7),
         ] {
             m.insert(op.to_string(), cost);
         }
@@ -1347,6 +1363,108 @@ pub fn build_onix_rewrite_rules() -> Vec<RewriteRule> {
             ],
             rationale: "Wave Z10 empirical law (Note 44): structurally hard-pin alpha_res=0.0 (never select on in-distribution DEV-val) while compounding Egglog M=3 26L sleep with 256 B latent telepathy (18/32 ADVANCE_BLIND_LOCKBOX, p=3.81e-6, +4/-0 hidden VM tests over frozen 24L, 100% CF-A/CF-B parity, 0.0 birth drift, 12/12 retention)".to_string(),
         },
+        // === Verified Sprint 7-9 & noble-lang @ 8ade7e1f Empirical Architectural Laws (Vault Notes 45-50) ===
+        RewriteRule {
+            name: "law-cluster-6144-o1-rwkv7-swarm".to_string(),
+            lhs: a(
+                "compose",
+                vec![
+                    a("loop_block", vec![l("kv_cache_linear_transformer_swarm")]),
+                    a("fabric_transfer", vec![l("fabric_delta_s")]),
+                ],
+            ),
+            rhs: a(
+                "cluster_6144_o1_rwkv7_swarm",
+                vec![l("rwkv7_o1_state_6144_cluster"), l("alpha_res_zero_u_slot_256b")],
+            ),
+            required_facts: vec![
+                "cap:cluster_6144_swarm".to_string(),
+                "cap:o1_mega_swarm".to_string(),
+            ],
+            rationale: "Wave S2/S3 empirical law (Notes 47 & 49): replace O(N) KV-cache transformer swarm wall (613 MB/agent @ 2K ctx) with O(1) RWKV-7 3-Spark cluster (6,144 simultaneous live agents, 7,360 tok/s, 99.03% 3-way overlap, 1,536-pair 256 B telepathy)".to_string(),
+        },
+        RewriteRule {
+            name: "law-certified-rust-to-noble-lowering".to_string(),
+            lhs: a(
+                "verify",
+                vec![
+                    a("skill_vm", vec![l("zero_prior_direct_noble_synth")]),
+                    a("formal_verify", vec![l("noble")]),
+                ],
+            ),
+            rhs: a(
+                "certified_rust_to_noble_lowered_vm",
+                vec![l("rust_dsl_to_noble_cert_lowering"), l("noble")],
+            ),
+            required_facts: vec![
+                "cap:noble_certified_lowering".to_string(),
+                "cap:formal_verification".to_string(),
+            ],
+            rationale: "Wave N1->N2 empirical law (Notes 48 & 50): replace zero-prior direct Noble synthesis (0/60, 59/60 static stack rejections) with certified Rust-DSL/Steel->Noble compiler lowering (33/36 = 91.7%, p=2.33e-10, 100% noble-eq-trace/v1 + Egglog M=3 Noble sleep -0.473 nats)".to_string(),
+        },
+        RewriteRule {
+            name: "law-noble-ngraph-cert3-egglog3-bv64".to_string(),
+            lhs: a(
+                "verify",
+                vec![
+                    a("egglog_compress", vec![l("unverified_bv64_dag_opt")]),
+                    a("formal_verify", vec![l("noble")]),
+                ],
+            ),
+            rhs: a(
+                "noble_egglog3_ngraph_cert3_dag_opt",
+                vec![l("egglog3_ngraph_cert3_13_bv64_rules"), l("noble")],
+            ),
+            required_facts: vec![
+                "cap:noble_ngraph_cert3_egglog3".to_string(),
+                "cap:formal_verification".to_string(),
+            ],
+            rationale: "noble-lang @ 8ade7e1f architectural law: sandboxed egglog 3.0.0 ngraph-opt worker paired with independent ngraph-cert/3 replay across 13 Lean 4.35-proved BV64 DAG rewrite rules (tokens 0..=15) and fail-closed EGG-CASE guards".to_string(),
+        },
+        RewriteRule {
+            name: "law-hard-frontier-inkling-priority-diff-repair".to_string(),
+            lhs: a(
+                "verify",
+                vec![
+                    a("zero_check_self_verify", vec![l("qwen3_priority_single_round_frontier")]),
+                    a("formal_verify", vec![l("egglog_formal_egraph_prover")]),
+                ],
+            ),
+            rhs: a(
+                "hard_frontier_inkling_diff_repair_stack",
+                vec![l("inkling_priority_diff_repair_n88"), l("egglog_formal_egraph_prover")],
+            ),
+            required_facts: vec![
+                "cap:hard_frontier_cross_model_repair".to_string(),
+                "cap:hard_frontier_bench".to_string(),
+            ],
+            rationale: "Wave H1->H2 empirical law (Notes 48 & 50): Inkling-priority compile/public-check gating + live counterexample-guided cross-model differential repair lifts N=88 hard frontier to 70/88 (79.55% record, +5/-0 vs Inkling p1=0.031, 9/16 Multi-File Rust SWE, Qwen3 50->56/88 +6/-0 p2=0.031)".to_string(),
+        },
+        RewriteRule {
+            name: "law-z11-r2-monotone-hardpin-stack".to_string(),
+            lhs: a(
+                "compose",
+                vec![
+                    a(
+                        "hard_pinned_sleep_latent_26l_stack",
+                        vec![l("hard_pinned_alpha_res_zero_26l"), l("alpha_res_zero_u_slot_256b")],
+                    ),
+                    a(
+                        "stacked_egglog_m3_immune_sleep",
+                        vec![l("stacked_gen2_egglog_m3_shield"), l("precedence_natural_printer")],
+                    ),
+                ],
+            ),
+            rhs: a(
+                "z11_r2_monotone_hardpin_rsi_stack",
+                vec![l("monotone_pure_prose_stacked_sleep"), l("hard_pinned_alpha_res_zero_26l")],
+            ),
+            required_facts: vec![
+                "cap:hard_pinned_z11_sleep_latent".to_string(),
+                "cap:monotone_stacked_rsi".to_string(),
+            ],
+            rationale: "Wave Z11+R2 empirical law (Note 45): structurally hard-pinned alpha_res=0.0 26L sleep+latent (27/32 = 84.4%, +6/-0 VM p=0.0156) fused with pure-prose monotone stacked Egglog sleep (0->8->15/48 & 48/48 Quad-Hybrid, 0.0 birth drift, 12/12 retention)".to_string(),
+        },
     ]
 }
 
@@ -1800,6 +1918,72 @@ pub fn run_architecture_saturation(
                 "cap:noise_projected_latent_telepathy",
             ],
         ),
+        (
+            "arch-24-cluster-6144-o1-rwkv7-swarm",
+            "Wave S2/S3 3-Spark 6,144-Agent O(1) RWKV-7 Cluster (7,360 tok/s, 99.03% Overlap, 1,536-Pair 256 B Telepathy)",
+            a(
+                "compose",
+                vec![
+                    a("loop_block", vec![leaf("kv_cache_linear_transformer_swarm")]),
+                    a("fabric_transfer", vec![leaf("fabric_delta_s")]),
+                ],
+            ),
+            vec!["cap:cluster_6144_swarm", "cap:o1_mega_swarm"],
+        ),
+        (
+            "arch-25-certified-rust-to-noble-lowering",
+            "Wave N1->N2 Certified Rust-DSL/Steel -> Noble Lowering (33/36 = 91.7%, 100% noble-eq-trace/v1, Egglog M=3 Sleep -0.473 Nats)",
+            a(
+                "verify",
+                vec![
+                    a("skill_vm", vec![leaf("zero_prior_direct_noble_synth")]),
+                    a("formal_verify", vec![leaf("noble")]),
+                ],
+            ),
+            vec!["cap:noble_certified_lowering", "cap:formal_verification"],
+        ),
+        (
+            "arch-26-noble-ngraph-cert3-egglog3-bv64",
+            "noble-lang @ 8ade7e1f Sandboxed egglog 3.0.0 ngraph-opt + ngraph-cert/3 13 Lean 4.35-Proved BV64 DAG Rewrite Verifier",
+            a(
+                "verify",
+                vec![
+                    a("egglog_compress", vec![leaf("unverified_bv64_dag_opt")]),
+                    a("formal_verify", vec![leaf("noble")]),
+                ],
+            ),
+            vec!["cap:noble_ngraph_cert3_egglog3", "cap:formal_verification"],
+        ),
+        (
+            "arch-27-hard-frontier-inkling-priority-diff-repair",
+            "Wave H1->H2 Hard Frontier N=88 Inkling-Priority Counterexample Diff-Repair (70/88 = 79.55% Record, 9/16 Rust SWE, Qwen3 +6/-0)",
+            a(
+                "verify",
+                vec![
+                    a("zero_check_self_verify", vec![leaf("qwen3_priority_single_round_frontier")]),
+                    a("formal_verify", vec![leaf("egglog_formal_egraph_prover")]),
+                ],
+            ),
+            vec!["cap:hard_frontier_cross_model_repair", "cap:hard_frontier_bench"],
+        ),
+        (
+            "arch-28-z11-r2-monotone-hardpin-stack",
+            "Wave Z11 Hard-Pinned alpha_res=0.0 27/32 (+6/-0 VM Sleep) + Wave R2 Pure-Prose Monotone Stacked RSI (0->8->15/48 & 48/48 Quad-Hybrid)",
+            a(
+                "compose",
+                vec![
+                    a(
+                        "hard_pinned_sleep_latent_26l_stack",
+                        vec![leaf("hard_pinned_alpha_res_zero_26l"), leaf("alpha_res_zero_u_slot_256b")],
+                    ),
+                    a(
+                        "stacked_egglog_m3_immune_sleep",
+                        vec![leaf("stacked_gen2_egglog_m3_shield"), leaf("precedence_natural_printer")],
+                    ),
+                ],
+            ),
+            vec!["cap:hard_pinned_z11_sleep_latent", "cap:monotone_stacked_rsi"],
+        ),
     ];
 
     let mut seeded_roots = Vec::new();
@@ -1893,6 +2077,11 @@ fn export_egglog_source(
     out.push_str("  (unconstrained_896tok_thinking) (two_stage_capped_think_256_448)\n");
     out.push_str("  (stacked_gen2_1form_sleep) (stacked_gen2_egglog_m3_shield)\n");
     out.push_str("  (dev_val_selected_alpha_res) (hard_pinned_alpha_res_zero_26l)\n");
+    out.push_str("  (kv_cache_linear_transformer_swarm) (rwkv7_o1_state_6144_cluster)\n");
+    out.push_str("  (zero_prior_direct_noble_synth) (rust_dsl_to_noble_cert_lowering)\n");
+    out.push_str("  (unverified_bv64_dag_opt) (egglog3_ngraph_cert3_13_bv64_rules)\n");
+    out.push_str("  (qwen3_priority_single_round_frontier) (inkling_priority_diff_repair_n88)\n");
+    out.push_str("  (monotone_pure_prose_stacked_sleep)\n");
     out.push_str("  (loop_block Arch)\n");
     out.push_str("  (skill_vm Arch)\n");
     out.push_str("  (sleep_consolidate Arch Arch)\n");
@@ -1946,7 +2135,12 @@ fn export_egglog_source(
     out.push_str("  (arch16_quad_pillar_verified_stack Arch Arch Arch Arch)\n");
     out.push_str("  (capped_think_syntactic_egglog_prover Arch Arch)\n");
     out.push_str("  (stacked_egglog_m3_immune_sleep Arch Arch)\n");
-    out.push_str("  (hard_pinned_sleep_latent_26l_stack Arch Arch))\n\n");
+    out.push_str("  (hard_pinned_sleep_latent_26l_stack Arch Arch)\n");
+    out.push_str("  (cluster_6144_o1_rwkv7_swarm Arch Arch)\n");
+    out.push_str("  (certified_rust_to_noble_lowered_vm Arch Arch)\n");
+    out.push_str("  (noble_egglog3_ngraph_cert3_dag_opt Arch Arch)\n");
+    out.push_str("  (hard_frontier_inkling_diff_repair_stack Arch Arch)\n");
+    out.push_str("  (z11_r2_monotone_hardpin_rsi_stack Arch Arch))\n\n");
 
     out.push_str("(relation active_capability (String))\n");
     for fact in active_facts {
@@ -2096,6 +2290,14 @@ mod tests {
             "cap:stacked_egglog_m3_immunity",
             "cap:sleep_latent_compounding",
             "cap:alpha_res_zero_hard_pin",
+            "cap:cluster_6144_swarm",
+            "cap:o1_mega_swarm",
+            "cap:noble_certified_lowering",
+            "cap:noble_ngraph_cert3_egglog3",
+            "cap:hard_frontier_cross_model_repair",
+            "cap:hard_frontier_bench",
+            "cap:hard_pinned_z11_sleep_latent",
+            "cap:monotone_stacked_rsi",
         ] {
             facts.insert(cap.to_string());
         }
@@ -2208,6 +2410,19 @@ mod tests {
             .extracted_sexpr
             .contains("hard_pinned_sleep_latent_26l_stack"));
         assert!(z10_hardpin.cost_saving > 0);
+
+        // Verify all 5 Sprint 7-9 + noble-lang @ 8ade7e1f empirical laws extract cleanly.
+        for (cid, needle) in [
+            ("arch-24-cluster-6144-o1-rwkv7-swarm", "cluster_6144_o1_rwkv7_swarm"),
+            ("arch-25-certified-rust-to-noble-lowering", "certified_rust_to_noble_lowered_vm"),
+            ("arch-26-noble-ngraph-cert3-egglog3-bv64", "noble_egglog3_ngraph_cert3_dag_opt"),
+            ("arch-27-hard-frontier-inkling-priority-diff-repair", "hard_frontier_inkling_diff_repair_stack"),
+            ("arch-28-z11-r2-monotone-hardpin-stack", "z11_r2_monotone_hardpin_rsi_stack"),
+        ] {
+            let h = by_id[cid];
+            assert!(h.extracted_sexpr.contains(needle), "{cid} => {}", h.extracted_sexpr);
+            assert!(h.cost_saving > 0, "{cid} saving must be > 0");
+        }
     }
 
     #[test]

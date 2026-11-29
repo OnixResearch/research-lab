@@ -722,3 +722,108 @@ fn sprint6_vault_notes_43_and_44_supersessions_retractions_and_egglog_laws() {
 
     let _ = fs::remove_dir_all(&root);
 }
+
+#[test]
+fn sprint7_to_9_vault_notes_45_to_50_and_noble_ngraph_cert3_laws() {
+    let root = temp_test_root("sprint7_9_notes");
+    let rsi = root.join("rsi-lab");
+    let onix = root.join("OnixResearch");
+    let vault = rsi.join("docs/vault");
+    fs::create_dir_all(&vault).unwrap();
+    fs::create_dir_all(&onix).unwrap();
+
+    fs::write(
+        vault.join("44-wave-r1-z10.adoc"),
+        "= Waves R1 & Z10\n\nWave R1 stacked Egglog M = 3 overfitting immunity (NO_ADVANCE Gen-0 ceiling).\nWave Z10 alpha_res = 0.0 hard-pin (18/32 ADVANCE_BLIND_LOCKBOX).\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("45-wave-z11-r2.adoc"),
+        "= Waves Z11 & R2\n\nWave Z11 hard-pinned alpha_res = 0.0 achieved 27/32 ADVANCE_BLIND_LOCKBOX (+6/-0 VM sleep compounding).\nWave R2 pure-prose monotone stacked RSI achieved 0 -> 8 -> 15/48 and 48/48 Quad-Hybrid (formal NO_ADVANCE).\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("46-wave-e5.adoc"),
+        "= Wave E5\n\nWave E5 4-register lockbox v7 isolated the 448-token code-length cliff (NO_ADVANCE, 0 false consensus).\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("47-wave-s2.adoc"),
+        "= Wave S2\n\nWave S2 ran 2,048 live RWKV-7 agents on 1 GB10 at 2,398 tok/s with O(1) context invariance.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("48-wave-n1-h1.adoc"),
+        "= Waves N1 & H1\n\nWave N1 noble-lang vs Rust-DSL vs Steel showed 0/60 zero-prior Noble synthesis and 92.9% Steel==Rust consensus.\nWave H1 established the N = 88 HumanEval+ / compiler-lab / Rust SWE hard frontier.\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("49-wave-s3.adoc"),
+        "= Wave S3\n\nWave S3 ran 6,144 live RWKV-7 agents across 3-Spark cluster at 7,360 tok/s (99.03% overlap).\n",
+    )
+    .unwrap();
+    fs::write(
+        vault.join("50-wave-n2-h2.adoc"),
+        "= Waves N2 & H2\n\nWave N2 certified Rust->Noble lowering jumped 33/36 (91.7%) and Egglog M=3 Noble sleep cut NLL -0.473 nats.\nWave H2 hit 70/88 (79.55%) hard frontier record with 9/16 Multi-File Rust SWE.\n",
+    )
+    .unwrap();
+
+    let out_dir = root.join("out_sprint7_9");
+    let opts = ReconcileOptions {
+        ingest: IngestConfig {
+            rsi_lab_dir: rsi,
+            onix_root_dir: onix,
+            mneme_workspace_dir: None,
+            mneme_snapshot_file: None,
+            mneme_scope: None,
+            mneme_at: None,
+            mneme_bin: None,
+            offline: true,
+            include_org_catalog: true,
+        },
+        out_dir: out_dir.clone(),
+        cairn_changes_out: None,
+        max_cairn_proposals: 0,
+    };
+    let summary = run_reconcile(&opts).expect("sprint 7-9 reconcile succeeds");
+    assert_eq!(summary.vault_notes_count, 7);
+    assert!(summary.egraph_saturated_cleanly);
+    // R1 -> R2 and N1 -> N2 supersessions resolved!
+    assert!(
+        summary.resolved_supersessions_count >= 2,
+        "expected >= 2 resolved supersessions (R1->R2 & N1->N2), got {}",
+        summary.resolved_supersessions_count
+    );
+    assert!(summary.retracted_transitive_count >= 4);
+
+    let extracted_terms: Vec<String> = summary
+        .top_hybrids
+        .iter()
+        .map(|h| h.extracted_sexpr.clone())
+        .collect();
+    for needle in [
+        "cluster_6144_o1_rwkv7_swarm",
+        "certified_rust_to_noble_lowered_vm",
+        "noble_egglog3_ngraph_cert3_dag_opt",
+        "hard_frontier_inkling_diff_repair_stack",
+        "z11_r2_monotone_hardpin_rsi_stack",
+    ] {
+        assert!(
+            extracted_terms.iter().any(|t| t.contains(needle)),
+            "missing extracted term containing {needle}"
+        );
+    }
+
+    for fname in [
+        "RECONCILIATION_AND_HYPOTHESES.json",
+        "HYPOTHESES.md",
+        "datalog_facts.dl",
+        "egglog_rules.egg",
+        "COMPLETE",
+    ] {
+        let content = fs::read_to_string(out_dir.join(fname)).expect(fname);
+        assert_no_host_paths(&content, fname).expect("zero host paths");
+    }
+
+    let _ = fs::remove_dir_all(&root);
+}

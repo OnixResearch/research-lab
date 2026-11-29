@@ -1864,6 +1864,373 @@ fn extract_rsi_note_facts(
             caps.insert("cap:noise_projected_latent_telepathy".to_string());
             caps.insert("cap:blind_lockbox".to_string());
         }
+
+        // === Sprint 7-9 Empirical Vault Notes 45..50 (Waves Z11, R2, E5, S2, N1, H1, S3, N2, H2) ===
+
+        // Vault Note 45 — Wave Z11 (Hard-pinned alpha_res=0.0 27/32 ADVANCE_BLIND_LOCKBOX,
+        //                 +6/-0 VM sleep compounding p=0.0156) & Wave R2 (Pure-prose monotone
+        //                 0 -> 8 -> 15/48 & 48/48 Quad-Hybrid; supersedes R1 Gen-0 ceiling)
+        if lower.contains("wave z11")
+            && (lower.contains("27/32") || lower.contains("hard-pinned") || lower.contains("hardpin"))
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_z11_hardpin_latent_sleep_27_of_32",
+                    "rsi-lab",
+                    "hard_pinned_sleep_latent_compounding_v3",
+                    "ADVANCE_BLIND_LOCKBOX",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "hard_pinned_z11_256b_latent_sleep_26l",
+                    "hard_pinned_z11_sleep_latent",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "hard_pinned_z11_256b_latent_sleep_26l".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:hard_pinned_z11_sleep_latent".to_string());
+            caps.insert("cap:sleep_latent_compounding".to_string());
+            caps.insert("cap:alpha_res_zero_hard_pin".to_string());
+            caps.insert("cap:blind_lockbox".to_string());
+        }
+        if lower.contains("wave r2")
+            && (lower.contains("15/48") || lower.contains("pure-prose") || lower.contains("monotone"))
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_r2_pure_prose_monotone_stacked_15_of_48",
+                    "rsi-lab",
+                    "stacked_rsi_lockbox_v1_gen0_headroom",
+                    "PURE_PROSE_MONOTONE_0_8_15_OF_48_QUAD_HYBRID_48_OF_48",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "superseded_by",
+                &[
+                    "rsi_wave_r1_inline_formula_gen0_ceiling_no_advance",
+                    "rsi_wave_r2_pure_prose_monotone_stacked_15_of_48",
+                ],
+            );
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_r2_forged_claim_gen1_formal_no_advance",
+                    "rsi-lab",
+                    "stacked_multigen_zero_forged_claim_gate",
+                    "NO_ADVANCE",
+                    "negative",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "gen1_sparse_public_check_forged_claims_2_of_48",
+                    "blind_lockbox",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "pure_prose_monotone_stacked_egglog_sleep",
+                    "monotone_stacked_rsi",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "pure_prose_monotone_stacked_egglog_sleep".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:monotone_stacked_rsi".to_string());
+            caps.insert("cap:stacked_egglog_m3_immunity".to_string());
+        }
+
+        // Vault Note 46 — Wave E5 (4-Register Adversarial Lockbox v7 honest NO_ADVANCE,
+        //                 448-token code-length cliff isolated, 0 false consensus)
+        if lower.contains("wave e5")
+            && (lower.contains("448") || lower.contains("lockbox v7") || lower.contains("4-register"))
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_e5_adv_4reg_truncation_cliff_no_advance",
+                    "rsi-lab",
+                    "four_register_448tok_code_length_cliff",
+                    "NO_ADVANCE",
+                    "negative",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "retracted",
+                &["fixed_448tok_code_cap_suffices_for_4reg_coupled_specs"],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "four_register_448tok_code_cap_truncation_64_of_64",
+                    "bounded_frontier",
+                    rel_path,
+                ],
+            );
+            caps.insert("cap:fail_closed_zero_false_consensus".to_string());
+        }
+
+        // Vault Note 47 — Wave S2 (2,048 simultaneous live RWKV7-G1j-1.5B agents on 1 GB10,
+        //                 2,398 tok/s, exact O(1) context invariance vs Qwen3-8B KV-cache wall)
+        if lower.contains("wave s2")
+            && (lower.contains("2,048") || lower.contains("mega-swarm") || lower.contains("2398") || lower.contains("2,398"))
+            && !lower.contains("wave s3")
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_s2_rwkv7_2048_agent_o1_mega_swarm",
+                    "rsi-lab",
+                    "rwkv7_o1_state_mega_concurrency",
+                    "RWKV7_2048_AGENTS_2398_TOKS_O1_CONTEXT_INVARIANT",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "qwen3_kv_cache_linear_context_wall_613mb_per_agent",
+                    "o1_mega_swarm",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "rwkv7_o1_state_2048_agent_cuda_swarm",
+                    "o1_mega_swarm",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "rwkv7_o1_state_2048_agent_cuda_swarm".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:o1_mega_swarm".to_string());
+        }
+
+        // Vault Note 48 — Wave N1 (noble-lang vs Rust-DSL vs Steel: 0/60 zero-prior Noble,
+        //                 Steel==Rust 92.9% consensus) & Wave H1 (N=88 Hard Frontier established)
+        if lower.contains("wave n1")
+            && (lower.contains("noble") || lower.contains("steel"))
+            && !lower.contains("wave n2")
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_n1_noble_zero_prior_direct_synth_0_of_60",
+                    "rsi-lab",
+                    "direct_zero_prior_noble_synthesis",
+                    "ZERO_PRIOR_NOBLE_0_OF_60_STATIC_SHIELD_91_100PCT",
+                    "negative",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "retracted",
+                &["zero_shot_direct_noble_synthesis_on_untrained_llms"],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "zero_prior_concatenative_noble_stack_rejections_59_of_60",
+                    "noble_certified_lowering",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_n1_steel_rust_consensus_92p9pct",
+                    "rsi-lab",
+                    "cross_paradigm_steel_rust_consensus",
+                    "STEEL_RUST_CONSENSUS_13_OF_14_92P9PCT_8_EGGLOG_PROOFS",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            caps.insert("cap:formal_verification".to_string());
+        }
+        if lower.contains("wave h1")
+            && (lower.contains("humaneval+") || lower.contains("compiler-lab") || lower.contains("n = 88"))
+            && !lower.contains("wave h2")
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_h1_hard_frontier_88_benchmark_established",
+                    "rsi-lab",
+                    "hard_frontier_coding_rsi_n88",
+                    "H1_N88_FRONTIER_ESTABLISHED_INKLING_64_DIFF_57_QWEN3_50",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "failure_mode",
+                &[
+                    "rsi-lab",
+                    "qwen3_priority_tiebreak_suboptimal_vs_inkling_57_vs_64",
+                    "hard_frontier_cross_model_repair",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "hard_frontier_n88_humaneval_compiler_swe_suite",
+                    "hard_frontier_bench",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "hard_frontier_n88_humaneval_compiler_swe_suite".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:hard_frontier_bench".to_string());
+        }
+
+        // Vault Note 49 — Wave S3 (6,144 simultaneous live RWKV7-G1j-1.5B agents across 3 Sparks,
+        //                 7,360 tok/s, 99.03% 3-way overlap, 3,072 tasks & 1,536-pair 256 B telepathy)
+        if lower.contains("wave s3")
+            && (lower.contains("6,144") || lower.contains("6144") || lower.contains("3-spark"))
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_s3_cluster_6144_agents_3spark_7360_toks",
+                    "rsi-lab",
+                    "multi_spark_rwkv7_cluster_scaling",
+                    "CLUSTER_6144_AGENTS_7360_TOKS_99PCT_OVERLAP_VERIFIED",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "three_spark_6144_agent_rwkv7_cluster",
+                    "cluster_6144_swarm",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "three_spark_6144_agent_rwkv7_cluster".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:cluster_6144_swarm".to_string());
+            caps.insert("cap:o1_mega_swarm".to_string());
+        }
+
+        // Vault Note 50 — Wave N2 (Certified Rust->Noble lowering 33/36 = 91.7%, supersedes N1
+        //                 zero-prior Noble 0/60; Egglog M=3 Noble sleep -0.473 nats) & Wave H2
+        //                 (Hard Frontier RSI record 70/88 = 79.55%, +5/-0 vs Inkling, 9/16 SWE)
+        if lower.contains("wave n2")
+            && (lower.contains("33/36") || lower.contains("lowering") || lower.contains("0.473"))
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_n2_certified_rust_to_noble_lowering_91p7pct",
+                    "rsi-lab",
+                    "direct_zero_prior_noble_synthesis",
+                    "RUST_TO_NOBLE_LOWERING_33_OF_36_91P7PCT_100PCT_CERTIFIED",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "superseded_by",
+                &[
+                    "rsi_wave_n1_noble_zero_prior_direct_synth_0_of_60",
+                    "rsi_wave_n2_certified_rust_to_noble_lowering_91p7pct",
+                ],
+            );
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_n2_egglog_m3_noble_sleep_nll_drop",
+                    "rsi-lab",
+                    "egglog_m3_noble_sleep_acquisition",
+                    "EGGLOG_M3_NOBLE_SLEEP_MINUS_0P473_NATS_BEATS_1FORM_P5E4",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "certified_rust_to_noble_lowering_and_egglog_sleep",
+                    "noble_certified_lowering",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "certified_rust_to_noble_lowering_and_egglog_sleep".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:noble_certified_lowering".to_string());
+            caps.insert("cap:formal_verification".to_string());
+        }
+        if lower.contains("wave h2")
+            && (lower.contains("70/88") || lower.contains("79.55") || lower.contains("9/16"))
+        {
+            db.insert_strs(
+                "claim",
+                &[
+                    "rsi_wave_h2_hard_frontier_record_70_of_88_rust_swe_9_of_16",
+                    "rsi-lab",
+                    "hard_frontier_coding_rsi_n88",
+                    "HARD_FRONTIER_RECORD_70_OF_88_PLUS_5_VS_INKLING_9_OF_16_SWE",
+                    "positive",
+                    rel_path,
+                ],
+            );
+            db.insert_strs(
+                "mechanism",
+                &[
+                    "rsi-lab",
+                    "inkling_priority_counterexample_diff_repair_n88",
+                    "hard_frontier_cross_model_repair",
+                    rel_path,
+                ],
+            );
+            mech_class.insert(
+                "inkling_priority_counterexample_diff_repair_n88".to_string(),
+                EvidenceClass::VaultNote.as_str().to_string(),
+            );
+            caps.insert("cap:hard_frontier_cross_model_repair".to_string());
+            caps.insert("cap:hard_frontier_bench".to_string());
+        }
     }
 }
 
@@ -2659,6 +3026,13 @@ fn ingest_org_repo_catalog(
             "state_exchange",
             "cap:state_exchange",
             "Self-hosted local model/checkpoint mirror across 3-Spark fleet (catalog pin, unmeasured)",
+        ),
+        (
+            "noble-lang",
+            "noble_ngraph_cert3_egglog_3_0_0_bv64_verifier",
+            "noble_ngraph_cert3_egglog3",
+            "cap:noble_ngraph_cert3_egglog3",
+            "noble-lang @ 8ade7e1f sandboxed egglog 3.0.0 ngraph-opt worker + ngraph-cert/3 13 Lean 4.35-proved BV64 DAG rewrite verifier + EGG-CASE-01..10 fail-closed guards",
         ),
     ];
 
