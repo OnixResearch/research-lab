@@ -9,6 +9,8 @@ pub mod json;
 pub mod mneme_bridge;
 pub mod mneme_ingest;
 pub mod onix_egglog;
+pub mod rsi_gate;
+pub mod rsi_publish;
 pub mod sha256;
 
 use crate::datalog::{build_reconciliation_program, Database, EvalStats};
