@@ -7,7 +7,6 @@ use crate::rsi_gate::{
     assert_publication_hygiene, evaluate_rsi_campaign, parse_rsi_campaign_json, seal_verdict_json,
     ExactMcNemarResult, RsiCampaignInput, RsiGatePolicy, RsiGateVerdict, RsiVerdict,
 };
-use crate::sha256::sha256_hex;
 use crate::ArtifactDigest;
 use std::fs;
 use std::path::PathBuf;
@@ -572,16 +571,7 @@ pub fn render_vault_note_adoc(
 pub fn run_gate_rsi_campaign(
     opts: &GateRsiCampaignOptions,
 ) -> Result<GateRsiCampaignSummary, String> {
-    if opts.out_dir.exists() {
-        let mut entries = fs::read_dir(&opts.out_dir)
-            .map_err(|e| format!("failed inspecting output dir: {e}"))?;
-        if entries.next().is_some() {
-            return Err(
-                "output directory already exists and is non-empty; choose a fresh --out directory"
-                    .to_string(),
-            );
-        }
-    }
+    crate::ensure_fresh_output_dir(&opts.out_dir)?;
 
     let raw_input = fs::read_to_string(&opts.input_path)
         .map_err(|e| format!("failed reading input receipt: {e}"))?;
@@ -605,26 +595,13 @@ pub fn run_gate_rsi_campaign(
         ("vault_note.adoc", vault_adoc.as_bytes()),
     ];
 
-    let mut artifacts = Vec::new();
     let mut complete_body = format!(
         "status: COMPLETE\nschema: research-lab.rsi-campaign-gate.v1\nverdict: {}\nreceipt_sha256: {}\n",
         verdict.verdict.as_str(),
         receipt_sha256
     );
-    for (fname, bytes) in payload_files {
-        let path = opts.out_dir.join(fname);
-        fs::write(&path, bytes).map_err(|e| format!("failed writing {fname}: {e}"))?;
-        let digest = sha256_hex(bytes);
-        complete_body.push_str(&format!(
-            "sha256 {digest}  {fname} ({} bytes)\n",
-            bytes.len()
-        ));
-        artifacts.push(ArtifactDigest {
-            file: fname.to_string(),
-            sha256: digest,
-            bytes: bytes.len(),
-        });
-    }
+    let artifacts =
+        crate::write_hashed_artifacts(&opts.out_dir, &payload_files, &mut complete_body)?;
 
     let complete_written = verdict.verdict.emits_complete_marker();
     if complete_written {
@@ -674,8 +651,8 @@ mod tests {
         let mut input = passing_campaign(true, true);
         input.scope_qualifier = "Leaked /home/brittonr/secret path".to_string();
         let verdict = evaluate_rsi_campaign(&input, &RsiGatePolicy::default()).expect("eval");
-        let err = render_plain_english_report(&input, &verdict)
-            .expect_err("must reject host-local path");
+        let err =
+            render_plain_english_report(&input, &verdict).expect_err("must reject host-local path");
         assert!(err.contains("/home/"));
     }
 }

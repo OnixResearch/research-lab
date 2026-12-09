@@ -1121,7 +1121,11 @@ fn extract_rsi_note_facts(
     }
 
     // Vault Note 34 — Wave Z6 (Multi-hop zero-label latent supremacy over live English text)
-    if !doc_id.starts_with("00-") && lower.contains("wave z6") && lower.contains("multi-hop") && !lower.contains("wave z7") {
+    if !doc_id.starts_with("00-")
+        && lower.contains("wave z6")
+        && lower.contains("multi-hop")
+        && !lower.contains("wave z7")
+    {
         db.insert_strs(
             "claim",
             &[
@@ -1160,9 +1164,9 @@ fn extract_rsi_note_facts(
     // Vault Note 35 — Wave Y6-v3 (Prompt-Locked Modular E=2 Super-Pareto Hybrid) &
     //                 Wave X5 (Blind Single-Use Lockbox Falsification of Same-Model Consensus)
     if !doc_id.starts_with("00-")
-        && verdicts
-            .iter()
-            .any(|v| v == "TRACK_A_PROMPT_LOCKED_ROUTED_HEAD_UNIFIED_WIN_AND_TRACK_B_ACCELERATED_PARETO")
+        && verdicts.iter().any(|v| {
+            v == "TRACK_A_PROMPT_LOCKED_ROUTED_HEAD_UNIFIED_WIN_AND_TRACK_B_ACCELERATED_PARETO"
+        })
     {
         db.insert_strs(
             "claim",
@@ -1198,7 +1202,11 @@ fn extract_rsi_note_facts(
         caps.insert("cap:prompt_locked_modular".to_string());
         caps.insert("cap:super_pareto_hybrid".to_string());
     }
-    if !doc_id.starts_with("00-") && lower.contains("wave x5") && lower.contains("no_advance") && !lower.contains("wave x7") {
+    if !doc_id.starts_with("00-")
+        && lower.contains("wave x5")
+        && lower.contains("no_advance")
+        && !lower.contains("wave x7")
+    {
         db.insert_strs(
             "claim",
             &[
@@ -1395,8 +1403,7 @@ fn extract_rsi_note_facts(
         }
 
         // Vault Note 39 — Wave X7 (Indent scope isolation 8/8 vs 2/8, retracts bespoke 220-tok SPEC_IR) & Wave Y8
-        if lower.contains("wave x7")
-            && (lower.contains("spec_ir") || lower.contains("indentation"))
+        if lower.contains("wave x7") && (lower.contains("spec_ir") || lower.contains("indentation"))
         {
             db.insert_strs(
                 "claim",
@@ -1756,8 +1763,7 @@ fn extract_rsi_note_facts(
 
         // Vault Note 44 — Wave R1 (Stacked M=3 +25 pp overfitting immunity, honest Gen-0 ceiling)
         //                 & Wave Z10 (18/32 sleep+latent ADVANCE_BLIND_LOCKBOX & alpha_res=0.0 hard-pin)
-        if lower.contains("wave r1")
-            && (lower.contains("stacked") || lower.contains("overfitting"))
+        if lower.contains("wave r1") && (lower.contains("stacked") || lower.contains("overfitting"))
         {
             db.insert_strs(
                 "claim",
@@ -1819,9 +1825,7 @@ fn extract_rsi_note_facts(
             caps.insert("cap:stacked_egglog_m3_immunity".to_string());
             caps.insert("cap:egglog_precedence_sleep".to_string());
         }
-        if lower.contains("wave z10")
-            && (lower.contains("18/32") || lower.contains("alpha_res"))
-        {
+        if lower.contains("wave z10") && (lower.contains("18/32") || lower.contains("alpha_res")) {
             db.insert_strs(
                 "claim",
                 &[
@@ -1871,7 +1875,9 @@ fn extract_rsi_note_facts(
         //                 +6/-0 VM sleep compounding p=0.0156) & Wave R2 (Pure-prose monotone
         //                 0 -> 8 -> 15/48 & 48/48 Quad-Hybrid; supersedes R1 Gen-0 ceiling)
         if lower.contains("wave z11")
-            && (lower.contains("27/32") || lower.contains("hard-pinned") || lower.contains("hardpin"))
+            && (lower.contains("27/32")
+                || lower.contains("hard-pinned")
+                || lower.contains("hardpin"))
         {
             db.insert_strs(
                 "claim",
@@ -1903,7 +1909,9 @@ fn extract_rsi_note_facts(
             caps.insert("cap:blind_lockbox".to_string());
         }
         if lower.contains("wave r2")
-            && (lower.contains("15/48") || lower.contains("pure-prose") || lower.contains("monotone"))
+            && (lower.contains("15/48")
+                || lower.contains("pure-prose")
+                || lower.contains("monotone"))
         {
             db.insert_strs(
                 "claim",
@@ -1963,7 +1971,9 @@ fn extract_rsi_note_facts(
         // Vault Note 46 — Wave E5 (4-Register Adversarial Lockbox v7 honest NO_ADVANCE,
         //                 448-token code-length cliff isolated, 0 false consensus)
         if lower.contains("wave e5")
-            && (lower.contains("448") || lower.contains("lockbox v7") || lower.contains("4-register"))
+            && (lower.contains("448")
+                || lower.contains("lockbox v7")
+                || lower.contains("4-register"))
         {
             db.insert_strs(
                 "claim",
@@ -1995,7 +2005,10 @@ fn extract_rsi_note_facts(
         // Vault Note 47 — Wave S2 (2,048 simultaneous live RWKV7-G1j-1.5B agents on 1 GB10,
         //                 2,398 tok/s, exact O(1) context invariance vs Qwen3-8B KV-cache wall)
         if lower.contains("wave s2")
-            && (lower.contains("2,048") || lower.contains("mega-swarm") || lower.contains("2398") || lower.contains("2,398"))
+            && (lower.contains("2,048")
+                || lower.contains("mega-swarm")
+                || lower.contains("2398")
+                || lower.contains("2,398"))
             && !lower.contains("wave s3")
         {
             db.insert_strs(
@@ -2078,7 +2091,9 @@ fn extract_rsi_note_facts(
             caps.insert("cap:formal_verification".to_string());
         }
         if lower.contains("wave h1")
-            && (lower.contains("humaneval+") || lower.contains("compiler-lab") || lower.contains("n = 88"))
+            && (lower.contains("humaneval+")
+                || lower.contains("compiler-lab")
+                || lower.contains("n = 88"))
             && !lower.contains("wave h2")
         {
             db.insert_strs(
@@ -2365,17 +2380,46 @@ fn summarize_env_json(suite: &str, v: &JsonValue) -> String {
     format!("environment-lab evidence `{suite}`")
 }
 
-fn ingest_memory_lab(
+struct FactSink<'a> {
+    db: &'a mut Database,
+    mech_class: &'a mut BTreeMap<String, String>,
+    caps: &'a mut BTreeSet<String>,
+}
+
+impl FactSink<'_> {
+    fn record_mechanism(
+        &mut self,
+        lab: &str,
+        mech: &str,
+        family: &str,
+        rel_path: &str,
+        evidence_class: EvidenceClass,
+        cap: Option<&str>,
+    ) {
+        self.db
+            .insert_strs("mechanism", &[lab, mech, family, rel_path]);
+        self.mech_class
+            .insert(mech.to_string(), evidence_class.as_str().to_string());
+        if let Some(cap) = cap {
+            self.caps.insert(cap.to_string());
+        }
+    }
+}
+
+fn scan_lab_manifests<F, G>(
     onix_root: &Path,
+    lab: &str,
     out: &mut Vec<SiblingEvidenceSummary>,
-    db: &mut Database,
-    caps: &mut BTreeSet<String>,
-    mech_class: &mut BTreeMap<String, String>,
-    counts: &mut BTreeMap<String, usize>,
-) {
-    let ev_root = onix_root.join("memory-lab").join("evidence");
+    summarize: F,
+    mut on_suite: G,
+) -> usize
+where
+    F: Fn(&str, &str) -> String,
+    G: FnMut(&str, &str, &str),
+{
+    let ev_root = onix_root.join(lab).join("evidence");
     if !ev_root.is_dir() {
-        return;
+        return 0;
     }
     let mut ingested = 0usize;
     for dir in sorted_subdirs(&ev_root) {
@@ -2388,10 +2432,44 @@ fn ingest_memory_lab(
             continue;
         }
         if let Ok(bytes) = fs::read(&manifest) {
-            let rel_path = format!("memory-lab/evidence/{suite}/manifest.json");
+            let rel_path = format!("{lab}/evidence/{suite}/manifest.json");
             let digest = sha256_hex(&bytes);
             let text = String::from_utf8_lossy(&bytes);
-            let scope_str = parse_json(&text)
+            let summary = summarize(suite, &text);
+            out.push(SiblingEvidenceSummary {
+                lab: lab.to_string(),
+                rel_path: rel_path.clone(),
+                sha256: digest,
+                evidence_class: EvidenceClass::MeasuredEvidence,
+                kind: "manifest.json".to_string(),
+                summary,
+            });
+            ingested += 1;
+            on_suite(suite, &rel_path, &text);
+        }
+    }
+    ingested
+}
+
+fn ingest_memory_lab(
+    onix_root: &Path,
+    out: &mut Vec<SiblingEvidenceSummary>,
+    db: &mut Database,
+    caps: &mut BTreeSet<String>,
+    mech_class: &mut BTreeMap<String, String>,
+    counts: &mut BTreeMap<String, usize>,
+) {
+    let mut sink = FactSink {
+        db,
+        mech_class,
+        caps,
+    };
+    let ingested = scan_lab_manifests(
+        onix_root,
+        "memory-lab",
+        out,
+        |suite, text| {
+            let scope_str = parse_json(text)
                 .ok()
                 .and_then(|v| {
                     v.get("scope")
@@ -2399,20 +2477,11 @@ fn ingest_memory_lab(
                         .map(ToString::to_string)
                 })
                 .unwrap_or_else(|| format!("memory-lab suite `{suite}`"));
-            let short_summary: String = scope_str.chars().take(160).collect();
-
-            out.push(SiblingEvidenceSummary {
-                lab: "memory-lab".to_string(),
-                rel_path: rel_path.clone(),
-                sha256: digest,
-                evidence_class: EvidenceClass::MeasuredEvidence,
-                kind: "manifest.json".to_string(),
-                summary: short_summary,
-            });
-            ingested += 1;
-
-            if suite == "fast-weight-vs-retractable" {
-                db.insert_strs(
+            scope_str.chars().take(160).collect()
+        },
+        |suite, rel_path, _text| match suite {
+            "fast-weight-vs-retractable" => {
+                sink.db.insert_strs(
                     "claim",
                     &[
                         "memlab_fast_weight_retraction_collateral",
@@ -2420,70 +2489,48 @@ fn ingest_memory_lab(
                         "fast_weight_in_place_retraction_safety",
                         "IN_PLACE_FAST_WEIGHT_RETRACTION_COLLATERAL_DAMAGE",
                         "negative",
-                        &rel_path,
+                        rel_path,
                     ],
                 );
-                db.insert_strs(
-                    "mechanism",
-                    &[
-                        "memory-lab",
-                        "cls_hybrid_retractable_memory",
-                        "retractable_state",
-                        &rel_path,
-                    ],
-                );
-                mech_class.insert(
-                    "cls_hybrid_retractable_memory".to_string(),
-                    EvidenceClass::MeasuredEvidence.as_str().to_string(),
-                );
-                caps.insert("cap:retractable_state".to_string());
-            } else if suite == "memt-latent-state-comparison" {
-                db.insert_strs(
-                    "mechanism",
-                    &[
-                        "memory-lab",
-                        "snapshot_rollback_lineage_retraction",
-                        "retractable_state",
-                        &rel_path,
-                    ],
-                );
-                mech_class.insert(
-                    "snapshot_rollback_lineage_retraction".to_string(),
-                    EvidenceClass::MeasuredEvidence.as_str().to_string(),
-                );
-                caps.insert("cap:retractable_state".to_string());
-            } else if suite == "neurowl-bfo-abduction-comparison" {
-                db.insert_strs(
-                    "mechanism",
-                    &[
-                        "memory-lab",
-                        "bfo_snap_span_non_gating_abduction",
-                        "retractable_state",
-                        &rel_path,
-                    ],
-                );
-                mech_class.insert(
-                    "bfo_snap_span_non_gating_abduction".to_string(),
-                    EvidenceClass::MeasuredEvidence.as_str().to_string(),
-                );
-            } else if suite == "bitemporal-valid-time-revision" {
-                db.insert_strs(
-                    "mechanism",
-                    &[
-                        "memory-lab",
-                        "bitemporal_valid_time_supersession",
-                        "retractable_state",
-                        &rel_path,
-                    ],
-                );
-                mech_class.insert(
-                    "bitemporal_valid_time_supersession".to_string(),
-                    EvidenceClass::MeasuredEvidence.as_str().to_string(),
+                sink.record_mechanism(
+                    "memory-lab",
+                    "cls_hybrid_retractable_memory",
+                    "retractable_state",
+                    rel_path,
+                    EvidenceClass::MeasuredEvidence,
+                    Some("cap:retractable_state"),
                 );
             }
-        }
+            "memt-latent-state-comparison" => sink.record_mechanism(
+                "memory-lab",
+                "snapshot_rollback_lineage_retraction",
+                "retractable_state",
+                rel_path,
+                EvidenceClass::MeasuredEvidence,
+                Some("cap:retractable_state"),
+            ),
+            "neurowl-bfo-abduction-comparison" => sink.record_mechanism(
+                "memory-lab",
+                "bfo_snap_span_non_gating_abduction",
+                "retractable_state",
+                rel_path,
+                EvidenceClass::MeasuredEvidence,
+                None,
+            ),
+            "bitemporal-valid-time-revision" => sink.record_mechanism(
+                "memory-lab",
+                "bitemporal_valid_time_supersession",
+                "retractable_state",
+                rel_path,
+                EvidenceClass::MeasuredEvidence,
+                None,
+            ),
+            _ => {}
+        },
+    );
+    if ingested > 0 || onix_root.join("memory-lab").join("evidence").is_dir() {
+        counts.insert("memory-lab".to_string(), ingested);
     }
-    counts.insert("memory-lab".to_string(), ingested);
 }
 
 fn ingest_data_lab(
@@ -2494,23 +2541,18 @@ fn ingest_data_lab(
     mech_class: &mut BTreeMap<String, String>,
     counts: &mut BTreeMap<String, usize>,
 ) {
-    let mut ingested = 0usize;
-    let ev_root = onix_root.join("data-lab").join("evidence");
-    if ev_root.is_dir() {
-        for dir in sorted_subdirs(&ev_root) {
-            let suite = dir
-                .file_name()
-                .and_then(|s| s.to_str())
-                .unwrap_or("unknown");
-            let manifest = dir.join("manifest.json");
-            if !manifest.is_file() {
-                continue;
-            }
-            if let Ok(bytes) = fs::read(&manifest) {
-                let rel_path = format!("data-lab/evidence/{suite}/manifest.json");
-                let digest = sha256_hex(&bytes);
-                let text = String::from_utf8_lossy(&bytes);
-                let summary = parse_json(&text)
+    let mut ingested = {
+        let mut sink = FactSink {
+            db,
+            mech_class,
+            caps,
+        };
+        scan_lab_manifests(
+            onix_root,
+            "data-lab",
+            out,
+            |suite, text| {
+                parse_json(text)
                     .ok()
                     .and_then(|v| {
                         v.get("scope")
@@ -2518,50 +2560,29 @@ fn ingest_data_lab(
                             .and_then(JsonValue::as_str)
                             .map(|s| s.chars().take(160).collect())
                     })
-                    .unwrap_or_else(|| format!("data-lab suite `{suite}`"));
-                out.push(SiblingEvidenceSummary {
-                    lab: "data-lab".to_string(),
-                    rel_path: rel_path.clone(),
-                    sha256: digest,
-                    evidence_class: EvidenceClass::MeasuredEvidence,
-                    kind: "manifest.json".to_string(),
-                    summary,
-                });
-                ingested += 1;
-
-                if suite == "rsi-split-quarantine-and-target-cohorts" {
-                    db.insert_strs(
-                        "mechanism",
-                        &[
-                            "data-lab",
-                            "transitive_split_quarantine_audit",
-                            "split_quarantine",
-                            &rel_path,
-                        ],
-                    );
-                    mech_class.insert(
-                        "transitive_split_quarantine_audit".to_string(),
-                        EvidenceClass::MeasuredEvidence.as_str().to_string(),
-                    );
-                    caps.insert("cap:split_quarantine".to_string());
-                } else if suite == "ontoaxiom-cohort-and-functorial-migration" {
-                    db.insert_strs(
-                        "mechanism",
-                        &[
-                            "data-lab",
-                            "functorial_schema_migration_cohorts",
-                            "structural_refactoring",
-                            &rel_path,
-                        ],
-                    );
-                    mech_class.insert(
-                        "functorial_schema_migration_cohorts".to_string(),
-                        EvidenceClass::MeasuredEvidence.as_str().to_string(),
-                    );
-                }
-            }
-        }
-    }
+                    .unwrap_or_else(|| format!("data-lab suite `{suite}`"))
+            },
+            |suite, rel_path, _text| match suite {
+                "rsi-split-quarantine-and-target-cohorts" => sink.record_mechanism(
+                    "data-lab",
+                    "transitive_split_quarantine_audit",
+                    "split_quarantine",
+                    rel_path,
+                    EvidenceClass::MeasuredEvidence,
+                    Some("cap:split_quarantine"),
+                ),
+                "ontoaxiom-cohort-and-functorial-migration" => sink.record_mechanism(
+                    "data-lab",
+                    "functorial_schema_migration_cohorts",
+                    "structural_refactoring",
+                    rel_path,
+                    EvidenceClass::MeasuredEvidence,
+                    None,
+                ),
+                _ => {}
+            },
+        )
+    };
 
     // Inspect Cairn change proposals in data-lab (e.g., cryptographic split rehash blocker!)
     let cairn_changes = onix_root.join("data-lab").join(".cairn").join("changes");
@@ -2736,26 +2757,17 @@ fn ingest_systems_lab(
     mech_class: &mut BTreeMap<String, String>,
     counts: &mut BTreeMap<String, usize>,
 ) {
-    let ev_root = onix_root.join("systems-lab").join("evidence");
-    if !ev_root.is_dir() {
-        return;
-    }
-    let mut ingested = 0usize;
-    for dir in sorted_subdirs(&ev_root) {
-        let batch = dir
-            .file_name()
-            .and_then(|s| s.to_str())
-            .unwrap_or("unknown");
-        let manifest = dir.join("manifest.json");
-        if !manifest.is_file() {
-            continue;
-        }
-        if let Ok(bytes) = fs::read(&manifest) {
-            let rel_path = format!("systems-lab/evidence/{batch}/manifest.json");
-            let digest = sha256_hex(&bytes);
-            let text = String::from_utf8_lossy(&bytes);
-            let lower = text.to_lowercase();
-            let artifact_count = parse_json(&text)
+    let mut sink = FactSink {
+        db,
+        mech_class,
+        caps,
+    };
+    let ingested = scan_lab_manifests(
+        onix_root,
+        "systems-lab",
+        out,
+        |batch, text| {
+            let artifact_count = parse_json(text)
                 .ok()
                 .and_then(|v| {
                     v.get("artifact_sha256")
@@ -2763,50 +2775,35 @@ fn ingest_systems_lab(
                         .map(BTreeMap::len)
                 })
                 .unwrap_or(0);
-            out.push(SiblingEvidenceSummary {
-                lab: "systems-lab".to_string(),
-                rel_path: rel_path.clone(),
-                sha256: digest,
-                evidence_class: EvidenceClass::MeasuredEvidence,
-                kind: "manifest.json".to_string(),
-                summary: format!("systems-lab `{batch}` ({artifact_count} hashed artifacts)"),
-            });
-            ingested += 1;
-
+            format!("systems-lab `{batch}` ({artifact_count} hashed artifacts)")
+        },
+        |_batch, rel_path, text| {
+            let lower = text.to_lowercase();
             if lower.contains("saga-recovery") || lower.contains("rlm-offloading") {
-                db.insert_strs(
-                    "mechanism",
-                    &[
-                        "systems-lab",
-                        "saga_recovery_and_rlm_offloading",
-                        "state_exchange",
-                        &rel_path,
-                    ],
+                sink.record_mechanism(
+                    "systems-lab",
+                    "saga_recovery_and_rlm_offloading",
+                    "state_exchange",
+                    rel_path,
+                    EvidenceClass::MeasuredEvidence,
+                    Some("cap:state_exchange"),
                 );
-                mech_class.insert(
-                    "saga_recovery_and_rlm_offloading".to_string(),
-                    EvidenceClass::MeasuredEvidence.as_str().to_string(),
-                );
-                caps.insert("cap:state_exchange".to_string());
             }
             if lower.contains("protected-eval") {
-                db.insert_strs(
-                    "mechanism",
-                    &[
-                        "systems-lab",
-                        "protected_eval_isolation_boundary",
-                        "capability_sandbox",
-                        &rel_path,
-                    ],
-                );
-                mech_class.insert(
-                    "protected_eval_isolation_boundary".to_string(),
-                    EvidenceClass::MeasuredEvidence.as_str().to_string(),
+                sink.record_mechanism(
+                    "systems-lab",
+                    "protected_eval_isolation_boundary",
+                    "capability_sandbox",
+                    rel_path,
+                    EvidenceClass::MeasuredEvidence,
+                    None,
                 );
             }
-        }
+        },
+    );
+    if ingested > 0 || onix_root.join("systems-lab").join("evidence").is_dir() {
+        counts.insert("systems-lab".to_string(), ingested);
     }
-    counts.insert("systems-lab".to_string(), ingested);
 }
 
 fn ingest_campaign_repo(

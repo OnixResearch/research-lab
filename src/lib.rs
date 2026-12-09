@@ -85,12 +85,10 @@ pub struct ReconcileRunSummary {
     pub cairn_proposals_created: Vec<String>,
 }
 
-/// Execute full deterministic reconciliation, saturation, publication, and optional Cairn proposal emission.
-pub fn run_reconcile(opts: &ReconcileOptions) -> Result<ReconcileRunSummary, String> {
-    // Protocol guard: refuse to overwrite an existing non-empty output directory.
-    if opts.out_dir.exists() {
-        let mut entries = fs::read_dir(&opts.out_dir)
-            .map_err(|e| format!("failed inspecting output dir: {e}"))?;
+pub(crate) fn ensure_fresh_output_dir(out_dir: &Path) -> Result<(), String> {
+    if out_dir.exists() {
+        let mut entries =
+            fs::read_dir(out_dir).map_err(|e| format!("failed inspecting output dir: {e}"))?;
         if entries.next().is_some() {
             return Err(
                 "output directory already exists and is non-empty; choose a fresh --out directory"
@@ -98,6 +96,36 @@ pub fn run_reconcile(opts: &ReconcileOptions) -> Result<ReconcileRunSummary, Str
             );
         }
     }
+    Ok(())
+}
+
+pub(crate) fn write_hashed_artifacts(
+    out_dir: &Path,
+    payload_files: &[(&str, &[u8])],
+    complete_body: &mut String,
+) -> Result<Vec<ArtifactDigest>, String> {
+    let mut artifacts = Vec::with_capacity(payload_files.len());
+    for &(fname, bytes) in payload_files {
+        let path = out_dir.join(fname);
+        fs::write(&path, bytes).map_err(|e| format!("failed writing {fname}: {e}"))?;
+        let digest = sha256_hex(bytes);
+        complete_body.push_str(&format!(
+            "sha256 {digest}  {fname} ({} bytes)\n",
+            bytes.len()
+        ));
+        artifacts.push(ArtifactDigest {
+            file: fname.to_string(),
+            sha256: digest,
+            bytes: bytes.len(),
+        });
+    }
+    Ok(artifacts)
+}
+
+/// Execute full deterministic reconciliation, saturation, publication, and optional Cairn proposal emission.
+pub fn run_reconcile(opts: &ReconcileOptions) -> Result<ReconcileRunSummary, String> {
+    // Protocol guard: refuse to overwrite an existing non-empty output directory.
+    ensure_fresh_output_dir(&opts.out_dir)?;
 
     // 1. Deterministic read-only ingestion
     let ingest = ingest_all(&opts.ingest)?;
@@ -148,22 +176,8 @@ pub fn run_reconcile(opts: &ReconcileOptions) -> Result<ReconcileRunSummary, Str
         ("egglog_rules.egg", eg_out.egglog_source.as_bytes()),
     ];
 
-    let mut artifacts = Vec::new();
     let mut complete_body = String::from("status: COMPLETE\nschema: research-lab.reconcile.v1\n");
-    for (fname, bytes) in payload_files {
-        let path = opts.out_dir.join(fname);
-        fs::write(&path, bytes).map_err(|e| format!("failed writing {fname}: {e}"))?;
-        let digest = sha256_hex(bytes);
-        complete_body.push_str(&format!(
-            "sha256 {digest}  {fname} ({} bytes)\n",
-            bytes.len()
-        ));
-        artifacts.push(ArtifactDigest {
-            file: fname.to_string(),
-            sha256: digest,
-            bytes: bytes.len(),
-        });
-    }
+    let artifacts = write_hashed_artifacts(&opts.out_dir, &payload_files, &mut complete_body)?;
 
     assert_no_host_paths(&complete_body, "COMPLETE")?;
     fs::write(opts.out_dir.join("COMPLETE"), complete_body.as_bytes())

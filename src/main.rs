@@ -53,6 +53,37 @@ fn print_usage() {
     );
 }
 
+fn next_path_arg(args: &[String], i: &mut usize) -> Option<PathBuf> {
+    *i += 1;
+    args.get(*i).map(PathBuf::from)
+}
+
+fn next_str_arg(args: &[String], i: &mut usize) -> Option<String> {
+    *i += 1;
+    args.get(*i).cloned()
+}
+
+fn try_parse_policy_flag(
+    flag: &str,
+    args: &[String],
+    i: &mut usize,
+    policy: &mut RsiGatePolicy,
+) -> Result<bool, String> {
+    match flag {
+        "--max-p" => {
+            *i += 1;
+            policy.max_mcnemar_p1 = parse_policy_f64("--max-p", args.get(*i))?;
+            Ok(true)
+        }
+        "--lockbox-max-p" => {
+            *i += 1;
+            policy.max_lockbox_mcnemar_p1 = parse_policy_f64("--lockbox-max-p", args.get(*i))?;
+            Ok(true)
+        }
+        _ => Ok(false),
+    }
+}
+
 fn run_reconcile_cmd(args: &[String]) -> ExitCode {
     let mut rsi_lab_dir: Option<PathBuf> = None;
     let mut onix_root_dir: Option<PathBuf> = None;
@@ -69,41 +100,17 @@ fn run_reconcile_cmd(args: &[String]) -> ExitCode {
     let mut i = 0usize;
     while i < args.len() {
         match args[i].as_str() {
-            "--rsi-lab" => {
-                i += 1;
-                rsi_lab_dir = args.get(i).map(PathBuf::from);
-            }
-            "--onix-root" => {
-                i += 1;
-                onix_root_dir = args.get(i).map(PathBuf::from);
-            }
-            "--out" => {
-                i += 1;
-                out_dir = args.get(i).map(PathBuf::from);
-            }
+            "--rsi-lab" => rsi_lab_dir = next_path_arg(args, &mut i),
+            "--onix-root" => onix_root_dir = next_path_arg(args, &mut i),
+            "--out" => out_dir = next_path_arg(args, &mut i),
             "--mneme-vault" | "--mneme-workspace" => {
-                i += 1;
-                mneme_workspace_dir = args.get(i).map(PathBuf::from);
+                mneme_workspace_dir = next_path_arg(args, &mut i);
             }
-            "--mneme-scope" => {
-                i += 1;
-                mneme_scope = args.get(i).cloned();
-            }
-            "--mneme-at" => {
-                i += 1;
-                mneme_at = args.get(i).cloned();
-            }
-            "--mneme-snapshot" => {
-                i += 1;
-                mneme_snapshot_file = args.get(i).map(PathBuf::from);
-            }
-            "--offline" => {
-                offline = true;
-            }
-            "--cairn-changes-out" => {
-                i += 1;
-                cairn_changes_out = args.get(i).map(PathBuf::from);
-            }
+            "--mneme-scope" => mneme_scope = next_str_arg(args, &mut i),
+            "--mneme-at" => mneme_at = next_str_arg(args, &mut i),
+            "--mneme-snapshot" => mneme_snapshot_file = next_path_arg(args, &mut i),
+            "--offline" => offline = true,
+            "--cairn-changes-out" => cairn_changes_out = next_path_arg(args, &mut i),
             "--max-cairn-proposals" => {
                 i += 1;
                 if let Some(val) = args.get(i) {
@@ -116,9 +123,7 @@ fn run_reconcile_cmd(args: &[String]) -> ExitCode {
                     }
                 }
             }
-            "--no-org-catalog" => {
-                include_org_catalog = false;
-            }
+            "--no-org-catalog" => include_org_catalog = false,
             "--enable-experiment" => {}
             "-h" | "--help" => {
                 print_usage();
@@ -238,38 +243,22 @@ fn run_gate_rsi_campaign_cmd(args: &[String]) -> ExitCode {
 
     let mut i = 0usize;
     while i < args.len() {
-        match args[i].as_str() {
-            "--input" => {
+        let flag = args[i].as_str();
+        match try_parse_policy_flag(flag, args, &mut i, &mut policy) {
+            Ok(true) => {
                 i += 1;
-                input_path = args.get(i).map(PathBuf::from);
+                continue;
             }
-            "--out" => {
-                i += 1;
-                out_dir = args.get(i).map(PathBuf::from);
+            Err(e) => {
+                eprintln!("error: {e}");
+                return ExitCode::FAILURE;
             }
-            "--max-p" => {
-                i += 1;
-                match parse_policy_f64("--max-p", args.get(i)) {
-                    Ok(v) => policy.max_mcnemar_p1 = v,
-                    Err(e) => {
-                        eprintln!("error: {e}");
-                        return ExitCode::FAILURE;
-                    }
-                }
-            }
-            "--lockbox-max-p" => {
-                i += 1;
-                match parse_policy_f64("--lockbox-max-p", args.get(i)) {
-                    Ok(v) => policy.max_lockbox_mcnemar_p1 = v,
-                    Err(e) => {
-                        eprintln!("error: {e}");
-                        return ExitCode::FAILURE;
-                    }
-                }
-            }
-            "--print-verdict-only" => {
-                print_verdict_only = true;
-            }
+            Ok(false) => {}
+        }
+        match flag {
+            "--input" => input_path = next_path_arg(args, &mut i),
+            "--out" => out_dir = next_path_arg(args, &mut i),
+            "--print-verdict-only" => print_verdict_only = true,
             "--enable-experiment" => {}
             "-h" | "--help" => {
                 print_usage();
@@ -313,7 +302,12 @@ fn run_gate_rsi_campaign_cmd(args: &[String]) -> ExitCode {
                 );
                 println!("  failures={}", summary.verdict.failures.len());
                 for f in &summary.verdict.failures {
-                    println!("    [{}] {}: {}", f.severity.as_str(), f.code.as_str(), f.detail);
+                    println!(
+                        "    [{}] {}: {}",
+                        f.severity.as_str(),
+                        f.code.as_str(),
+                        f.detail
+                    );
                 }
                 for a in &summary.artifacts {
                     println!(
@@ -346,50 +340,36 @@ fn run_render_rsi_report_cmd(args: &[String]) -> ExitCode {
 
     let mut i = 0usize;
     while i < args.len() {
-        match args[i].as_str() {
-            "--input" => {
+        let flag = args[i].as_str();
+        match try_parse_policy_flag(flag, args, &mut i, &mut policy) {
+            Ok(true) => {
                 i += 1;
-                input_path = args.get(i).map(PathBuf::from);
+                continue;
             }
+            Err(e) => {
+                eprintln!("error: {e}");
+                return ExitCode::FAILURE;
+            }
+            Ok(false) => {}
+        }
+        match flag {
+            "--input" => input_path = next_path_arg(args, &mut i),
             "--format" => {
                 i += 1;
                 match args.get(i).map(String::as_str) {
                     Some("markdown") | Some("md") => format = RenderFormat::Markdown,
                     Some("asciidoc") | Some("adoc") => format = RenderFormat::Asciidoc,
                     other => {
-                        eprintln!("error: invalid --format `{}` (expected markdown or asciidoc)", other.unwrap_or(""));
+                        eprintln!(
+                            "error: invalid --format `{}` (expected markdown or asciidoc)",
+                            other.unwrap_or("")
+                        );
                         return ExitCode::FAILURE;
                     }
                 }
             }
-            "--out-md" => {
-                i += 1;
-                out_md = args.get(i).map(PathBuf::from);
-            }
-            "--out-adoc" => {
-                i += 1;
-                out_adoc = args.get(i).map(PathBuf::from);
-            }
-            "--max-p" => {
-                i += 1;
-                match parse_policy_f64("--max-p", args.get(i)) {
-                    Ok(v) => policy.max_mcnemar_p1 = v,
-                    Err(e) => {
-                        eprintln!("error: {e}");
-                        return ExitCode::FAILURE;
-                    }
-                }
-            }
-            "--lockbox-max-p" => {
-                i += 1;
-                match parse_policy_f64("--lockbox-max-p", args.get(i)) {
-                    Ok(v) => policy.max_lockbox_mcnemar_p1 = v,
-                    Err(e) => {
-                        eprintln!("error: {e}");
-                        return ExitCode::FAILURE;
-                    }
-                }
-            }
+            "--out-md" => out_md = next_path_arg(args, &mut i),
+            "--out-adoc" => out_adoc = next_path_arg(args, &mut i),
             "--enable-experiment" => {}
             "-h" | "--help" => {
                 print_usage();
