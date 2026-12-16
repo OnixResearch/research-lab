@@ -3,6 +3,7 @@
 //! OnixResearch `research-lab`: Autonomous Cross-Vault Reconciliation, Contradiction
 //! Detection & Hypothesis Discovery Engine via Mneme, Datalog, and Egglog.
 
+pub mod counterfactual_rebase;
 pub mod datalog;
 pub mod egraph;
 pub mod json;
