@@ -618,43 +618,43 @@ impl Default for CostModel {
             ("sleep_prefix_state_ungated", 36), // 1/12 retention bleed on held-out probes (Y5 Arm 3)
             // Sprint 2 empirical law leaf tokens (Vault Notes 29-35: Waves Z4-Z6, Y6-v2/v3, X3-f/X4/X5)
             ("token_wise_modular_shared_head", 42), // Y6/Y6-v2 mid-sequence gate drift + 7.95x norm skew
-            ("prompt_locked_routed_head", 9),       // Y6-v3: 115x lower co-firing, 19/36 unified win, 0 ret loss
+            ("prompt_locked_routed_head", 9), // Y6-v3: 115x lower co-firing, 19/36 unified win, 0 ret loss
             ("qwen3_8b_check_escalation", 10),
-            ("k4_soft_thought_telepathy", 8),       // Z4/Z5: F=128 filler survival & 36/36 RSI synthesis
-            ("multihop_filler_invariant", 8),       // Z6: +81.25 pp over live English text, 1.96x faster compose
-            ("same_model_dual_dsl", 38),            // X5 blind lockbox falsification: 4/8 correlated false consensus
+            ("k4_soft_thought_telepathy", 8), // Z4/Z5: F=128 filler survival & 36/36 RSI synthesis
+            ("multihop_filler_invariant", 8), // Z6: +81.25 pp over live English text, 1.96x faster compose
+            ("same_model_dual_dsl", 38), // X5 blind lockbox falsification: 4/8 correlated false consensus
             ("cross_model_dual_dsl", 10),
             ("model_a_rust_dsl", 8),
             ("model_b_py_dsl", 8),
             // Sprint 3-5 empirical law leaf tokens (Vault Notes 36-42: Waves Z7/Z8/Z9, X6/X7, Y7/Y8, E1-E4)
             ("unprojected_linear_latent_ridge", 44), // Wave Z7: 10/32 odd-parity OOD drop (FP16 == INT8)
-            ("alpha_res_zero_u_slot_256b", 7),       // Wave Z8: 10/32 -> 29/32 OOD, beats 16/32-tok 2-shot text & 14.7x faster compose
-            ("fewshot_budgeted_text_32tok", 24),     // Wave Z8 Track B: 3/48 joint VM vs 16/48 latent, 14.7x slower compose
-            ("bespoke_ood_spec_ir", 48),             // Wave X7 falsification: 121/128 compile faults
-            ("flat_zero_indent_prose", 40),          // Wave X7 isolation: 6/8 false consensus on stripped indent
-            ("indent_preserved_native_ast", 8),      // Wave X7: 8/8 indented vs 2/8 flat
-            ("egglog_formal_egraph_prover", 8),      // Wave E1/E4: FIRST blind zero-check ADVANCE_BLIND_LOCKBOX (24/24 & 27/32 proofs, 0 false cons)
-            ("full_paren_sleep_printer", 38),        // Wave E2: 3.6x NLL inflation (0.3933)
-            ("precedence_natural_printer", 7),       // Wave E3: -77.0% parens, 4.51x NLL drop (0.0871)
-            ("egglog_m3_equiv_forms", 8),            // Wave E3: +38.9 pp (34/36 vs 20/36 base & 1-form, p=6.10e-5, 12/12 ret)
-            ("gen6_egglog_subroutines", 8),          // Wave E2/E3: 3 nested Gen-6 subroutines (-47.3% to -48.5% bytecode, 100% preserved)
+            ("alpha_res_zero_u_slot_256b", 7), // Wave Z8: 10/32 -> 29/32 OOD, beats 16/32-tok 2-shot text & 14.7x faster compose
+            ("fewshot_budgeted_text_32tok", 24), // Wave Z8 Track B: 3/48 joint VM vs 16/48 latent, 14.7x slower compose
+            ("bespoke_ood_spec_ir", 48),         // Wave X7 falsification: 121/128 compile faults
+            ("flat_zero_indent_prose", 40), // Wave X7 isolation: 6/8 false consensus on stripped indent
+            ("indent_preserved_native_ast", 8), // Wave X7: 8/8 indented vs 2/8 flat
+            ("egglog_formal_egraph_prover", 8), // Wave E1/E4: FIRST blind zero-check ADVANCE_BLIND_LOCKBOX (24/24 & 27/32 proofs, 0 false cons)
+            ("full_paren_sleep_printer", 38),   // Wave E2: 3.6x NLL inflation (0.3933)
+            ("precedence_natural_printer", 7),  // Wave E3: -77.0% parens, 4.51x NLL drop (0.0871)
+            ("egglog_m3_equiv_forms", 8), // Wave E3: +38.9 pp (34/36 vs 20/36 base & 1-form, p=6.10e-5, 12/12 ret)
+            ("gen6_egglog_subroutines", 8), // Wave E2/E3: 3 nested Gen-6 subroutines (-47.3% to -48.5% bytecode, 100% preserved)
             // Sprint 6 empirical law leaf tokens (Vault Notes 43-44: Waves E4b, R1, Z10)
-            ("unconstrained_896tok_thinking", 46),   // Wave E4: 62/64 empty-code truncations (2/32, NO_ADVANCE)
-            ("two_stage_capped_think_256_448", 7),   // Wave E4b: 31/32 (96.9%), 0/40 truncations, 5 syntactic-diff proofs, 7/8 E-class repairs
-            ("stacked_gen2_1form_sleep", 42),        // Wave R1 ablation: -25.0 pp catastrophic forgetting (48/48 -> 36/48)
-            ("stacked_gen2_egglog_m3_shield", 7),    // Wave R1: +25.0 pp overfitting immunity (48/48, p=2.44e-4, 0.0 birth drift, 12/12 ret)
-            ("dev_val_selected_alpha_res", 38),      // Wave Z10 catch: in-dist DEV-val re-selects alpha_res=1.0 hurting OOD parity
-            ("hard_pinned_alpha_res_zero_26l", 7),   // Wave Z10: 18/32 ADVANCE_BLIND_LOCKBOX, +4/-0 VM sleep compounding, 0.0 birth drift
+            ("unconstrained_896tok_thinking", 46), // Wave E4: 62/64 empty-code truncations (2/32, NO_ADVANCE)
+            ("two_stage_capped_think_256_448", 7), // Wave E4b: 31/32 (96.9%), 0/40 truncations, 5 syntactic-diff proofs, 7/8 E-class repairs
+            ("stacked_gen2_1form_sleep", 42), // Wave R1 ablation: -25.0 pp catastrophic forgetting (48/48 -> 36/48)
+            ("stacked_gen2_egglog_m3_shield", 7), // Wave R1: +25.0 pp overfitting immunity (48/48, p=2.44e-4, 0.0 birth drift, 12/12 ret)
+            ("dev_val_selected_alpha_res", 38), // Wave Z10 catch: in-dist DEV-val re-selects alpha_res=1.0 hurting OOD parity
+            ("hard_pinned_alpha_res_zero_26l", 7), // Wave Z10: 18/32 ADVANCE_BLIND_LOCKBOX, +4/-0 VM sleep compounding, 0.0 birth drift
             // Sprint 7-9 + noble-lang @ 8ade7e1f empirical law leaf tokens (Vault Notes 45-50)
             ("kv_cache_linear_transformer_swarm", 48), // Wave S2 control: Qwen3-8B 613 MB/agent @ 2K ctx, 1.83x slow down
-            ("rwkv7_o1_state_6144_cluster", 6),        // Wave S2/S3: 6,144 simultaneous live RWKV-7 agents across 3 Sparks, 7,360 tok/s, O(1)
-            ("zero_prior_direct_noble_synth", 46),     // Wave N1: 0/60 zero-prior Noble direct synth (59/60 static stack rejections)
-            ("rust_dsl_to_noble_cert_lowering", 7),    // Wave N2: 33/36 (91.7%) certified Noble via Rust-DSL->Noble lowering + noble-eq-trace/v1
-            ("unverified_bv64_dag_opt", 42),           // Untrusted optimizer without Lean-proved witness replay
+            ("rwkv7_o1_state_6144_cluster", 6), // Wave S2/S3: 6,144 simultaneous live RWKV-7 agents across 3 Sparks, 7,360 tok/s, O(1)
+            ("zero_prior_direct_noble_synth", 46), // Wave N1: 0/60 zero-prior Noble direct synth (59/60 static stack rejections)
+            ("rust_dsl_to_noble_cert_lowering", 7), // Wave N2: 33/36 (91.7%) certified Noble via Rust-DSL->Noble lowering + noble-eq-trace/v1
+            ("unverified_bv64_dag_opt", 42), // Untrusted optimizer without Lean-proved witness replay
             ("egglog3_ngraph_cert3_13_bv64_rules", 6), // noble-lang @ 8ade7e1f: egglog 3.0.0 ngraph-opt + ngraph-cert/3 13 Lean-proved BV64 rules
             ("qwen3_priority_single_round_frontier", 36), // Wave H1: 57/88 suboptimal tie-break vs Inkling 64/88
-            ("inkling_priority_diff_repair_n88", 7),   // Wave H2: 70/88 (79.55% record, +5/-0 vs Inkling p1=0.031, 9/16 Multi-File Rust SWE)
-            ("monotone_pure_prose_stacked_sleep", 7),  // Wave Z11 (27/32, +6/-0 VM p=0.0156) + Wave R2 (0->8->15/48 monotone, 48/48 Quad-Hybrid)
+            ("inkling_priority_diff_repair_n88", 7), // Wave H2: 70/88 (79.55% record, +5/-0 vs Inkling p1=0.031, 9/16 Multi-File Rust SWE)
+            ("monotone_pure_prose_stacked_sleep", 7), // Wave Z11 (27/32, +6/-0 VM p=0.0156) + Wave R2 (0->8->15/48 monotone, 48/48 Quad-Hybrid)
             // Base component constructors
             ("loop_block", 18),
             ("skill_vm", 18),
@@ -2068,11 +2068,17 @@ fn export_egglog_source(
     );
     out.push_str("  (python_subset_dsl) (sleep_prefix_state_ungated)\n");
     out.push_str("  (token_wise_modular_shared_head) (prompt_locked_routed_head) (qwen3_8b_check_escalation)\n");
-    out.push_str("  (k4_soft_thought_telepathy) (multihop_filler_invariant) (same_model_dual_dsl)\n");
+    out.push_str(
+        "  (k4_soft_thought_telepathy) (multihop_filler_invariant) (same_model_dual_dsl)\n",
+    );
     out.push_str("  (cross_model_dual_dsl) (model_a_rust_dsl) (model_b_py_dsl)\n");
     out.push_str("  (unprojected_linear_latent_ridge) (alpha_res_zero_u_slot_256b) (fewshot_budgeted_text_32tok)\n");
-    out.push_str("  (bespoke_ood_spec_ir) (flat_zero_indent_prose) (indent_preserved_native_ast)\n");
-    out.push_str("  (egglog_formal_egraph_prover) (full_paren_sleep_printer) (precedence_natural_printer)\n");
+    out.push_str(
+        "  (bespoke_ood_spec_ir) (flat_zero_indent_prose) (indent_preserved_native_ast)\n",
+    );
+    out.push_str(
+        "  (egglog_formal_egraph_prover) (full_paren_sleep_printer) (precedence_natural_printer)\n",
+    );
     out.push_str("  (egglog_m3_equiv_forms) (gen6_egglog_subroutines)\n");
     out.push_str("  (unconstrained_896tok_thinking) (two_stage_capped_think_256_448)\n");
     out.push_str("  (stacked_gen2_1form_sleep) (stacked_gen2_egglog_m3_shield)\n");
@@ -2413,14 +2419,33 @@ mod tests {
 
         // Verify all 5 Sprint 7-9 + noble-lang @ 8ade7e1f empirical laws extract cleanly.
         for (cid, needle) in [
-            ("arch-24-cluster-6144-o1-rwkv7-swarm", "cluster_6144_o1_rwkv7_swarm"),
-            ("arch-25-certified-rust-to-noble-lowering", "certified_rust_to_noble_lowered_vm"),
-            ("arch-26-noble-ngraph-cert3-egglog3-bv64", "noble_egglog3_ngraph_cert3_dag_opt"),
-            ("arch-27-hard-frontier-inkling-priority-diff-repair", "hard_frontier_inkling_diff_repair_stack"),
-            ("arch-28-z11-r2-monotone-hardpin-stack", "z11_r2_monotone_hardpin_rsi_stack"),
+            (
+                "arch-24-cluster-6144-o1-rwkv7-swarm",
+                "cluster_6144_o1_rwkv7_swarm",
+            ),
+            (
+                "arch-25-certified-rust-to-noble-lowering",
+                "certified_rust_to_noble_lowered_vm",
+            ),
+            (
+                "arch-26-noble-ngraph-cert3-egglog3-bv64",
+                "noble_egglog3_ngraph_cert3_dag_opt",
+            ),
+            (
+                "arch-27-hard-frontier-inkling-priority-diff-repair",
+                "hard_frontier_inkling_diff_repair_stack",
+            ),
+            (
+                "arch-28-z11-r2-monotone-hardpin-stack",
+                "z11_r2_monotone_hardpin_rsi_stack",
+            ),
         ] {
             let h = by_id[cid];
-            assert!(h.extracted_sexpr.contains(needle), "{cid} => {}", h.extracted_sexpr);
+            assert!(
+                h.extracted_sexpr.contains(needle),
+                "{cid} => {}",
+                h.extracted_sexpr
+            );
             assert!(h.cost_saving > 0, "{cid} saving must be > 0");
         }
     }

@@ -654,7 +654,9 @@ pub enum CounterfactualRebaseError {
 impl fmt::Display for CounterfactualRebaseError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::EmptyField(field) => write!(f, "counterfactual rebase field `{field}` must be non-empty"),
+            Self::EmptyField(field) => {
+                write!(f, "counterfactual rebase field `{field}` must be non-empty")
+            }
             Self::Stratification(err) => write!(f, "Datalog stratification failed: {err}"),
             Self::StaleLeakage(v) => write!(f, "{v}"),
         }
@@ -1357,8 +1359,14 @@ mod tests {
             CounterfactualRetractionRebase::execute(&vault, future_retraction, 3, &[], &spec)
                 .expect("future retraction hits full early cutoff");
         assert!(noop_rebase.full_early_cutoff);
-        assert!(noop_rebase.belief_partition.invalidated_partitions.is_empty());
-        assert_eq!(noop_rebase.belief_partition.early_cutoff_partitions.len(), 3);
+        assert!(noop_rebase
+            .belief_partition
+            .invalidated_partitions
+            .is_empty());
+        assert_eq!(
+            noop_rebase.belief_partition.early_cutoff_partitions.len(),
+            3
+        );
         assert_eq!(
             noop_rebase.base_derivation.derivation_digest,
             noop_rebase.rebased_derivation.derivation_digest
@@ -1410,8 +1418,9 @@ mod tests {
             partition_id: None,
             reason: "erratum".into(),
         };
-        let base_rebase = CounterfactualRetractionRebase::execute(&vault, retraction, 3, &[], &spec)
-            .expect("clean rebase");
+        let base_rebase =
+            CounterfactualRetractionRebase::execute(&vault, retraction, 3, &[], &spec)
+                .expect("clean rebase");
 
         // Tamper 1: leak retracted derived claim back into active_claims.
         let mut leaked_claim = base_rebase.clone();

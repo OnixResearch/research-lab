@@ -167,10 +167,10 @@ impl GateFailureCode {
             GateFailureCode::MissingPlaceboControl => "E_MISSING_PLACEBO_CONTROL",
             GateFailureCode::PlaceboControlNotBeaten => "E_PLACEBO_CONTROL_NOT_BEATEN",
             GateFailureCode::LockboxExpectedNotStripped => "E_VOID_LOCKBOX_EXPECTED_NOT_STRIPPED",
-            GateFailureCode::LockboxAggregateOnlyUnverified => {
-                "E_VOID_LOCKBOX_NOT_AGGREGATE_ONLY"
+            GateFailureCode::LockboxAggregateOnlyUnverified => "E_VOID_LOCKBOX_NOT_AGGREGATE_ONLY",
+            GateFailureCode::LockboxReplayRefusalUnverified => {
+                "E_LOCKBOX_REPLAY_REFUSAL_UNVERIFIED"
             }
-            GateFailureCode::LockboxReplayRefusalUnverified => "E_LOCKBOX_REPLAY_REFUSAL_UNVERIFIED",
             GateFailureCode::LockboxNotPassed => "E_LOCKBOX_NOT_PASSED",
             GateFailureCode::LockboxMcNemarNotSignificant => "E_LOCKBOX_MCNEMAR_NOT_SIGNIFICANT",
         }
@@ -438,7 +438,10 @@ pub struct ExactMcNemarResult {
 /// Compute exact one-sided paired McNemar binomial p-value for `H1: n10 > n01`:
 /// `P(Binomial(n10 + n01, 0.5) >= n10) = (sum_{k=n10}^{n} C(n, k)) / 2^n`
 /// using exact arbitrary-precision integer combinatorics.
-pub fn exact_mcnemar_one_sided(n10_wins: u64, n01_losses: u64) -> Result<ExactMcNemarResult, String> {
+pub fn exact_mcnemar_one_sided(
+    n10_wins: u64,
+    n01_losses: u64,
+) -> Result<ExactMcNemarResult, String> {
     let n = n10_wins
         .checked_add(n01_losses)
         .ok_or_else(|| "discordant count overflow in exact_mcnemar_one_sided".to_string())?;
@@ -1017,8 +1020,8 @@ pub fn evaluate_rsi_campaign(
     };
 
     // 5. OOF_36 0-loss retention & G1 / G2 lineage / compounding gates
-    let mut oof_36_zero_loss_verified =
-        input.g0_star.oof_36.total > 0 && input.g0_star.oof_36.gross_losses <= policy.max_oof_gross_losses;
+    let mut oof_36_zero_loss_verified = input.g0_star.oof_36.total > 0
+        && input.g0_star.oof_36.gross_losses <= policy.max_oof_gross_losses;
     if !oof_36_zero_loss_verified {
         push_failure(
             &mut failures,
@@ -1075,7 +1078,8 @@ pub fn evaluate_rsi_campaign(
                     "G1 was not reloaded in a fresh process before evaluation",
                 );
             }
-            if g1.arm.oof_36.total == 0 || g1.arm.oof_36.gross_losses > policy.max_oof_gross_losses {
+            if g1.arm.oof_36.total == 0 || g1.arm.oof_36.gross_losses > policy.max_oof_gross_losses
+            {
                 ok = false;
                 oof_36_zero_loss_verified = false;
                 push_failure(
@@ -1152,7 +1156,8 @@ pub fn evaluate_rsi_campaign(
                     "G2 was not reloaded in a fresh process before evaluation",
                 );
             }
-            if g2.arm.oof_36.total == 0 || g2.arm.oof_36.gross_losses > policy.max_oof_gross_losses {
+            if g2.arm.oof_36.total == 0 || g2.arm.oof_36.gross_losses > policy.max_oof_gross_losses
+            {
                 ok = false;
                 oof_36_zero_loss_verified = false;
                 push_failure(
@@ -1343,8 +1348,12 @@ pub fn evaluate_rsi_campaign(
         .iter()
         .any(|f| f.severity == FailureSeverity::VoidHarness);
     let pipeline_valid = !has_void_defect;
-    let causal_inheritance_verified =
-        pipeline_valid && g1_passed && g2_passed && frozen_ok && placebo_ok && oof_36_zero_loss_verified;
+    let causal_inheritance_verified = pipeline_valid
+        && g1_passed
+        && g2_passed
+        && frozen_ok
+        && placebo_ok
+        && oof_36_zero_loss_verified;
 
     let verdict = if has_void_defect {
         RsiVerdict::VoidHarnessDefect
@@ -1461,8 +1470,7 @@ fn req_u64(obj: &BTreeMap<String, JsonValue>, key: &str, ctx: &str) -> Result<u6
         .get(key)
         .and_then(JsonValue::as_i64)
         .ok_or_else(|| format!("missing or non-integer field `{ctx}.{key}`"))?;
-    u64::try_from(raw)
-        .map_err(|_| format!("negative integer {raw} not allowed for `{ctx}.{key}`"))
+    u64::try_from(raw).map_err(|_| format!("negative integer {raw} not allowed for `{ctx}.{key}`"))
 }
 
 fn opt_u64(obj: &BTreeMap<String, JsonValue>, key: &str, ctx: &str) -> Result<Option<u64>, String> {
@@ -1523,10 +1531,7 @@ fn parse_arm(obj: &BTreeMap<String, JsonValue>, ctx: &str) -> Result<ArmAggregat
     })
 }
 
-fn parse_generation(
-    obj: &BTreeMap<String, JsonValue>,
-    ctx: &str,
-) -> Result<GenerationArm, String> {
+fn parse_generation(obj: &BTreeMap<String, JsonValue>, ctx: &str) -> Result<GenerationArm, String> {
     let arm_obj = req_obj(obj, "arm", ctx)?;
     let vs_parent_dev = req_obj(obj, "vs_parent_dev_guard", ctx)?;
     let vs_g0_eval = req_obj(obj, "vs_g0_eval_confirm", ctx)?;
@@ -1635,8 +1640,9 @@ pub fn parse_rsi_campaign_json(json_str: &str) -> Result<RsiCampaignInput, Strin
     let external_lockbox = match root.get("external_lockbox") {
         None | Some(JsonValue::Null) => None,
         Some(v) => Some(parse_lockbox(
-            v.as_object()
-                .ok_or_else(|| "field `root.external_lockbox` must be object or null".to_string())?,
+            v.as_object().ok_or_else(|| {
+                "field `root.external_lockbox` must be object or null".to_string()
+            })?,
             "root.external_lockbox",
         )?),
     };
@@ -1759,10 +1765,7 @@ fn mcnemar_to_json(res: &ExactMcNemarResult) -> JsonValue {
         JsonValue::Int(res.discordant_total as i64),
     );
     m.insert("net_gain".to_string(), JsonValue::Int(res.net_gain));
-    m.insert(
-        "p_one_sided".to_string(),
-        JsonValue::Float(res.p_one_sided),
-    );
+    m.insert("p_one_sided".to_string(), JsonValue::Float(res.p_one_sided));
     m.insert(
         "tail_numerator_decimal".to_string(),
         JsonValue::Str(res.tail_numerator_decimal.clone()),

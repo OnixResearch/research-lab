@@ -591,7 +591,10 @@ fn onix_egglog_reusable_library_api_end_to_end() {
                 Pat::leaf("hi"),
             ],
         ),
-        rhs: Pat::app("clamp", vec![Pat::var("v"), Pat::leaf("lo"), Pat::leaf("hi")]),
+        rhs: Pat::app(
+            "clamp",
+            vec![Pat::var("v"), Pat::leaf("lo"), Pat::leaf("hi")],
+        ),
         required_facts: vec!["guard:lo_hi".to_string()],
         rationale: "Fuse nested min(max(v, lo), hi) into clamp(v, lo, hi)".to_string(),
     });

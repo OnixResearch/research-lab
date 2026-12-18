@@ -330,7 +330,11 @@ fn cli_gate_render_and_verify_subcommands_end_to_end() {
         ])
         .output()
         .expect("run gate-rsi-campaign");
-    assert!(out.status.success(), "stderr: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert_eq!(
         String::from_utf8_lossy(&out.stdout).trim(),
         "WEIGHT_RSI_CONFIRMED"
@@ -339,7 +343,11 @@ fn cli_gate_render_and_verify_subcommands_end_to_end() {
     // verify-rsi-receipt passes on sealed verdict
     let receipt_path = out_dir.join("gate_verdict.json");
     let ver_ok = Command::new(bin)
-        .args(["verify-rsi-receipt", "--receipt", receipt_path.to_str().unwrap()])
+        .args([
+            "verify-rsi-receipt",
+            "--receipt",
+            receipt_path.to_str().unwrap(),
+        ])
         .output()
         .expect("run verify-rsi-receipt");
     assert!(ver_ok.status.success());

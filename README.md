@@ -54,3 +54,7 @@ A lab report is evidence and hypothesis input for a consumer decision, not autho
 - [Historical retained reconciliation evidence (`reconcile-20261127`)](evidence/reconcile-20261127/HYPOTHESES.md)
 
 Generated runs belong in ignored `runs/`; compact reviewed records belong in `evidence/`. New research lanes and hypotheses use Cairn under `.cairn/`.
+
+## License
+
+Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.

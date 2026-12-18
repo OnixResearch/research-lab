@@ -166,12 +166,7 @@ pub struct EquivalenceProof {
 /// - When `lhs` and `rhs` remain distinct, extracts minimal-cost canonical terms for both
 ///   e-classes, compares their e-class operator vocabularies, and descends structurally while
 ///   pruning any aligned sub-expressions whose e-classes have already unified.
-pub fn diff_eclasses(
-    egraph: &EGraph,
-    cost_model: &CostModel,
-    lhs: Id,
-    rhs: Id,
-) -> EClassDiff {
+pub fn diff_eclasses(egraph: &EGraph, cost_model: &CostModel, lhs: Id, rhs: Id) -> EClassDiff {
     let lhs_class = egraph.find(lhs);
     let rhs_class = egraph.find(rhs);
     let lhs_best = egraph.extract_best(cost_model, lhs_class).map(|(_, e)| e);
@@ -389,7 +384,11 @@ impl EgglogSession {
     }
 
     /// Extract the minimal-cost canonical expression for `root` using a custom `CostModel`.
-    pub fn extract_best_with_cost(&self, cost_model: &CostModel, root: Id) -> Option<(u64, RecExpr)> {
+    pub fn extract_best_with_cost(
+        &self,
+        cost_model: &CostModel,
+        root: Id,
+    ) -> Option<(u64, RecExpr)> {
         self.egraph.extract_best(cost_model, root)
     }
 
